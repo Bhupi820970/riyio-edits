@@ -125,10 +125,11 @@
    "video": "seed"
   },
   "yt:Rvns5DaW-ug": {
-   "at": "2026-11-29T19:45:13+00:00",
+   "at": "2026-11-29T20:31:31+00:00",
    "owner": "46296626185-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "46296626185-1"
   },
   "yt:SFlBXx8QTt4": {
    "at": "2026-11-26T16:28:17+00:00",
@@ -212,10 +213,11 @@
    "state": "reserved"
   },
   "yt:_7EC4jjXrVE": {
-   "at": "2026-11-29T19:55:13+00:00",
+   "at": "2026-11-29T20:31:31+00:00",
    "owner": "46296626185-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "46296626185-1"
   },
   "yt:_FkIv-R3k8o": {
    "at": "2026-11-26T16:28:17+00:00",
