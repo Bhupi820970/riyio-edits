@@ -168,6 +168,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "trailernow": {
+      "count": 1,
+      "channel": "TrailerNow",
+      "reason": "Gemini Pass 1 rejected: The video is a movie trailer containing burned-in text overlays, OTT branding, and music throughout, violating the clean edit and spoken-dialogue requirements.",
+      "example": "SPIDER-MAN INTO THE SPIDER VERSE ''Leap Of Faith'' Movie Clip (4K ULTRA HD) 2018 trailer",
+      "last": "2026-11-29"
+    },
     "wave clips": {
       "count": 1,
       "channel": "Wave Clips",

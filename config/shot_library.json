@@ -1534,6 +1534,118 @@
   },
   "title": "Puss in Boots: The Last Wish"
  },
+ "red dead redemption 2": {
+  "sources": {
+   "nAwBpZXEE98": {
+    "channel": "vanbur",
+    "shots": [
+     {
+      "e": 44.13,
+      "energy": 8.0,
+      "hash": "8373656469272799779",
+      "kind": "action",
+      "loud": 2.0,
+      "motion": 9.5,
+      "s": 40.87
+     },
+     {
+      "e": 63.62,
+      "energy": 6.0,
+      "hash": "16638902654800210851",
+      "kind": "hero",
+      "loud": 0.0,
+      "motion": 5.7,
+      "s": 61.62
+     },
+     {
+      "e": 112.38,
+      "energy": 9.0,
+      "hash": "14757667955115947495",
+      "kind": "action",
+      "loud": 4.0,
+      "motion": 1.4,
+      "s": 110.12
+     },
+     {
+      "e": 148.29,
+      "energy": 6.0,
+      "hash": "13857668756262699457",
+      "kind": "reaction",
+      "loud": 2.3,
+      "motion": 1.0,
+      "s": 146.21
+     },
+     {
+      "e": 198.88,
+      "energy": 7.0,
+      "hash": "14970887950725100807",
+      "kind": "reaction",
+      "loud": 2.3,
+      "motion": 5.9,
+      "s": 196.62
+     },
+     {
+      "e": 208.75,
+      "energy": 6.0,
+      "hash": "17396178187704830381",
+      "kind": "close",
+      "loud": 0.9,
+      "motion": 1.0,
+      "s": 206.37
+     },
+     {
+      "e": 248.13,
+      "energy": 9.0,
+      "hash": "3488435295230306622",
+      "kind": "action",
+      "loud": 0.5,
+      "motion": 2.2,
+      "s": 245.88
+     },
+     {
+      "e": 303.38,
+      "energy": 8.0,
+      "hash": "16844531211052444635",
+      "kind": "action",
+      "loud": 3.7,
+      "motion": 1.5,
+      "s": 301.37
+     },
+     {
+      "e": 317.13,
+      "energy": 9.0,
+      "hash": "15119379805746872801",
+      "kind": "action",
+      "loud": 2.0,
+      "motion": 9.6,
+      "s": 315.0
+     },
+     {
+      "e": 343.75,
+      "energy": 5.0,
+      "hash": "492956545763980444",
+      "kind": "hero",
+      "loud": 0.7,
+      "motion": 2.9,
+      "s": 340.87
+     },
+     {
+      "e": 352.38,
+      "energy": 6.0,
+      "hash": "7441041568676805115",
+      "kind": "reaction",
+      "loud": 1.7,
+      "motion": 5.1,
+      "s": 349.62
+     }
+    ],
+    "title": "Arthur Morgan Chapters 4-6 Scenepack | 4k 60fps",
+    "updated": 1795962288,
+    "url": "https://youtu.be/nAwBpZXEE98"
+   }
+  },
+  "title": "Red Dead Redemption 2"
+ },
  "the hunger games mockingjay part 1": {
   "sources": {
    "SFlBXx8QTt4": {
