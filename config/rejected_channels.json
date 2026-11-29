@@ -70,6 +70,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "joblo movie clips": {
+      "count": 1,
+      "channel": "JoBlo Movie Clips",
+      "reason": "Gemini Pass 1 rejected: Clip is a fan edit / compilation video featuring edited scenes and voiceover.",
+      "example": "“I See You Again, You’re Dead” | CRIME 101 (2026) Movie CLIP 4K",
+      "last": "2026-11-29"
+    },
     "joblo superheroes": {
       "count": 1,
       "channel": "JoBlo Superheroes",
@@ -104,6 +111,13 @@
       "reason": "pre-screen: The frames contain side black border bars with vertical text overlays reading 'NOAUE' on the left and 'SCENEPACK' on the right, which indicates a fan-edit or social media edit format.",
       "example": "The Boys [Homelander] Scene Pack 4k Like Quality Motion Tracking ",
       "last": "2026-11-26"
+    },
+    "nyx xade": {
+      "count": 1,
+      "channel": "Nyx Xade",
+      "reason": "Gemini Pass 1 rejected: The video is a fan edit combining audio from Season 7 with footage from Season 3 and non-original soundtrack audio.",
+      "example": "LEAVE ONE WOLF ALIVE: Arya Stark Revenge On House Frey  | 4K | Game Of Thrones S7",
+      "last": "2026-11-29"
     },
     "otaku gaming": {
       "channel": "Otaku Gaming",
@@ -153,6 +167,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "wave clips": {
+      "count": 1,
+      "channel": "Wave Clips",
+      "reason": "Gemini Pass 1 rejected: Video contains screen recording UI controls overlay and is a fan edit montage.",
+      "example": "Stranger Things 5 Episode 4 Endings Scene",
+      "last": "2026-11-29"
     }
   }
 }

@@ -201,6 +201,252 @@
   },
   "title": "CRIME 101"
  },
+ "house of the dragon": {
+  "sources": {
+   "4UNxMyWAxWE": {
+    "channel": "MONSTER X ZERO",
+    "shots": [
+     {
+      "e": 19.26,
+      "energy": 8.0,
+      "hash": "16195335013853639996",
+      "kind": "hero",
+      "loud": 3.7,
+      "motion": 6.1,
+      "s": 16.87
+     },
+     {
+      "e": 36.37,
+      "energy": 5.0,
+      "hash": "16332490867474251109",
+      "kind": "action",
+      "loud": 5.1,
+      "motion": 11.4,
+      "s": 33.87
+     },
+     {
+      "e": 46.38,
+      "energy": 6.0,
+      "hash": "15476012498744518031",
+      "kind": "close",
+      "loud": 7.8,
+      "motion": 14.5,
+      "s": 43.88
+     },
+     {
+      "e": 53.88,
+      "energy": 0.0,
+      "hash": "15691035759169986917",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 16.2,
+      "s": 51.38
+     },
+     {
+      "e": 58.38,
+      "energy": 8.0,
+      "hash": "8418092001602707134",
+      "kind": "wide",
+      "loud": 1.1,
+      "motion": 1.5,
+      "s": 56.12
+     },
+     {
+      "e": 102.13,
+      "energy": 6.0,
+      "hash": "14372077335399395632",
+      "kind": "wide",
+      "loud": 1.7,
+      "motion": 9.7,
+      "s": 99.88
+     },
+     {
+      "e": 116.38,
+      "energy": 7.0,
+      "hash": "14655809288533665696",
+      "kind": "medium",
+      "loud": 1.7,
+      "motion": 1.0,
+      "s": 113.37
+     },
+     {
+      "e": 125.38,
+      "energy": 6.0,
+      "hash": "17942058188284964133",
+      "kind": "close",
+      "loud": 4.2,
+      "motion": 2.5,
+      "s": 121.87
+     },
+     {
+      "e": 158.88,
+      "energy": 8.0,
+      "hash": "1229791769942235709",
+      "kind": "reveal",
+      "loud": 1.2,
+      "motion": 1.0,
+      "s": 156.12
+     },
+     {
+      "e": 202.88,
+      "energy": 8.0,
+      "hash": "1483034738582766705",
+      "kind": "action",
+      "loud": 1.6,
+      "motion": 3.3,
+      "s": 200.25
+     },
+     {
+      "e": 228.13,
+      "energy": 7.0,
+      "hash": "6258992358201188835",
+      "kind": "action",
+      "loud": 2.5,
+      "motion": 8.0,
+      "s": 226.04
+     },
+     {
+      "e": 232.71,
+      "energy": 8.0,
+      "hash": "15815015143933868826",
+      "kind": "hero",
+      "loud": 4.8,
+      "motion": 1.5,
+      "s": 230.54
+     },
+     {
+      "e": 237.38,
+      "energy": 7.0,
+      "hash": "18012663161129007867",
+      "kind": "close",
+      "loud": 2.4,
+      "motion": 1.0,
+      "s": 235.12
+     },
+     {
+      "e": 244.13,
+      "energy": 5.0,
+      "hash": "3725104397555960131",
+      "kind": "reaction",
+      "loud": 4.0,
+      "motion": 6.6,
+      "s": 242.0
+     },
+     {
+      "e": 251.5,
+      "energy": 6.0,
+      "hash": "11139815005020298396",
+      "kind": "medium",
+      "loud": 4.5,
+      "motion": 12.2,
+      "s": 249.19
+     },
+     {
+      "e": 256.13,
+      "energy": 6.0,
+      "hash": "13964665690783101749",
+      "kind": "close",
+      "loud": 6.2,
+      "motion": 2.8,
+      "s": 253.81
+     },
+     {
+      "e": 258.46,
+      "energy": 6.0,
+      "hash": "17065962289184972173",
+      "kind": "action",
+      "loud": 7.5,
+      "motion": 6.6,
+      "s": 256.37
+     }
+    ],
+    "title": "Daemon meets Ormund Hightower  - Full Scene HD - House of the Dragon (S3E3)",
+    "updated": 1795922118,
+    "url": "https://youtu.be/4UNxMyWAxWE"
+   },
+   "ZlCseK7dfkQ": {
+    "channel": "Scenes Clips",
+    "shots": [
+     {
+      "e": 4.13,
+      "energy": 8.0,
+      "hash": "11136289233373707640",
+      "kind": "reveal",
+      "loud": 5.8,
+      "motion": 0.6,
+      "s": 3.12
+     },
+     {
+      "e": 9.38,
+      "energy": 6.0,
+      "hash": "1733325586440500031",
+      "kind": "hero",
+      "loud": 10.0,
+      "motion": 1.0,
+      "s": 6.88
+     },
+     {
+      "e": 20.75,
+      "energy": 7.0,
+      "hash": "6637228407120829835",
+      "kind": "wide",
+      "loud": 3.7,
+      "motion": 3.9,
+      "s": 18.87
+     },
+     {
+      "e": 24.13,
+      "energy": 6.0,
+      "hash": "14904625141460442925",
+      "kind": "reaction",
+      "loud": 1.8,
+      "motion": 8.0,
+      "s": 22.87
+     },
+     {
+      "e": 30.88,
+      "energy": 8.0,
+      "hash": "14613211703073866583",
+      "kind": "wide",
+      "loud": 1.4,
+      "motion": 8.0,
+      "s": 28.71
+     },
+     {
+      "e": 43.13,
+      "energy": 6.0,
+      "hash": "978843200183976641",
+      "kind": "close",
+      "loud": 2.3,
+      "motion": 14.1,
+      "s": 40.54
+     },
+     {
+      "e": 46.12,
+      "energy": 7.0,
+      "hash": "6714924339679722495",
+      "kind": "hero",
+      "loud": 5.5,
+      "motion": 5.3,
+      "s": 43.37
+     },
+     {
+      "e": 52.13,
+      "energy": 6.0,
+      "hash": "17931390165404117099",
+      "kind": "action",
+      "loud": 4.4,
+      "motion": 14.6,
+      "s": 49.12
+     }
+    ],
+    "title": "The Brackens Refuses to Bend the Knee to Daemond House of the Dragons S2 Episode 5",
+    "updated": 1795922118,
+    "url": "https://youtu.be/ZlCseK7dfkQ"
+   }
+  },
+  "title": "House of the Dragon"
+ },
  "interstellar": {
   "sources": {
    "yMpdgnUYVNo": {
@@ -267,6 +513,197 @@
    }
   },
   "title": "Interstellar"
+ },
+ "joker": {
+  "sources": {
+   "4FDXYscS6OY": {
+    "channel": "Movie Hit Clips",
+    "shots": [
+     {
+      "e": 28.16,
+      "energy": 7.0,
+      "hash": "1663683789548099094",
+      "kind": "hero",
+      "loud": 9.6,
+      "motion": 8.2,
+      "s": 25.55
+     },
+     {
+      "e": 33.38,
+      "energy": 6.0,
+      "hash": "9838827697714289097",
+      "kind": "action",
+      "loud": 8.4,
+      "motion": 15.7,
+      "s": 30.77
+     },
+     {
+      "e": 38.63,
+      "energy": 7.0,
+      "hash": "1449623104631456708",
+      "kind": "action",
+      "loud": 10.0,
+      "motion": 8.2,
+      "s": 36.12
+     },
+     {
+      "e": 53.88,
+      "energy": 5.0,
+      "hash": "17072526942698196470",
+      "kind": "close",
+      "loud": 0.4,
+      "motion": 10.4,
+      "s": 51.38
+     },
+     {
+      "e": 130.63,
+      "energy": 5.0,
+      "hash": "6872314763882102143",
+      "kind": "close",
+      "loud": 0.3,
+      "motion": 2.6,
+      "s": 128.75
+     },
+     {
+      "e": 156.67,
+      "energy": 5.0,
+      "hash": "4403701381330306823",
+      "kind": "wide",
+      "loud": 5.3,
+      "motion": 10.4,
+      "s": 154.27
+     }
+    ],
+    "title": "Arthur meet Murray in show || Joker 2019 hd clips",
+    "updated": 1795924913,
+    "url": "https://youtu.be/4FDXYscS6OY"
+   },
+   "fMSPMk5GDXU": {
+    "channel": "ReallyReallyBad",
+    "shots": [
+     {
+      "e": 18.71,
+      "energy": 5.0,
+      "hash": "4155038690272588691",
+      "kind": "reaction",
+      "loud": 0.5,
+      "motion": 3.1,
+      "s": 16.24
+     },
+     {
+      "e": 23.64,
+      "energy": 5.0,
+      "hash": "8175848418526344091",
+      "kind": "action",
+      "loud": 0.0,
+      "motion": 3.6,
+      "s": 21.17
+     },
+     {
+      "e": 31.04,
+      "energy": 4.0,
+      "hash": "7990710532160499239",
+      "kind": "action",
+      "loud": 0.5,
+      "motion": 2.0,
+      "s": 28.58
+     },
+     {
+      "e": 48.13,
+      "energy": 6.0,
+      "hash": "8838993823628344123",
+      "kind": "action",
+      "loud": 10.0,
+      "motion": 12.1,
+      "s": 45.88
+     },
+     {
+      "e": 85.13,
+      "energy": 8.0,
+      "hash": "3852043555788498803",
+      "kind": "hero",
+      "loud": 1.2,
+      "motion": 0.2,
+      "s": 82.68
+     },
+     {
+      "e": 90.87,
+      "energy": 6.0,
+      "hash": "1085102558211150611",
+      "kind": "reaction",
+      "loud": 0.9,
+      "motion": 1.3,
+      "s": 88.12
+     },
+     {
+      "e": 98.88,
+      "energy": 5.0,
+      "hash": "14784527411109639959",
+      "kind": "reaction",
+      "loud": 0.0,
+      "motion": 1.0,
+      "s": 96.62
+     }
+    ],
+    "title": "Joker 2019 | Arthur On The Murray Franklin Show Scene HD",
+    "updated": 1795924913,
+    "url": "https://youtu.be/fMSPMk5GDXU"
+   },
+   "tUf6JanYSws": {
+    "channel": "All Movieclips",
+    "shots": [
+     {
+      "e": 68.45,
+      "energy": 8.0,
+      "hash": "5172322116263592385",
+      "kind": "close",
+      "loud": 0.3,
+      "motion": 9.5,
+      "s": 65.91
+     },
+     {
+      "e": 107.88,
+      "energy": 7.0,
+      "hash": "2242545357711941407",
+      "kind": "close",
+      "loud": 1.4,
+      "motion": 4.3,
+      "s": 107.37
+     },
+     {
+      "e": 139.88,
+      "energy": 9.0,
+      "hash": "2680577699830249267",
+      "kind": "action",
+      "loud": 0.6,
+      "motion": 13.8,
+      "s": 137.46
+     },
+     {
+      "e": 196.88,
+      "energy": 8.0,
+      "hash": "15266019515673075406",
+      "kind": "close",
+      "loud": 4.2,
+      "motion": 2.1,
+      "s": 194.25
+     },
+     {
+      "e": 226.88,
+      "energy": 6.0,
+      "hash": "3978986570088986885",
+      "kind": "reaction",
+      "loud": 6.7,
+      "motion": 6.8,
+      "s": 224.12
+     }
+    ],
+    "title": "Joker - Stand up Comedy scene.",
+    "updated": 1795924913,
+    "url": "https://youtu.be/tUf6JanYSws"
+   }
+  },
+  "title": "Joker"
  },
  "meet the fockers": {
   "sources": {
