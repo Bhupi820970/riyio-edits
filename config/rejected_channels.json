@@ -35,12 +35,26 @@
       "example": "Kung Fu Panda (2008) Master Shifu Vs. Tai Lung Scene (Full Screen Version) ",
       "last": "2026-11-28"
     },
+    "cbs sunday morning": {
+      "count": 1,
+      "channel": "CBS Sunday Morning",
+      "reason": "Gemini Pass 1 rejected: Burned-in text watermark ('Oppenheimer Universal Pictures') present on screen.",
+      "example": "\"Oppenheimer\" clip: Robert Downey Jr. and Cillian Murphy",
+      "last": "2026-12-01"
+    },
     "cinematico": {
       "count": 1,
       "channel": "Cinematico",
       "reason": "Gemini Pass 1 rejected: Watermark present in the top-right corner throughout the video.",
       "example": "THE WOLF OF WALL STREET (2013) | |Sell Me the Pen\" | Recruiting his Friends Scene 4K UHD",
       "last": "2026-11-23"
+    },
+    "cyberpunk 2077": {
+      "count": 1,
+      "channel": "Cyberpunk 2077",
+      "reason": "pre-screen: Frame 5 contains promotional release date text overlay ('DECEMBER 10th') and the game logo ('CYBERPUNK 2077'), which constitutes a graphic overlay/text overlay.",
+      "example": "Cyberpunk 2077 — Official Trailer — Johnny Silverhand",
+      "last": "2026-12-01"
     },
     "eliblack": {
       "count": 1,

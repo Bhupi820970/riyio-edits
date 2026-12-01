@@ -201,6 +201,208 @@
   },
   "title": "CRIME 101"
  },
+ "gladiator": {
+  "sources": {
+   "E8e1frSahkc": {
+    "channel": "Apex Clips",
+    "shots": [
+     {
+      "e": 21.13,
+      "energy": 6.0,
+      "hash": "4401447410511743273",
+      "kind": "wide",
+      "loud": 5.3,
+      "motion": 18.6,
+      "s": 19.62
+     },
+     {
+      "e": 23.13,
+      "energy": 5.0,
+      "hash": "6066251043906027134",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 0.6,
+      "s": 21.37
+     },
+     {
+      "e": 35.13,
+      "energy": 6.0,
+      "hash": "868930221694103222",
+      "kind": "wide",
+      "loud": 5.5,
+      "motion": 8.9,
+      "s": 32.38
+     },
+     {
+      "e": 41.63,
+      "energy": 5.0,
+      "hash": "9693945214255753199",
+      "kind": "reaction",
+      "loud": 8.3,
+      "motion": 2.2,
+      "s": 39.87
+     },
+     {
+      "e": 43.38,
+      "energy": 7.0,
+      "hash": "6655663551313774603",
+      "kind": "action",
+      "loud": 8.4,
+      "motion": 2.4,
+      "s": 41.87
+     },
+     {
+      "e": 50.96,
+      "energy": 6.0,
+      "hash": "3155804571679840239",
+      "kind": "hero",
+      "loud": 2.2,
+      "motion": 5.2,
+      "s": 48.51
+     },
+     {
+      "e": 60.74,
+      "energy": 7.0,
+      "hash": "15653732448158332563",
+      "kind": "reveal",
+      "loud": 1.1,
+      "motion": 4.6,
+      "s": 58.29
+     },
+     {
+      "e": 76.88,
+      "energy": 7.0,
+      "hash": "9566987383515356573",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 16.3,
+      "s": 74.12
+     },
+     {
+      "e": 86.38,
+      "energy": 6.0,
+      "hash": "16956860107636624876",
+      "kind": "action",
+      "loud": 0.8,
+      "motion": 13.8,
+      "s": 83.37
+     },
+     {
+      "e": 96.81,
+      "energy": 7.0,
+      "hash": "7952959514876532551",
+      "kind": "hero",
+      "loud": 0.0,
+      "motion": 5.7,
+      "s": 94.37
+     },
+     {
+      "e": 111.44,
+      "energy": 6.0,
+      "hash": "14024907822159412661",
+      "kind": "close",
+      "loud": 1.0,
+      "motion": 4.2,
+      "s": 109.0
+     },
+     {
+      "e": 129.4,
+      "energy": 8.0,
+      "hash": "10652650793841400153",
+      "kind": "reveal",
+      "loud": 1.0,
+      "motion": 3.2,
+      "s": 126.85
+     },
+     {
+      "e": 139.58,
+      "energy": 9.0,
+      "hash": "17400004316851434405",
+      "kind": "hero",
+      "loud": 1.9,
+      "motion": 9.2,
+      "s": 137.04
+     },
+     {
+      "e": 170.63,
+      "energy": 7.0,
+      "hash": "12587110529917604868",
+      "kind": "wide",
+      "loud": 2.5,
+      "motion": 2.0,
+      "s": 168.87
+     },
+     {
+      "e": 173.63,
+      "energy": 8.0,
+      "hash": "12514858721942866602",
+      "kind": "hero",
+      "loud": 0.0,
+      "motion": 15.2,
+      "s": 170.87
+     },
+     {
+      "e": 177.63,
+      "energy": 7.0,
+      "hash": "11755242763837440771",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 4.7,
+      "s": 175.87
+     },
+     {
+      "e": 186.38,
+      "energy": 9.0,
+      "hash": "8732808547834372489",
+      "kind": "action",
+      "loud": 0.0,
+      "motion": 7.8,
+      "s": 183.62
+     },
+     {
+      "e": 193.85,
+      "energy": 8.0,
+      "hash": "11108790765013994712",
+      "kind": "wide",
+      "loud": 1.9,
+      "motion": 7.4,
+      "s": 191.44
+     },
+     {
+      "e": 205.9,
+      "energy": 7.0,
+      "hash": "6803499927351570347",
+      "kind": "hero",
+      "loud": 5.3,
+      "motion": 8.6,
+      "s": 203.49
+     },
+     {
+      "e": 228.16,
+      "energy": 8.0,
+      "hash": "7238770486523716547",
+      "kind": "reaction",
+      "loud": 8.0,
+      "motion": 1.0,
+      "s": 225.62
+     },
+     {
+      "e": 235.77,
+      "energy": 9.0,
+      "hash": "7810910141001688807",
+      "kind": "action",
+      "loud": 0.0,
+      "motion": 3.7,
+      "s": 233.23
+     }
+    ],
+    "title": "Gladiator 4K HDR | My Name Is Maximus",
+    "updated": 1796103476,
+    "url": "https://youtu.be/E8e1frSahkc"
+   }
+  },
+  "title": "Gladiator"
+ },
  "house of the dragon": {
   "sources": {
    "4UNxMyWAxWE": {
