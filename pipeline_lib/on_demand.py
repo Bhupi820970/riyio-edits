@@ -70,7 +70,8 @@ def search(topic: str, n: int = 6) -> tuple[list[dict], list[dict]]:
     for key in keys:
         for model in ("gemini-3.5-flash", "gemini-3.5-flash-lite"):
             try:
-                r = genai.Client(api_key=key).models.generate_content(
+                client = genai.Client(api_key=key)     # keep a reference: a temporary client is closed early
+                r = client.models.generate_content(
                     model=model, contents=PROMPT.format(n=n, topic=topic),
                     config=types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())]))
                 yt, xs = parse(r.text or "", n)
