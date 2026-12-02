@@ -51,6 +51,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           MAX_NEW: ${{ inputs.max || '20' }}
+          # Gemini X search is PAUSED (BiBi, Dec 2 2026). To turn it back on set repo variable
+          # RIYIO_X_DISCOVER=1 (Settings > Secrets and variables > Actions > Variables). Empty/unset = off.
+          RIYIO_X_DISCOVER: ${{ vars.RIYIO_X_DISCOVER }}
         run: |
           case "$MAX_NEW" in ''|*[!0-9]*) MAX_NEW=20;; esac
           python -u scripts/clip_pool.py refill --max "$MAX_NEW" --budget-min 150

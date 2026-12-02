@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pipeline_lib import x_queue as XQ
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # CI runs `python tests/test_x_queue.py`
+from pipeline_lib import x_queue as XQ  # noqa: E402
 
 
 class XQueueTest(unittest.TestCase):

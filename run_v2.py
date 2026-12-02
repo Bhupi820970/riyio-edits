@@ -331,7 +331,7 @@ def pick_song(pool, mood, out):
 def genre_of(query):
     if query.startswith("pool:") and query[5:] in GENRES:
         return query[5:]
-    if query.startswith(("url:", "channel:")):
+    if query.startswith(("url:", "channel:", "name:")):
         g = os.environ.get("GENRE", "").strip().lower()
         return g if g in GENRES else "movies"
     for g, qs in GENRES.items():
@@ -992,9 +992,105 @@ def _attempt(url, hint, query, used_urls, demo, n, link=False, track=None):
     return None
 
 
+def _load_pool():
+    global POOL_DOC
+    try:
+        POOL_DOC = POOL.load(Path("clips/_pool"))
+    except Exception as e:
+        POOL_DOC = None
+        print("clip pool unavailable:", repr(e)[:120], flush=True)
+    return POOL_DOC
+
+
+def _x_pool_entry(url):
+    pid = XQ.pool_id(url)
+    for c in (POOL_DOC or {}).get("clips") or []:
+        if (pid and c.get("id") == pid) or XQ.safe_x_url(c.get("url")) == url:
+            return c
+    return None
+
+
+def build_from_x_link(x_url, used_urls, demo):
+    """Explicit X link: use exactly this clip from the pool (box-downloaded), else queue it for the box and stop.
+    Never falls back to another clip, the YouTube pool or search."""
+    if x_url in used_urls:
+        raise RuntimeError("source_url X clip did not pass QC; send another link")
+    _load_pool()
+    pe = _x_pool_entry(x_url)
+    state = (pe or {}).get("state")
+    if pe and state == "ready" and pe.get("file"):
+        print("X LINK found in clip pool:", pe.get("id"), flush=True)
+        ctx = _attempt(x_url, {"title": pe.get("title") or "", "channel": pe.get("channel") or ""},
+                       f"url:{x_url}", used_urls, demo, 1)
+        if ctx:
+            return ctx
+        raise RuntimeError(f"source_url X clip rejected: {REJECTS[-1]['reason'] if REJECTS else 'unknown'}")
+    if state == "rejected":
+        raise RuntimeError(f"source_url X clip was rejected by the box download check ({pe.get('note') or 'no reason'}); "
+                           "send another link")
+    if state == "used":
+        raise RuntimeError("source_url X clip is already used in a video; send another link")
+    added = XQ.add(x_url, os.environ.get("GENRE", "").strip().lower() or "trusted", "", via="riyio-v2-source-url")
+    raise RuntimeError("source_url X clip is not downloaded yet: " + ("queued it" if added else "it is already queued") +
+                       " for the box downloader (inbox/x_requests.json). Run again with the same link after the box "
+                       "has downloaded it (box/x_fetch.py, every 3 h). Nothing else was tried.")
+
+
+NAME_STOP = {"the", "a", "an", "of", "and", "movie", "film", "scene", "scenes", "show", "series"}
+NAME_QUERIES = ("{} scene", "{} best scene")
+NAME_MAX_TRIES = 4        # YouTube results downloaded + screened for one name before stopping
+
+
+def name_matches(name, title):
+    """Every real word of the name appears in the video title (spaces / punctuation ignored)."""
+    squash = re.sub(r"[^a-z0-9]", "", (title or "").lower())
+    words = [w for w in re.findall(r"[a-z0-9]+", (name or "").lower()) if len(w) >= 2 and w not in NAME_STOP]
+    if not words:
+        words = [re.sub(r"[^a-z0-9]", "", (name or "").lower())]
+    return bool(squash) and all(w and w in squash for w in words)
+
+
+def build_from_name(name, tried, used_urls, demo):
+    """Name only: YouTube search (RapidAPI) for a real scene of that title, same screening as every clip.
+    Never falls back to the pool, other genres, X, or a random clip."""
+    taken = RES.taken_ids()
+    tries, n = 0, 0
+    for tmpl in NAME_QUERIES:
+        q = tmpl.format(name)
+        tried.add(q)
+        print(f"=== NAME QUERY: {q}", flush=True)
+        for it in search_candidates(search_terms(q), exclude=used_urls):
+            if tries >= NAME_MAX_TRIES:
+                break
+            url = it.get("url") or ""
+            if not url or XQ.is_x(url) or url in used_urls or CR.base_id(url) in taken:
+                continue
+            if not name_matches(name, it.get("title")):
+                print("  skip (title does not match the name):", (it.get("title") or "")[:70], flush=True)
+                continue
+            tries += 1
+            n += 1
+            ctx = _attempt(url, it, f"name:{name}", used_urls, demo, n)
+            if ctx:
+                return ctx
+        if tries >= NAME_MAX_TRIES:
+            break
+    Path("rejects.json").write_text(json.dumps(REJECTS, indent=2))
+    raise RuntimeError(f"source_name '{name}': no YouTube scene passed the checks ({tries} tried, rejects in "
+                       "rejects.json). Nothing else was tried; send a YouTube link instead.")
+
+
 def build_with_candidates(tried, used_urls, demo):
-    # 1) workflow_dispatch source_url overrides everything (no fallback)
+    # 1) workflow_dispatch source_url overrides everything (no fallback); source_name is ignored then
     src_url = os.environ.get("SOURCE_URL", "").strip()
+    src_name = re.sub(r"\s+", " ", os.environ.get("SOURCE_NAME", "")).strip()[:80]
+    if src_url and not re.match(r"^https?://", src_url, re.I):
+        raise RuntimeError("source_url must be a full YouTube or X link (https://...). "
+                           "To make a video from a movie/show name, put the name in source_name instead.")
+    if src_url and XQ.is_x(src_url):
+        return build_from_x_link(XQ.safe_x_url(src_url), used_urls, demo)
+    if src_url and re.match(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/", src_url, re.I):
+        raise RuntimeError("source_url X link must be a post link like https://x.com/<account>/status/<number>")
     if src_url and src_url in used_urls:
         raise RuntimeError("source_url clip did not pass QC; send another link")
     if src_url:
@@ -1002,6 +1098,9 @@ def build_with_candidates(tried, used_urls, demo):
         if ctx:
             return ctx
         raise RuntimeError(f"source_url rejected: {REJECTS[-1]['reason'] if REJECTS else 'unknown'}")
+    # 1b) workflow_dispatch source_name (only when no source_url): YouTube search for that title, no fallback
+    if src_name:
+        return build_from_name(src_name, tried, used_urls, demo)
     n = 0
     # 2) links/queue.txt first (each link once; used / rejected logged in links/used.txt)
     for url in link_queue.pending():
@@ -1013,15 +1112,11 @@ def build_with_candidates(tried, used_urls, demo):
         if ctx:
             return ctx
     # 2b) pre-fetched clip pool (release clip-pool): no search / RapidAPI download needed
-    global POOL_DOC
-    try:
-        POOL_DOC = POOL.load(Path("clips/_pool"))
-    except Exception as e:
-        POOL_DOC = None
-        print("clip pool unavailable:", repr(e)[:120], flush=True)
+    _load_pool()
     forced_genre = os.environ.get("GENRE", "").strip().lower()
     taken = RES.taken_ids()
-    pool_entries = [e for e in POOL.usable(POOL_DOC or {}) if CR.base_id(e.get("url")) not in taken]
+    # X clips (box-x) stay in the pool for explicit X links only; the default run uses YouTube pool clips
+    pool_entries = [e for e in POOL.youtube_usable(POOL_DOC or {}) if CR.base_id(e.get("url")) not in taken]
     if forced_genre:
         pool_entries = [e for e in pool_entries if e.get("genre") in (forced_genre, "trusted")]
     random.shuffle(pool_entries)

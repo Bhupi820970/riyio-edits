@@ -59,9 +59,25 @@ def drop_used(doc: dict, used_ids: set[str]) -> int:
     return n
 
 
+X_ID_RE = re.compile(r"^x\d{6,20}$")
+X_URL_RE = re.compile(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/", re.I)
+
+
+def is_x_clip(c: dict) -> bool:
+    """Clip downloaded from X by the box (box/x_fetch.py). These stay in the pool but are only used when the
+    run is given that exact X link; the default run and the YouTube refill count never see them."""
+    return (c.get("via") == "box-x" or bool(X_ID_RE.match(str(c.get("id") or "")))
+            or bool(X_URL_RE.match(str(c.get("url") or ""))))
+
+
+def youtube_usable(doc: dict) -> list[dict]:
+    return [c for c in usable(doc) if not is_x_clip(c)]
+
+
 def refill_plan(doc: dict) -> tuple[bool, int]:
-    """(refilling, how many to add). Start at <= REFILL_AT usable, stop at >= TARGET."""
-    n = len(usable(doc))
+    """(refilling, how many to add). Start at <= REFILL_AT usable, stop at >= TARGET.
+    Counts YouTube clips only, so X clips never make the YouTube refill stop early."""
+    n = len(youtube_usable(doc))
     refilling = bool(doc.get("refilling"))
     if n <= REFILL_AT:
         refilling = True

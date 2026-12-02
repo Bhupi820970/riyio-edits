@@ -18,7 +18,11 @@ on:
         type: boolean
         default: true
       source_url:
-        description: "Optional YouTube link to edit (skips links queue + search)"
+        description: "Optional. Full link of the clip to edit: a YouTube link (youtube.com/watch?v=..., youtu.be/..., Shorts) or an X post link (x.com/<account>/status/<number>). Only this clip is used, nothing else is tried. An X clip must already be downloaded by the box computer; if not, the run queues it and stops (run again later with the same link). Leave empty for the normal automatic run."
+        type: string
+        default: ""
+      source_name:
+        description: "Optional. Movie / show / game name (for example: Iron Man). Riyio searches YouTube only for a real scene of this name and tries a few results; if none pass the checks the run stops with an error (no random clip). Ignored when source_url is filled. Leave empty for the normal automatic run."
         type: string
         default: ""
       genre:
@@ -83,6 +87,7 @@ jobs:
         env:
           DEMO_ONLY: ${{ steps.mode.outputs.demo_only }}
           SOURCE_URL: ${{ inputs.source_url }}
+          SOURCE_NAME: ${{ inputs.source_name }}
           GENRE: ${{ inputs.genre }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}

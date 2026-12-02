@@ -84,8 +84,17 @@ DISCOVER_PROMPT = (
     "https://x.com/<user>/status/<id> link), title, channel.")
 
 
+def discover_enabled() -> bool:
+    """Gemini X discovery is PAUSED by default (BiBi, Dec 2 2026). It only runs when the env / repo variable
+    RIYIO_X_DISCOVER is 1 / true / yes / on. Explicit X links (source_url) still work without it."""
+    return os.environ.get("RIYIO_X_DISCOVER", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def discover(genre: str, topic: str, n: int = 4) -> list[dict]:
-    """Gemini + Google Search -> X status links (CI side). [] when Gemini is unavailable or fails."""
+    """Gemini + Google Search -> X status links (CI side). [] when Gemini is unavailable or fails,
+    and [] when discovery is paused (RIYIO_X_DISCOVER not on)."""
+    if not discover_enabled():
+        return []
     keys = [k for k in (os.environ.get("GEMINI_API_KEY_1"), os.environ.get("GEMINI_API_KEY_2"),
                         os.environ.get("GEMINI_API_KEY")) if k]
     if not keys:

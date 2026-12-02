@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Box-side X video downloader for the riyio clip pool (plain script, no AI).
 
-CI (Gemini discovery in clip-pool.yml, X links met by riyio-v2) writes X post links to inbox/x_requests.json;
+CI writes X post links to inbox/x_requests.json: an X source_url given to riyio-v2 (Gemini discovery in
+clip-pool.yml is PAUSED unless repo variable RIYIO_X_DISCOVER=1). X pool clips are only used for that exact link;
 GitHub Actions cannot download from X, the box can. For each pending link this script:
   yt-dlp (public post, no login, URL passed after "--") -> ffprobe: >=1080p, 30 s..30 min ->
   overlay check (no captions / subtitles / logos / watermarks / facecams, pipeline_lib/overlay_check.py) ->

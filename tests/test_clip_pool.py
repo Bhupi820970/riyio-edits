@@ -40,3 +40,10 @@ def test_genres_are_parsed_not_imported():
     import clip_pool as CP
     g = CP.genres()
     assert {"movies", "anime", "games", "web_series", "cartoons"} <= set(g)
+
+
+if __name__ == "__main__":      # CI runs `python tests/test_*.py`
+    for _n, _f in list(globals().items()):
+        if _n.startswith("test_") and callable(_f):
+            _f()
+            print("ok", _n)

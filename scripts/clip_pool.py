@@ -115,6 +115,9 @@ def queue_x_videos(per_genre: int = 3) -> int:
     """Gemini + Google Search finds official X video posts per genre; the box (box/x_fetch.py) downloads them
     into the pool. CI never downloads from X itself (403)."""
     from pipeline_lib import x_queue as XQ
+    if not XQ.discover_enabled():
+        print("x discovery paused (set repo variable RIYIO_X_DISCOVER=1 to turn it back on)", flush=True)
+        return 0
     n = 0
     for g, qs in genres().items():
         if not qs:
@@ -137,7 +140,7 @@ def refill(max_new: int, budget_min: float) -> int:
         print(f"pool: {gone} clip(s) already in a video -> marked used")
     refilling, want = P.refill_plan(doc)
     doc["refilling"] = refilling
-    print(f"pool: {len(P.usable(doc))} usable, refilling={refilling}, want +{want}")
+    print(f"pool: {len(P.youtube_usable(doc))} usable YouTube (+{len(P.usable(doc)) - len(P.youtube_usable(doc))} X, used only by X links), refilling={refilling}, want +{want}")
     if not want:
         P.save(doc, WORK)
         return 0
@@ -197,7 +200,7 @@ def refill(max_new: int, budget_min: float) -> int:
             P.save(doc, WORK)
     doc["refilling"], _ = P.refill_plan(doc)
     P.save(doc, WORK)
-    print(f"pool now {len(P.usable(doc))} usable (+{added})")
+    print(f"pool now {len(P.youtube_usable(doc))} usable YouTube (+{added})")
     return added
 
 
@@ -209,7 +212,7 @@ def main():
     a = ap.parse_args()
     if a.cmd == "status":
         doc = P.load(WORK)
-        print(json.dumps({"usable": len(P.usable(doc)), "refilling": doc.get("refilling"),
+        print(json.dumps({"usable": len(P.usable(doc)), "usable_youtube": len(P.youtube_usable(doc)), "refilling": doc.get("refilling"),
                           "total_entries": len(doc.get("clips") or [])}))
         return
     refill(a.max, a.budget_min)
