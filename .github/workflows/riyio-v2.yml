@@ -18,11 +18,11 @@ on:
         type: boolean
         default: true
       source_url:
-        description: "Optional. Full link of the clip to edit: a YouTube link (youtube.com/watch?v=..., youtu.be/..., Shorts) or an X post link (x.com/<account>/status/<number>). Only this clip is used, nothing else is tried. An X clip must already be downloaded by the box computer; if not, the run queues it and stops (run again later with the same link). Leave empty for the normal automatic run."
+        description: "Optional. Full link of the clip to edit: a YouTube link (youtube.com/watch?v=..., youtu.be/..., Shorts) or an X post link (x.com/<account>/status/<number>). This clip is tried first and only this clip is used. If it cannot be used (bad link, X clip not downloaded yet, clip fails the checks) the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. An X link that is not downloaded yet is queued for the box computer for next time. If you type a name here instead of a link it is treated as source_name. Leave empty for the normal automatic run."
         type: string
         default: ""
       source_name:
-        description: "Optional. Movie / show / game name (for example: Iron Man). Riyio searches YouTube only for a real scene of this name and tries a few results; if none pass the checks the run stops with an error (no random clip). Ignored when source_url is filled. Leave empty for the normal automatic run."
+        description: "Optional. Movie / show / game name (for example: Iron Man). Riyio searches YouTube only for a real scene with this name and tries a few results first. If none pass the checks the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. Ignored when source_url is filled. Leave empty for the normal automatic run."
         type: string
         default: ""
       find:
