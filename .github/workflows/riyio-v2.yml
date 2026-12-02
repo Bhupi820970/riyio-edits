@@ -18,11 +18,11 @@ on:
         type: boolean
         default: true
       source_url:
-        description: "Optional. Full link of the clip to edit: a YouTube link (youtube.com/watch?v=..., youtu.be/..., Shorts) or an X post link (x.com/<account>/status/<number>). This clip is tried first and only this clip is used. If it cannot be used (bad link, X clip not downloaded yet, clip fails the checks) the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. An X link that is not downloaded yet is queued for the box computer for next time. If you type a name here instead of a link it is treated as source_name. Leave empty for the normal automatic run."
+        description: "Optional. Link of the clip to edit: a YouTube link (youtube.com/watch?v=..., youtu.be/..., Shorts) or an X post link (x.com/<account>/status/<number>). Riyio tries this clip first, and if it is not usable it looks for the same scene on the other site (YouTube or X). An X video is downloaded by the box computer and the run waits up to about 17 min for it. Whatever works from your link is used. If nothing works the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. If you type a name here instead of a link it is used as the name. Leave empty for the normal automatic run."
         type: string
         default: ""
       source_name:
-        description: "Optional. Movie / show / game name (for example: Iron Man). Riyio searches YouTube only for a real scene with this name and tries a few results first. If none pass the checks the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. Ignored when source_url is filled. Leave empty for the normal automatic run."
+        description: "Optional. Movie / show / game name (for example: Iron Man). Riyio looks for a real scene with this name on YouTube and on X at the same time. A YouTube scene that passes is used right away; otherwise the run waits up to about 17 min for the X video to be downloaded by the box computer. If nothing works the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. If source_url is also filled, the link is tried first, then this name. Leave empty for the normal automatic run."
         type: string
         default: ""
       find:
