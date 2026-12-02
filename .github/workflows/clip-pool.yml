@@ -54,3 +54,15 @@ jobs:
         run: |
           case "$MAX_NEW" in ''|*[!0-9]*) MAX_NEW=20;; esac
           python -u scripts/clip_pool.py refill --max "$MAX_NEW" --budget-min 150
+      - name: Save X video requests (box downloads them)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          touch inbox/x_requests.json && git add inbox/x_requests.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore: clip-pool X video requests"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && break
+            sleep 10
+          done

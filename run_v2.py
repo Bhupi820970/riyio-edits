@@ -17,6 +17,7 @@ from pipeline_lib import montage_select as msel
 from pipeline_lib import song_mood as SM
 from pipeline_lib import shot_library as SL
 from pipeline_lib import clip_pool as POOL
+from pipeline_lib import x_queue as XQ
 from pipeline_lib import dialogue_guard as DG
 from pipeline_lib import clip_reserve as CR
 
@@ -354,6 +355,10 @@ def fetch_and_screen(url, info_hint, used_urls):
     if pe and pe.get("state") == "ready" and pe.get("file") and POOL.download(pe, src):
         info = {"title": pe.get("title") or "", "channel": pe.get("channel") or "", "url": url}
         print("POOL CLIP", pe.get("id"), flush=True)     # pre-fetched: no RapidAPI call
+    elif XQ.is_x(url):
+        # CI cannot download from X: queue it, the box downloads it into the clip pool for a later run
+        XQ.add(url, os.environ.get("GENRE", "").strip().lower() or "trusted", (info_hint or {}).get("title", ""), via="riyio-v2")
+        raise CandidateRejected("X link queued for the box downloader (used from the clip pool next run)")
     else:
         info = download_url(url, src)
     if not info:

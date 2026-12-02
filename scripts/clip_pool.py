@@ -111,6 +111,21 @@ def candidates(doc: dict) -> list[dict]:
     return P.balanced_order(uniq, list(genres()) + ["trusted"])
 
 
+def queue_x_videos(per_genre: int = 3) -> int:
+    """Gemini + Google Search finds official X video posts per genre; the box (box/x_fetch.py) downloads them
+    into the pool. CI never downloads from X itself (403)."""
+    from pipeline_lib import x_queue as XQ
+    n = 0
+    for g, qs in genres().items():
+        if not qs:
+            continue
+        topic = qs[int(time.time() // 10800) % len(qs)]   # rotate the topic every 3 h run
+        for it in XQ.discover(g, topic, per_genre):
+            n += XQ.add(it["url"], g, it.get("title", ""), via="clip-pool-gemini")
+    print(f"x requests queued: +{n}", flush=True)
+    return n
+
+
 def refill(max_new: int, budget_min: float) -> int:
     from pipeline_lib.sourcing import download_url, rapid_available, AllKeysExhausted
     if not rapid_available():
@@ -127,6 +142,7 @@ def refill(max_new: int, budget_min: float) -> int:
         P.save(doc, WORK)
         return 0
     t0, added = time.time(), 0
+    queue_x_videos()
     P.ensure_release()
     for c in candidates(doc):
         if added >= min(want, max_new) or time.time() - t0 > budget_min * 60:
