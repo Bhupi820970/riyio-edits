@@ -25,6 +25,10 @@ on:
         description: "Optional. Movie / show / game name (for example: Iron Man). Riyio searches YouTube only for a real scene of this name and tries a few results; if none pass the checks the run stops with an error (no random clip). Ignored when source_url is filled. Leave empty for the normal automatic run."
         type: string
         default: ""
+      find:
+        description: "Optional. Topic for Gemini to search RIGHT NOW on YouTube and X (for example: Iron Man fight scene). YouTube links are downloaded here; X links are downloaded by the box computer within ~5-10 min while this run waits. Only runs when you fill it. Ignored when source_url or source_name is filled."
+        type: string
+        default: ""
       genre:
         description: "Optional genre: movies, web_series, games, sports, anime, cartoons"
         type: string
@@ -88,6 +92,7 @@ jobs:
           DEMO_ONLY: ${{ steps.mode.outputs.demo_only }}
           SOURCE_URL: ${{ inputs.source_url }}
           SOURCE_NAME: ${{ inputs.source_name }}
+          FIND: ${{ inputs.find }}
           GENRE: ${{ inputs.genre }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
