@@ -1,7 +1,8 @@
-"""riyio-v2 source selection: default run (no link, no name) never picks X pool clips; an explicit link / X link /
-name is tried first and used exclusively when it works; when it cannot be used the run FALLS BACK to the normal
-YouTube-only run (never fails, never X); an X link not downloaded yet is still queued for the box;
-source_url wins over source_name; Gemini X discovery is off unless RIYIO_X_DISCOVER is on."""
+"""riyio-v2 source selection, all without any Gemini call.
+- normal run (no link, no name): YouTube only (queue -> YouTube pool, X skipped -> channels -> search), never waits
+- link / name: tried on YouTube AND X (keyless X search, box downloads, run waits up to X_WAIT_S); the one that
+  works is used; if nothing works the run continues with the normal run instead of failing
+- source_url first, then source_name; Gemini X discovery stays off unless RIYIO_X_DISCOVER is on."""
 import json
 import os
 import sys
@@ -16,21 +17,34 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_v2 as R  # noqa: E402
 from pipeline_lib import clip_pool as P  # noqa: E402
 from pipeline_lib import x_queue as XQ  # noqa: E402
+from pipeline_lib import x_search as XS  # noqa: E402
 
 YT = [{"id": f"yt{i:09d}", "url": f"https://www.youtube.com/watch?v=yt{i:09d}", "state": "ready", "file": f"yt{i}.mp4",
        "genre": "movies", "title": f"yt {i}", "channel": "Movieclips"} for i in range(3)]
 XC = [{"id": f"x17{i:08d}", "url": f"https://x.com/NetflixIndia/status/17{i:08d}", "state": "ready", "via": "box-x",
        "file": f"x17{i:08d}.mp4", "genre": "movies", "title": f"x {i}", "channel": "NetflixIndia"} for i in range(4)]
 X_LINK = XC[0]["url"]
+YT_LINK = "https://www.youtube.com/watch?v=LUElUV51Epo"
+YT_SEARCH = "https://www.youtube.com/watch?v=sesesesese1"
+NORMAL = {"q movies": [{"url": YT_SEARCH, "title": "s", "channel": "S"}]}
+NEW_X = "https://x.com/MarvelStudios/status/1999999999"
+NEW_X_ENTRY = {"id": "x1999999999", "url": NEW_X, "state": "ready", "via": "box-x", "file": "x1999999999.mp4",
+               "title": "Iron Man press conference I am Iron Man", "channel": "MarvelStudios"}
+IM = [{"url": "https://www.youtube.com/watch?v=im000000001", "title": "Iron Man (2008) - I Am Iron Man Scene", "channel": "A"},
+      {"url": "https://www.youtube.com/watch?v=im000000002", "title": "Iron-Man press conference 4K", "channel": "B"},
+      {"url": "https://www.youtube.com/watch?v=wrong000001", "title": "Batman Begins train scene", "channel": "C"},
+      {"url": "https://x.com/Marvel/status/1888888888", "title": "Iron Man scene on X", "channel": "Marvel"}]
 
 
 class Harness:
-    """Stubs everything around build_with_candidates; records which URLs would be edited."""
+    """Stubs everything around build_with_candidates; records which URLs would be edited, X queue/push/wait."""
 
-    def __init__(self, pool, accept=(), search=None, channel=None, links=None):
+    def __init__(self, pool, accept=(), search=None, channel=None, links=None, xsearch=None, arrive=(),
+                 yt_title="", tweet_title=""):
         self.pool, self.accept, self.calls = {"clips": [dict(c) for c in pool]}, set(accept), []
         self.search_queries, self.x_added, self.tried = [], [], set()
-        self.search = search or {}
+        self.pushes, self.waits, self.xsearches = 0, [], []
+        self.search, self.xsearch, self.arrive = search or {}, xsearch or [], [dict(a) for a in arrive]
         self.patches = [
             mock.patch.object(R, "_attempt", self._attempt),
             mock.patch.object(R.POOL, "load", lambda *_a, **_k: self.pool),
@@ -41,7 +55,15 @@ class Harness:
             mock.patch.object(R.RES, "taken_ids", lambda: set()),
             mock.patch.object(R.channel_blocklist, "is_blocked", lambda ch: False),
             mock.patch.object(R.XQ, "add", self._xadd),
+            mock.patch.object(R.XQ, "pending", lambda *a, **k: []),
             mock.patch.object(R, "query_plan", lambda tried: ["q movies 1", "q movies 2"]),
+            mock.patch.object(R.XS, "search", self._xs),
+            mock.patch.object(R.XS, "tweet_info", lambda u: {"title": tweet_title} if tweet_title else None),
+            mock.patch.object(R.OD, "push_queue", self._push),
+            mock.patch.object(R.OD, "wait_for_x", self._wait),
+            mock.patch.object(R, "yt_title", lambda u: yt_title),
+            mock.patch.object(R.XQ, "discover", side_effect=AssertionError("Gemini X discovery must not run")),
+            mock.patch.object(R.OD, "search", side_effect=AssertionError("Gemini find must not run")),
         ]
 
     def _attempt(self, url, hint, query, used_urls, demo, n, link=False, track=None):
@@ -59,9 +81,25 @@ class Harness:
                 return [dict(x) for x in v if not exclude or x["url"] not in exclude]
         return []
 
+    def _xs(self, query, n=4, match=None):
+        self.xsearches.append(query)
+        return [dict(c) for c in self.xsearch if match is None or match(c["title"])][:n]
+
     def _xadd(self, url, genre="trusted", title="", via="ci", path=None):
         self.x_added.append((url, via))
         return True
+
+    def _push(self):
+        self.pushes += 1
+        return True
+
+    def _wait(self, urls, load_pool, max_wait=0, every=60):
+        self.waits.append((list(urls), max_wait))
+        load_pool()
+        for a in self.arrive:                          # the box downloaded these while the run waited
+            if a["url"] in urls:
+                self.pool["clips"].append(dict(a))
+                yield dict(a)
 
     def run(self, env):
         base = {k: "" for k in ("SOURCE_URL", "SOURCE_NAME", "FIND", "GENRE", "QUERY")}
@@ -86,208 +124,263 @@ def _urls(h):
     return [u for u, _ in h.calls]
 
 
+def _yt(ctx):
+    return ctx["url"].startswith("https://www.youtube.com/")
+
+
+def _normal_h(accept_extra=(), pool=None, **kw):
+    """Normal path can succeed (YouTube pool + search); X pool clips exist and must never be used by it."""
+    return Harness(XC + YT if pool is None else pool, accept={c["url"] for c in YT} | {YT_SEARCH, *accept_extra},
+                   search={**NORMAL, **kw.pop("search", {})}, **kw)
+
+
 class DefaultRun(unittest.TestCase):
-    def test_pool_skips_x_clips_and_uses_youtube(self):
+    def test_pool_skips_x_clips_uses_youtube_and_never_waits(self):
         for _ in range(10):   # pool order is shuffled: repeat
             h = Harness(XC + YT, accept={c["url"] for c in XC + YT})
             ctx = h.run({})
-            self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"), ctx)
+            self.assertTrue(_yt(ctx), ctx)
             self.assertFalse(any(XQ.is_x(u) for u in _urls(h)))
-            self.assertEqual(h.x_added, [])
+            self.assertEqual((h.x_added, h.waits, h.pushes, h.xsearches), ([], [], 0, []))
 
     def test_only_x_in_pool_goes_on_to_youtube_channels_and_search(self):
         ch = [{"url": "https://www.youtube.com/watch?v=chchchchch1", "title": "t", "channel": "C"}]
-        se = {"q movies": [{"url": "https://www.youtube.com/watch?v=sesesesese1", "title": "s", "channel": "S"}]}
-        h = Harness(XC, accept={"https://www.youtube.com/watch?v=sesesesese1"}, channel=ch, search=se)
+        h = Harness(XC, accept={YT_SEARCH}, channel=ch, search=NORMAL)
         ctx = h.run({})
-        self.assertEqual(ctx["url"], "https://www.youtube.com/watch?v=sesesesese1")
-        self.assertEqual(_urls(h), ["https://www.youtube.com/watch?v=chchchchch1", "https://www.youtube.com/watch?v=sesesesese1"])
-        self.assertFalse(any(XQ.is_x(u) for u in _urls(h)))
+        self.assertEqual(ctx["url"], YT_SEARCH)
+        self.assertEqual(_urls(h), [ch[0]["url"], YT_SEARCH])
+        self.assertEqual(h.waits, [])
 
     def test_order_links_then_pool_then_channels_then_search(self):
         link = "https://www.youtube.com/watch?v=lnlnlnlnln1"
         ch = [{"url": "https://www.youtube.com/watch?v=chchchchch1", "title": "t", "channel": "C"}]
-        se = {"q movies": [{"url": "https://www.youtube.com/watch?v=sesesesese1", "title": "s", "channel": "S"}]}
-        h = Harness(XC + YT[:1], accept=set(), channel=ch, search=se, links=[link])
+        h = Harness(XC + YT[:1], accept=set(), channel=ch, search=NORMAL, links=[link])
         with self.assertRaises(RuntimeError):
             h.run({})
-        self.assertEqual(_urls(h), [link, YT[0]["url"], ch[0]["url"], se["q movies"][0]["url"]])
+        self.assertEqual(_urls(h), [link, YT[0]["url"], ch[0]["url"], YT_SEARCH])
 
     def test_refill_count_ignores_x_clips(self):
-        doc = {"refilling": False, "clips": [dict(c) for c in YT] + [dict(c, id=f"x{i:08d}9") for i in range(200)
-                                                                      for c in XC[:1]]}
+        doc = {"refilling": False, "clips": [dict(c) for c in YT] + [dict(XC[0], id=f"x{i:08d}9") for i in range(200)]}
         self.assertEqual(len(P.youtube_usable(doc)), 3)
         self.assertEqual(P.refill_plan(doc), (True, P.TARGET - 3))
         self.assertTrue(P.is_x_clip({"id": "x1234567"}) and P.is_x_clip({"url": "https://twitter.com/a/status/1"}))
         self.assertFalse(P.is_x_clip(YT[0]))
 
 
-YT_SEARCH = "https://www.youtube.com/watch?v=sesesesese1"
-NORMAL = {"q movies": [{"url": YT_SEARCH, "title": "s", "channel": "S"}]}
+class YouTubeLink(unittest.TestCase):
+    def test_success_is_exclusive_and_does_not_wait(self):
+        h = _normal_h(accept_extra={YT_LINK}, yt_title="Iron Man press conference")
+        self.assertEqual(h.run({"SOURCE_URL": YT_LINK})["url"], YT_LINK)
+        self.assertEqual(_urls(h), [YT_LINK])
+        self.assertEqual((h.waits, h.xsearches, h.x_added), ([], [], []))
 
+    def test_fail_then_x_ready_after_wait_is_used(self):
+        h = _normal_h(accept_extra={NEW_X}, yt_title="Iron Man (2008) - I Am Iron Man | Movieclips",
+                      xsearch=[{"url": NEW_X, "title": "Iron Man 2008 I am Iron Man scene"}], arrive=[NEW_X_ENTRY])
+        ctx = h.run({"SOURCE_URL": YT_LINK})
+        self.assertEqual(ctx["url"], NEW_X)
+        self.assertEqual(_urls(h), [YT_LINK, NEW_X])
+        self.assertEqual(h.xsearches, ["Iron Man (2008) - I Am Iron Man"])
+        self.assertEqual(h.x_added, [(NEW_X, "riyio-v2-link-x")])
+        self.assertEqual(h.pushes, 1)
+        self.assertEqual(h.waits, [([NEW_X], R.X_WAIT_S)])
 
-def _normal_h(accept_extra=(), **kw):
-    """Harness whose normal path can succeed: a YouTube pool clip exists, plus X clips that must never be used."""
-    return Harness(XC + YT, accept={YT[0]["url"], YT[1]["url"], YT[2]["url"], YT_SEARCH, *accept_extra}, search=NORMAL, **kw)
+    def test_fail_x_never_arrives_then_normal(self):
+        h = _normal_h(yt_title="Iron Man press conference",
+                      xsearch=[{"url": NEW_X, "title": "Iron Man press conference full"}])
+        ctx = h.run({"SOURCE_URL": YT_LINK})
+        self.assertTrue(_yt(ctx) and ctx["url"] != YT_LINK)
+        self.assertEqual(len(h.waits), 1)
+        self.assertFalse(any(XQ.is_x(u) for u in _urls(h)))
+
+    def test_fail_no_title_no_x_then_normal(self):
+        h = _normal_h()
+        ctx = h.run({"SOURCE_URL": YT_LINK})
+        self.assertTrue(_yt(ctx) and ctx["url"] != YT_LINK)
+        self.assertEqual((h.xsearches, h.waits), ([], []))
+
+    def test_x_search_result_with_wrong_title_is_not_queued(self):
+        h = _normal_h(yt_title="Iron Man press conference",
+                      xsearch=[{"url": NEW_X, "title": "Batman Begins train fight"}])
+        h.run({"SOURCE_URL": YT_LINK})
+        self.assertEqual((h.x_added, h.waits), ([], []))
 
 
 class XLink(unittest.TestCase):
-    def _no_x_used(self, h, allowed=()):
-        self.assertFalse([u for u in _urls(h) if XQ.is_x(u) and u not in allowed], _urls(h))
-
     def test_ready_x_clip_is_used_exclusively(self):
         h = _normal_h(accept_extra={X_LINK})
         ctx = h.run({"SOURCE_URL": X_LINK + "?s=20"})
         self.assertEqual(ctx["url"], X_LINK)
         self.assertEqual(_urls(h), [X_LINK])
+        self.assertEqual(h.waits, [])
 
-    def test_ready_x_clip_rejected_falls_back_to_normal_youtube(self):
-        h = _normal_h()
+    def test_not_downloaded_is_queued_pushed_waited_then_used(self):
+        h = _normal_h(accept_extra={NEW_X}, arrive=[NEW_X_ENTRY])
+        ctx = h.run({"SOURCE_URL": "https://twitter.com/MarvelStudios/status/1999999999/video/1"})
+        self.assertEqual(ctx["url"], NEW_X)
+        self.assertEqual(h.x_added, [(NEW_X, "riyio-v2-source-url")])
+        self.assertEqual(h.pushes, 1)
+        self.assertEqual(h.waits, [([NEW_X], R.X_WAIT_S)])
+
+    def test_not_ready_then_youtube_of_same_title(self):
+        yt = [{"url": "https://www.youtube.com/watch?v=im000000009", "title": "Iron Man press conference I am Iron Man 4K"}]
+        h = _normal_h(accept_extra={yt[0]["url"]}, search={"Iron Man press": yt},
+                      tweet_title="Iron Man press conference I am Iron Man #mcu https://t.co/x")
+        ctx = h.run({"SOURCE_URL": NEW_X})
+        self.assertEqual(ctx["url"], yt[0]["url"])
+        self.assertEqual(len(h.waits), 1)
+        self.assertTrue(h.search_queries[0].startswith("Iron Man press conference"))
+
+    def test_not_ready_no_youtube_then_normal(self):
+        h = _normal_h(tweet_title="Iron Man press conference")
+        ctx = h.run({"SOURCE_URL": NEW_X})
+        self.assertTrue(_yt(ctx))
+        self.assertEqual(h.x_added, [(NEW_X, "riyio-v2-source-url")])
+        self.assertFalse(any(XQ.is_x(u) for u in _urls(h)))
+
+    def test_rejected_or_used_skips_wait_and_falls_back(self):
+        for state in ("rejected", "used"):
+            h = _normal_h(pool=[dict(XC[0], state=state, note="burned-in subtitles")] + YT)
+            ctx = h.run({"SOURCE_URL": X_LINK})
+            self.assertTrue(_yt(ctx))
+            self.assertNotIn(X_LINK, _urls(h))
+            self.assertEqual((h.waits, h.x_added), ([], []))
+
+    def test_ready_but_fails_screening_then_youtube_by_pool_title(self):
+        pool = [dict(XC[0], title="Iron Man press conference")] + YT
+        yt = [{"url": "https://www.youtube.com/watch?v=im000000009", "title": "Iron Man press conference scene"}]
+        h = _normal_h(pool=pool, accept_extra={yt[0]["url"]}, search={"Iron Man": yt})
         ctx = h.run({"SOURCE_URL": X_LINK})
-        self.assertEqual(_urls(h)[0], X_LINK)
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"), ctx)
-        self._no_x_used(h, allowed={X_LINK})
+        self.assertEqual(_urls(h), [X_LINK, yt[0]["url"]])
+        self.assertEqual(ctx["url"], yt[0]["url"])
 
-    def test_x_link_not_in_pool_is_queued_then_falls_back(self):
-        new = "https://twitter.com/Marvel/status/1999999999/video/1"
-        h = _normal_h()
-        ctx = h.run({"SOURCE_URL": new})
-        self.assertEqual(h.x_added, [("https://x.com/Marvel/status/1999999999", "riyio-v2-source-url")])
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"), ctx)
-        self._no_x_used(h)
-
-    def test_x_link_rejected_by_box_check_falls_back(self):
-        pool = [dict(XC[0], state="rejected", note="burned-in subtitles")] + YT
-        h = Harness(pool, accept={c["url"] for c in YT})
-        ctx = h.run({"SOURCE_URL": X_LINK})
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"))
-        self.assertNotIn(X_LINK, _urls(h))
-        self.assertEqual(h.x_added, [])
-
-    def test_x_link_already_used_falls_back(self):
-        pool = [dict(XC[0], state="used")] + YT
-        h = Harness(pool, accept={c["url"] for c in YT})
-        ctx = h.run({"SOURCE_URL": X_LINK})
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"))
-        self.assertNotIn(X_LINK, _urls(h))
-
-    def test_x_link_wins_over_name(self):
-        h = Harness(XC, accept={X_LINK}, search={"Iron Man": [{"url": YT[0]["url"], "title": "Iron Man scene"}]})
-        ctx = h.run({"SOURCE_URL": X_LINK, "SOURCE_NAME": "Iron Man"})
-        self.assertEqual(ctx["url"], X_LINK)
-        self.assertEqual(h.search_queries, [])
-
-    def test_failed_url_goes_to_normal_not_to_name(self):
-        h = Harness(XC + YT, accept={YT_SEARCH, YT[0]["url"], YT[1]["url"], YT[2]["url"]},
-                    search={"Iron Man": NamePath.IM, **NORMAL})
-        ctx = h.run({"SOURCE_URL": X_LINK, "SOURCE_NAME": "Iron Man"})
-        self.assertFalse(any(q.startswith("Iron Man") for q in h.search_queries))
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"))
-
-    def test_x_home_or_bad_https_url_falls_back(self):
+    def test_bad_https_links_fall_back(self):
         for bad in ("https://x.com/home", "https://x.com/someone", "https://example.com/video", "https://x.com/a/status/12"):
             h = _normal_h()
             ctx = h.run({"SOURCE_URL": bad})
-            self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"), bad)
+            self.assertTrue(_yt(ctx), bad)
             self.assertNotIn(bad, _urls(h))
             self.assertFalse(any(XQ.is_x(u) for u in _urls(h)), bad)
-
-    def test_youtube_link_works_and_failure_falls_back(self):
-        u = "https://www.youtube.com/watch?v=LUElUV51Epo"
-        h = _normal_h(accept_extra={u})
-        self.assertEqual(h.run({"SOURCE_URL": u})["url"], u)
-        self.assertEqual(_urls(h), [u])
-        h = _normal_h()
-        ctx = h.run({"SOURCE_URL": u})
-        self.assertEqual(_urls(h)[0], u)
-        self.assertNotEqual(ctx["url"], u)
-        self.assertFalse(any(XQ.is_x(x) for x in _urls(h)))
-
-    def test_preferred_source_is_tried_only_once_per_run(self):
-        u = "https://www.youtube.com/watch?v=LUElUV51Epo"
-        h = _normal_h()
-        h.run({"SOURCE_URL": u})
-        h2 = _normal_h()
-        h2.tried = h.tried          # a QC retry in the same run: straight to the normal path
-        h2.run({"SOURCE_URL": u})
-        self.assertNotIn(u, _urls(h2))
+            self.assertEqual(h.waits, [])
 
 
 class NamePath(unittest.TestCase):
-    IM = [{"url": "https://www.youtube.com/watch?v=im000000001", "title": "Iron Man (2008) - I Am Iron Man Scene", "channel": "A"},
-          {"url": "https://www.youtube.com/watch?v=im000000002", "title": "Iron-Man press conference 4K", "channel": "B"},
-          {"url": "https://www.youtube.com/watch?v=wrong000001", "title": "Batman Begins train scene", "channel": "C"},
-          {"url": "https://x.com/Marvel/status/1888888888", "title": "Iron Man scene on X", "channel": "Marvel"}]
+    X_IM = {"url": NEW_X, "title": "Iron Man (2008) I am Iron Man press conference"}
 
-    def test_name_uses_youtube_search_and_matching_title(self):
-        h = Harness(XC + YT, accept={self.IM[1]["url"]}, search={"Iron Man": self.IM})
+    def test_youtube_hit_used_without_waiting_x_still_queued_first(self):
+        h = _normal_h(accept_extra={IM[1]["url"]}, search={"Iron Man": IM}, xsearch=[self.X_IM])
         ctx = h.run({"SOURCE_NAME": "  Iron   Man "})
-        self.assertEqual(ctx["url"], self.IM[1]["url"])
-        self.assertEqual(_urls(h), [self.IM[0]["url"], self.IM[1]["url"]])
-        self.assertTrue(all(q.startswith("Iron Man") for q in h.search_queries))
+        self.assertEqual(ctx["url"], IM[1]["url"])
+        self.assertEqual(_urls(h), [IM[0]["url"], IM[1]["url"]])
+        self.assertEqual(h.xsearches, ["Iron Man"])
+        self.assertEqual((h.x_added, h.pushes, h.waits), ([(NEW_X, "riyio-v2-name")], 1, []))
 
-    def test_name_failure_falls_back_to_normal_youtube_only(self):
-        h = Harness(XC + YT, accept={YT_SEARCH, YT[0]["url"], YT[1]["url"], YT[2]["url"]},
-                    search={"Iron Man": self.IM, **NORMAL})
+    def test_youtube_miss_then_x_used(self):
+        h = _normal_h(accept_extra={NEW_X}, search={"Iron Man": IM}, xsearch=[self.X_IM], arrive=[NEW_X_ENTRY])
         ctx = h.run({"SOURCE_NAME": "Iron Man"})
-        tried = _urls(h)
-        self.assertEqual(tried[:2], [self.IM[0]["url"], self.IM[1]["url"]])   # name candidates first (only matching titles)
-        self.assertNotIn("https://www.youtube.com/watch?v=wrong000001", tried)
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"))
-        self.assertFalse(any(XQ.is_x(u) for u in tried))
-        self.assertEqual(h.x_added, [])
+        self.assertEqual(ctx["url"], NEW_X)
+        self.assertEqual(_urls(h), [IM[0]["url"], IM[1]["url"], NEW_X])
+        self.assertNotIn("https://www.youtube.com/watch?v=wrong000001", _urls(h))
+        self.assertEqual(h.waits, [([NEW_X], R.X_WAIT_S)])
 
-    def test_name_with_no_results_falls_back(self):
+    def test_both_miss_then_normal(self):
+        h = _normal_h(search={"Iron Man": IM}, xsearch=[self.X_IM])
+        ctx = h.run({"SOURCE_NAME": "Iron Man"})
+        self.assertTrue(_yt(ctx))
+        self.assertEqual(_urls(h)[:2], [IM[0]["url"], IM[1]["url"]])
+        self.assertFalse(any(XQ.is_x(u) for u in _urls(h)))
+        self.assertEqual(len(h.waits), 1)
+
+    def test_no_results_anywhere_then_normal_without_waiting(self):
         h = _normal_h()
-        ctx = h.run({"SOURCE_NAME": "Some Unknown Title"})
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"))
+        self.assertTrue(_yt(h.run({"SOURCE_NAME": "Some Unknown Title"})))
+        self.assertEqual(h.waits, [])
 
-    def test_name_stops_after_max_tries_then_falls_back(self):
+    def test_stops_after_max_youtube_tries(self):
         many = [{"url": f"https://www.youtube.com/watch?v=im{i:09d}", "title": f"Iron Man scene {i}"} for i in range(10)]
-        h = Harness(XC, accept={YT_SEARCH}, search={"Iron Man": many, **NORMAL})
-        ctx = h.run({"SOURCE_NAME": "Iron Man"})
-        self.assertEqual(len([u for u in _urls(h) if "im0000" in u]), R.NAME_MAX_TRIES)
-        self.assertEqual(ctx["url"], YT_SEARCH)
+        h = _normal_h(search={"Iron Man": many})
+        self.assertTrue(_yt(h.run({"SOURCE_NAME": "Iron Man"})))
+        self.assertEqual(len([u for u in _urls(h) if "im0000" in u]), R.YT_MATCH_MAX)
 
     def test_non_https_source_url_is_a_name(self):
-        h = Harness(XC + YT, accept={self.IM[0]["url"]}, search={"Iron Man": self.IM})
-        ctx = h.run({"SOURCE_URL": "Iron Man"})
-        self.assertEqual(ctx["url"], self.IM[0]["url"])
-        self.assertTrue(h.search_queries[0].startswith("Iron Man"))
+        h = _normal_h(accept_extra={IM[0]["url"]}, search={"Iron Man": IM})
+        self.assertEqual(h.run({"SOURCE_URL": "Iron Man"})["url"], IM[0]["url"])
+        self.assertEqual(h.xsearches, ["Iron Man"])
 
-    def test_non_https_source_url_name_failure_falls_back(self):
-        h = Harness(XC + YT, accept={YT_SEARCH, YT[0]["url"]}, search={"Iron Man": self.IM, **NORMAL})
-        ctx = h.run({"SOURCE_URL": "Iron Man"})
-        self.assertTrue(ctx["url"].startswith("https://www.youtube.com/"))
-        self.assertFalse(any(XQ.is_x(u) for u in _urls(h)))
+    def test_url_first_then_name_then_normal(self):
+        h = _normal_h(accept_extra={IM[0]["url"]}, search={"Iron Man": IM})
+        ctx = h.run({"SOURCE_URL": YT_LINK, "SOURCE_NAME": "Iron Man"})
+        self.assertEqual(_urls(h), [YT_LINK, IM[0]["url"]])
+        self.assertEqual(ctx["url"], IM[0]["url"])
 
-    def test_youtube_url_wins_over_name(self):
-        u = "https://www.youtube.com/watch?v=LUElUV51Epo"
-        h = Harness(YT, accept={u}, search={"Iron Man": self.IM})
-        ctx = h.run({"SOURCE_URL": u, "SOURCE_NAME": "Batman"})
-        self.assertEqual(ctx["url"], u)
-        self.assertEqual(h.search_queries, [])
+    def test_url_wins_over_name_when_it_works(self):
+        h = _normal_h(accept_extra={YT_LINK}, search={"Iron Man": IM})
+        self.assertEqual(h.run({"SOURCE_URL": YT_LINK, "SOURCE_NAME": "Batman"})["url"], YT_LINK)
+        self.assertEqual((h.search_queries, h.xsearches), ([], []))
 
-    def test_name_matches(self):
+    def test_preferred_source_is_tried_only_once_per_run(self):
+        h = _normal_h()
+        h.run({"SOURCE_NAME": "Iron Man"})
+        h2 = _normal_h(search={"Iron Man": IM})
+        h2.tried = h.tried          # a QC retry in the same run: straight to the normal path
+        h2.run({"SOURCE_NAME": "Iron Man"})
+        self.assertEqual((h2.xsearches, h2.waits), ([], []))
+        self.assertFalse(any("im0000" in u for u in _urls(h2)))
+
+    def test_matchers(self):
         self.assertTrue(R.name_matches("Spider Man", "Spider-Man: No Way Home | Final Scene"))
         self.assertTrue(R.name_matches("KGF", "KGF Chapter 2 mass scene"))
         self.assertFalse(R.name_matches("Iron Man", "Batman Begins scene"))
         self.assertFalse(R.name_matches("Iron Man", ""))
+        self.assertTrue(R.title_matches("Iron Man (2008) - I Am Iron Man", "I am Iron Man scene, Iron Man 2008"))
+        self.assertFalse(R.title_matches("Iron Man (2008) - I Am Iron Man", "Batman Begins"))
+        self.assertEqual(R.short_title("Iron Man (2008) - I Am Iron Man | Movieclips"), "Iron Man (2008) - I Am Iron Man")
 
 
-class FindUntouched(unittest.TestCase):
-    def test_find_only_runs_with_find_and_stays_fail_closed(self):
-        h = Harness(YT, accept={c["url"] for c in YT})
-        with mock.patch.object(R, "build_from_find", side_effect=RuntimeError("find failed")) as bf:
-            with self.assertRaisesRegex(RuntimeError, "find failed"):
-                h.run({"FIND": "iron man fight"})
-            self.assertEqual(bf.call_count, 1)
-        h = Harness(YT, accept={c["url"] for c in YT})
-        with mock.patch.object(R, "build_from_find", side_effect=AssertionError("no find")) as bf:
-            h.run({})                                  # default run: find never called
-            h = Harness(YT, accept={c["url"] for c in YT})
-            h.run({"SOURCE_NAME": "x", "FIND": "ignored"})   # name/url set: find ignored
-            self.assertEqual(bf.call_count, 0)
+class KeylessXSearch(unittest.TestCase):
+    PAGE = ('<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fx.com%2FMarvelStudios%2Fstatus%2F2128119133577609523&amp;rut=1">'
+            'Iron Man</a> <a href="https://twitter.com/SceneinCinema/status/2029189741619646543?s=20">x</a>'
+            ' https://x.com/MarvelStudios/status/2128119133577609523 https://x.com/i/status/1234567890'
+            ' https://x.com/home https://x.com/a/status/12 https://evil.com/a/status/1234567890'
+            ' https:\\/\\/x.com\\/NetflixIndia\\/status\\/1700000000000000000')
+
+    def test_parser_accepts_status_urls_and_rejects_junk(self):
+        self.assertEqual(XS.parse_status_urls(self.PAGE), [
+            "https://x.com/MarvelStudios/status/2128119133577609523",
+            "https://x.com/SceneinCinema/status/2029189741619646543",
+            "https://x.com/NetflixIndia/status/1700000000000000000"])
+        self.assertEqual(XS.parse_status_urls(""), [])
+        self.assertEqual(XS.parse_status_urls("<html>no results</html>"), [])
+
+    def test_tweet_filter(self):
+        d = {"__typename": "Tweet", "id_str": "1", "text": "Iron Man 2 (2010) great scene https://t.co/a",
+             "user": {"screen_name": "CineVantaVerse", "is_blue_verified": True},
+             "mediaDetails": [{"type": "video", "video_info": {"duration_millis": 129997},
+                               "original_info": {"width": 1920, "height": 1080}}]}
+        c = XS.parse_tweet("https://x.com/a/status/1234567", d)
+        self.assertEqual((c["dur"] > 100, c["w"], c["verified"], c["title"]), (True, 1920, True, "Iron Man 2 (2010) great scene"))
+        self.assertTrue(XS.usable(c))
+        self.assertFalse(XS.usable(dict(c, dur=7.5)))
+        self.assertFalse(XS.usable(dict(c, w=720, h=1280)))
+        self.assertFalse(XS.usable(dict(c, title="Iron Man fan edit 4k")))
+        self.assertFalse(XS.usable(c, match=lambda t: "batman" in t.lower()))
+        self.assertIsNone(XS.parse_tweet("u", {"__typename": "TweetTombstone"}))
+        self.assertIsNone(XS.parse_tweet("u", dict(d, mediaDetails=[{"type": "animated_gif"}])))
+
+    def test_search_never_raises_and_uses_no_gemini(self):
+        with mock.patch.object(XS, "_get", side_effect=OSError("blocked")), mock.patch.object(XS.time, "sleep"), \
+                mock.patch.object(XQ, "discover", side_effect=AssertionError("no Gemini")):
+            self.assertEqual(XS.search("Iron Man"), [])
+        self.assertEqual(XS.search(""), [])
+
+    def test_search_ranks_verified_first(self):
+        infos = {"https://x.com/a/status/1111111": {"url": "https://x.com/a/status/1111111", "title": "Iron Man scene",
+                                                     "channel": "a", "verified": False, "dur": 60, "w": 1920, "h": 1080},
+                 "https://x.com/b/status/2222222": {"url": "https://x.com/b/status/2222222", "title": "Iron Man scene",
+                                                     "channel": "b", "verified": True, "dur": 60, "w": 1920, "h": 1080}}
+        with mock.patch.object(XS, "web_status_urls", return_value=list(infos)), \
+                mock.patch.object(XS, "tweet_info", side_effect=lambda u: infos[u]):
+            self.assertEqual([c["channel"] for c in XS.search("Iron Man")], ["b", "a"])
 
 
 class XDiscoveryPaused(unittest.TestCase):
@@ -332,6 +425,7 @@ class XDiscoveryPaused(unittest.TestCase):
         self.assertNotIn("run stops", v2)
         self.assertNotIn("Nothing else is tried", v2)
         self.assertIn("does NOT fail", v2)
+        self.assertIn("17 min", v2)
         self.assertIn("default: true", v2)
         cp = (ROOT / ".github/workflows/clip-pool.yml").read_text()
         self.assertIn("RIYIO_X_DISCOVER: ${{ vars.RIYIO_X_DISCOVER }}", cp)

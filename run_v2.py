@@ -19,6 +19,7 @@ from pipeline_lib import shot_library as SL
 from pipeline_lib import clip_pool as POOL
 from pipeline_lib import x_queue as XQ
 from pipeline_lib import on_demand as OD
+from pipeline_lib import x_search as XS
 from pipeline_lib import dialogue_guard as DG
 from pipeline_lib import clip_reserve as CR
 
@@ -1012,83 +1013,190 @@ def _x_pool_entry(url):
 
 
 def _fallback(why):
-    print(f"FALLBACK: {why} -> continuing with the normal automatic YouTube run", flush=True)
+    print(f"FALLBACK: {why}", flush=True)
 
 
-def build_from_x_link(x_url, used_urls, demo):
-    """Explicit X link: use exactly this clip from the pool (box-downloaded). Returns the build, or None
-    (after printing a FALLBACK line) when this clip cannot be used; the caller then runs the normal path.
-    A link that is not downloaded yet is still queued for the box."""
-    if x_url in used_urls:
-        _fallback("this X clip was already tried in this run")
+# Wait for the box to download an X clip during THIS run (source_url / source_name only, never the normal run):
+# box cron every 3 min (box/x_fetch.sh) + ~6 min typical download (YouTube 1080p RapidAPI download in run
+# 46906987794 took ~1-5 min; no X timing log yet) + 8 min extra margin (BiBi: 5-10 min more) = 17 min.
+X_WAIT_S = 17 * 60
+X_POLL_S = 60
+X_SEARCH_MAX = 4
+YT_MATCH_MAX = 4          # YouTube results downloaded + screened for one title / name
+
+
+def _queue_x(cands, via):
+    """Queue X links for the box and push the queue right away (the box checks every 3 min)."""
+    urls = []
+    genre = os.environ.get("GENRE", "").strip().lower() or "trusted"
+    for c in cands:
+        u = XQ.safe_x_url(c.get("url"))
+        if u and u not in urls:
+            XQ.add(u, genre, c.get("title", ""), via=via)
+            urls.append(u)
+    if urls:
+        pushed = OD.push_queue()
+        print(f"X: queued {len(urls)} link(s) for the box downloader" + (" (pushed)" if pushed else ""), flush=True)
+    return urls
+
+
+def _use_x_when_ready(urls, query, used_urls, demo, wait_s=None):
+    """Poll the pool until these X clips are downloaded (max X_WAIT_S); use the first that passes."""
+    if not urls:
         return None
-    _load_pool()
-    pe = _x_pool_entry(x_url)
-    state = (pe or {}).get("state")
-    if pe and state == "ready" and pe.get("file"):
-        print("X LINK found in clip pool:", pe.get("id"), flush=True)
-        ctx = _attempt(x_url, {"title": pe.get("title") or "", "channel": pe.get("channel") or ""},
-                       f"url:{x_url}", used_urls, demo, 1)
+    wait_s = X_WAIT_S if wait_s is None else wait_s
+    print(f"X: waiting up to {wait_s // 60} min for the box to download {len(urls)} clip(s)", flush=True)
+    n = 0
+    for pe in OD.wait_for_x(urls, _load_pool, max_wait=wait_s, every=X_POLL_S):
+        if pe.get("url") in used_urls:
+            continue
+        n += 1
+        print(f"=== X CLIP {n}: {pe.get('id')} {(pe.get('title') or '')[:70]}", flush=True)
+        ctx = _attempt(pe["url"], {"title": pe.get("title") or "", "channel": pe.get("channel") or ""},
+                       query, used_urls, demo, n)
         if ctx:
             return ctx
-        _fallback(f"X clip could not be used ({REJECTS[-1]['reason'] if REJECTS else 'unknown'})")
-        return None
-    if state == "rejected":
-        _fallback(f"X clip was rejected by the box download check ({pe.get('note') or 'no reason'})")
-        return None
-    if state == "used":
-        _fallback("X clip is already used in a video")
-        return None
-    added = XQ.add(x_url, os.environ.get("GENRE", "").strip().lower() or "trusted", "", via="riyio-v2-source-url")
-    print("X LINK " + ("queued" if added else "was already queued") + " for the box downloader (inbox/x_requests.json)",
-          flush=True)
-    _fallback("X clip is not downloaded yet (the box will download it for a later run)")
     return None
 
 
-NAME_STOP = {"the", "a", "an", "of", "and", "movie", "film", "scene", "scenes", "show", "series"}
+NAME_STOP = {"the", "a", "an", "of", "and", "movie", "film", "scene", "scenes", "show", "series", "full", "hd",
+             "4k", "official", "clip", "video", "best", "in", "on", "to", "is", "with", "from", "for"}
 NAME_QUERIES = ("{} scene", "{} best scene")
-NAME_MAX_TRIES = 4        # YouTube results downloaded + screened for one name before stopping
+NAME_MAX_TRIES = YT_MATCH_MAX
+
+
+def _words(s):
+    return [w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) >= 2 and w not in NAME_STOP]
 
 
 def name_matches(name, title):
     """Every real word of the name appears in the video title (spaces / punctuation ignored)."""
     squash = re.sub(r"[^a-z0-9]", "", (title or "").lower())
-    words = [w for w in re.findall(r"[a-z0-9]+", (name or "").lower()) if len(w) >= 2 and w not in NAME_STOP]
-    if not words:
-        words = [re.sub(r"[^a-z0-9]", "", (name or "").lower())]
+    words = _words(name) or [re.sub(r"[^a-z0-9]", "", (name or "").lower())]
     return bool(squash) and all(w and w in squash for w in words)
 
 
-def build_from_name(name, tried, used_urls, demo):
-    """Name: YouTube search (RapidAPI) for a real scene of that title, same screening as every clip.
-    Never uses X. Returns the build, or None (after a FALLBACK line) when no scene passes; the caller then
-    runs the normal path."""
+def title_matches(query, title, need=0.6):
+    """Most real words of a longer title (a link's title / an X post text) appear in the other title."""
+    words = _words(query)[:8]
+    squash = re.sub(r"[^a-z0-9]", "", (title or "").lower())
+    if not words or not squash:
+        return False
+    return sum(w in squash for w in words) >= max(1, math.ceil(need * len(words)))
+
+
+def short_title(t):
+    """'Iron Man (2008) - I Am Iron Man Scene | Movieclips' -> 'Iron Man (2008) - I Am Iron Man Scene'."""
+    t = re.sub(r"https?://\S+|#\w+|@\w+", " ", t or "")
+    t = re.split(r"\s[|•]\s|\n", t)[0]
+    return re.sub(r"\s+", " ", t).strip()[:70]
+
+
+def _yt_search(query, match, tried, used_urls, demo, label):
+    """YouTube search (RapidAPI) for this title; only results whose title matches; max YT_MATCH_MAX tries."""
     taken = RES.taken_ids()
-    tries, n = 0, 0
+    tries = 0
     for tmpl in NAME_QUERIES:
-        q = tmpl.format(name)
+        q = tmpl.format(query)
         tried.add(q)
-        print(f"=== NAME QUERY: {q}", flush=True)
+        print(f"=== YT SEARCH [{label}]: {q}", flush=True)
         for it in search_candidates(search_terms(q), exclude=used_urls):
-            if tries >= NAME_MAX_TRIES:
+            if tries >= YT_MATCH_MAX:
                 break
             url = it.get("url") or ""
             if not url or XQ.is_x(url) or url in used_urls or CR.base_id(url) in taken:
                 continue
-            if not name_matches(name, it.get("title")):
-                print("  skip (title does not match the name):", (it.get("title") or "")[:70], flush=True)
+            if not match(it.get("title")):
+                print("  skip (title does not match):", (it.get("title") or "")[:70], flush=True)
                 continue
             tries += 1
-            n += 1
-            ctx = _attempt(url, it, f"name:{name}", used_urls, demo, n)
+            ctx = _attempt(url, it, f"{label}:{query}", used_urls, demo, tries)
             if ctx:
                 return ctx
-        if tries >= NAME_MAX_TRIES:
+        if tries >= YT_MATCH_MAX:
             break
-    Path("rejects.json").write_text(json.dumps(REJECTS, indent=2))
-    _fallback(f"source_name '{name}': no matching YouTube scene passed the checks ({tries} tried)")
     return None
+
+
+def yt_title(url):
+    """Public YouTube oEmbed title (no key); '' when unavailable."""
+    try:
+        import requests
+        r = requests.get("https://www.youtube.com/oembed", params={"url": url, "format": "json"}, timeout=15)
+        return str(r.json().get("title") or "")[:160] if r.ok else ""
+    except Exception:
+        return ""
+
+
+def build_from_youtube_link(url, tried, used_urls, demo):
+    """YouTube link: that exact clip first; else the same scene on X (keyless search, box download, wait)."""
+    if url not in used_urls:
+        ctx = _attempt(url, {}, f"url:{url}", used_urls, demo, 1)
+        if ctx:
+            return ctx
+        _fallback(f"YouTube link could not be used ({REJECTS[-1]['reason'] if REJECTS else 'unknown'}) -> trying X")
+    title = short_title(yt_title(url))
+    if not title:
+        _fallback("no title for this YouTube link, so no X search")
+        return None
+    xs = XS.search(title, X_SEARCH_MAX, match=lambda t: title_matches(title, t))
+    if not xs:
+        _fallback(f"no X video found for '{title}'")
+        return None
+    return _use_x_when_ready(_queue_x(xs, "riyio-v2-link-x"), f"url:{url}", used_urls, demo)
+
+
+def _x_title(x_url, pe):
+    if pe and pe.get("title"):
+        return pe["title"]
+    for r in XQ.pending():
+        if r.get("url") == x_url and r.get("title"):
+            return r["title"]
+    info = XS.tweet_info(x_url)
+    return (info or {}).get("title", "")
+
+
+def build_from_x_link(x_url, tried, used_urls, demo):
+    """X link: this exact clip (box-downloaded; queued + pushed + waited for when missing); else the same scene on
+    YouTube (title from the pool / queue / the post text)."""
+    _load_pool()
+    pe = _x_pool_entry(x_url)
+    state = (pe or {}).get("state")
+    if x_url in used_urls:
+        pass
+    elif pe and state == "ready" and pe.get("file"):
+        print("X LINK found in clip pool:", pe.get("id"), flush=True)
+        ctx = _attempt(x_url, {"title": pe.get("title") or "", "channel": pe.get("channel") or ""},
+                       f"url:{x_url}", used_urls, demo, 1)
+        if ctx:
+            return ctx
+        _fallback(f"X clip could not be used ({REJECTS[-1]['reason'] if REJECTS else 'unknown'}) -> trying YouTube")
+    elif state in ("rejected", "used"):
+        _fallback(f"X clip is {state} ({(pe or {}).get('note') or 'no reason'}) -> trying YouTube")
+    else:
+        ctx = _use_x_when_ready(_queue_x([{"url": x_url}], "riyio-v2-source-url"), f"url:{x_url}", used_urls, demo)
+        if ctx:
+            return ctx
+        _fallback("X clip was not downloaded / did not pass in time -> trying YouTube")
+        _load_pool()
+        pe = _x_pool_entry(x_url)
+    title = short_title(_x_title(x_url, pe))
+    if not title:
+        _fallback("no title for this X link, so no YouTube search")
+        return None
+    return _yt_search(title, lambda t: title_matches(title, t), tried, used_urls, demo, "x-link-yt")
+
+
+def build_from_name(name, tried, used_urls, demo):
+    """Name: X links are searched (keyless) and queued first so the box downloads while YouTube is tried;
+    a matching YouTube scene is used at once; else wait for the X clips. Returns None when nothing passes."""
+    xs = XS.search(name, X_SEARCH_MAX, match=lambda t: name_matches(name, t))
+    x_urls = _queue_x(xs, "riyio-v2-name")
+    ctx = _yt_search(name, lambda t: name_matches(name, t), tried, used_urls, demo, "name")
+    if ctx:
+        return ctx
+    _fallback(f"no matching YouTube scene for '{name}'" + (" -> waiting for X" if x_urls else ", no X video found"))
+    return _use_x_when_ready(x_urls, f"name:{name}", used_urls, demo)
 
 
 def build_from_find(topic, used_urls, demo):
@@ -1126,8 +1234,8 @@ def build_from_find(topic, used_urls, demo):
 
 
 def _preferred_source(tried, used_urls, demo):
-    """BiBi's link / name first. Returns a build, or None -> the normal automatic run (never raises).
-    Only tried once per run (a QC retry goes straight to the normal path)."""
+    """BiBi's link and/or name first (YouTube + X each). Returns a build, or None -> the normal automatic
+    YouTube run (never raises). Only tried once per run (a QC retry goes straight to the normal path)."""
     src_url = os.environ.get("SOURCE_URL", "").strip()
     src_name = re.sub(r"\s+", " ", os.environ.get("SOURCE_NAME", "")).strip()[:80]
     if not src_url and not src_name:
@@ -1135,34 +1243,35 @@ def _preferred_source(tried, used_urls, demo):
     if "__preferred__" in tried:
         return None
     tried.add("__preferred__")
-    try:
-        if src_url and not re.match(r"^https?://", src_url, re.I):
-            # a name typed into the link box is a name
-            name = re.sub(r"\s+", " ", src_url).strip()[:80]
-            print(f"source_url is not a link, using it as the name: {name!r}", flush=True)
-            return build_from_name(name, tried, used_urls, demo)
-        if src_url:
-            if XQ.is_x(src_url):
-                return build_from_x_link(XQ.safe_x_url(src_url), used_urls, demo)
-            if re.match(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/", src_url, re.I):
-                _fallback("source_url is an X link but not a post link (x.com/<account>/status/<number>)")
-                return None
-            if not link_queue.YT.search(src_url):
-                _fallback("source_url is not a YouTube or X post link")
-                return None
-            if src_url in used_urls:
-                _fallback("source_url clip was already tried in this run")
-                return None
-            ctx = _attempt(src_url, {}, f"url:{src_url}", used_urls, demo, 1)
-            if ctx:
-                return ctx
-            _fallback(f"source_url could not be used ({REJECTS[-1]['reason'] if REJECTS else 'unknown'})")
-            return None
-        return build_from_name(src_name, tried, used_urls, demo)    # URL empty, name filled
-    except Exception as e:
-        traceback.print_exc()
-        _fallback(f"source_url / source_name step failed ({repr(e)[:150]})")
-        return None
+    names = []
+    if src_url and not re.match(r"^https?://", src_url, re.I):
+        names.append(re.sub(r"\s+", " ", src_url).strip()[:80])    # a name typed into the link box is a name
+        print(f"source_url is not a link, using it as the name: {names[0]!r}", flush=True)
+        src_url = ""
+    if src_name and src_name.lower() not in [n.lower() for n in names]:
+        names.append(src_name)
+    steps = []
+    if src_url:
+        if XQ.is_x(src_url):
+            steps.append(("X link", lambda: build_from_x_link(XQ.safe_x_url(src_url), tried, used_urls, demo)))
+        elif link_queue.YT.search(src_url):
+            steps.append(("YouTube link", lambda: build_from_youtube_link(src_url, tried, used_urls, demo)))
+        else:
+            _fallback("source_url is not a YouTube link or an X post link (x.com/<account>/status/<number>)")
+    for nm in names:
+        steps.append((f"name '{nm}'", lambda nm=nm: build_from_name(nm, tried, used_urls, demo)))
+    for label, step in steps:
+        try:
+            ctx = step()
+        except Exception as e:
+            traceback.print_exc()
+            ctx = None
+            _fallback(f"{label} step failed ({repr(e)[:150]})")
+        if ctx:
+            return ctx
+        _fallback(f"{label}: nothing usable on YouTube or X")
+    _fallback("continuing with the normal automatic YouTube run")
+    return None
 
 
 def build_with_candidates(tried, used_urls, demo):
