@@ -264,10 +264,11 @@
    "state": "reserved"
   },
   "yt:cGpIpZhV6Xg": {
-   "at": "2026-12-02T04:10:00+00:00",
+   "at": "2026-12-02T04:37:48+00:00",
    "owner": "46806599668-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "46806599668-1"
   },
   "yt:cNBY_2L_hYY": {
    "at": "2026-11-26T16:28:17+00:00",
