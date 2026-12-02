@@ -4,6 +4,7 @@
 CI (Gemini discovery in clip-pool.yml, X links met by riyio-v2) writes X post links to inbox/x_requests.json;
 GitHub Actions cannot download from X, the box can. For each pending link this script:
   yt-dlp (public post, no login, URL passed after "--") -> ffprobe: >=1080p, 30 s..30 min ->
+  overlay check (no captions / subtitles / logos / watermarks / facecams, pipeline_lib/overlay_check.py) ->
   upload to the draft release clip-pool -> add {"state": "ready", "via": "box-x"} to pool.json.
 Rejected / failed links are recorded in pool.json too, so each link is tried once.
 Queue entries are data only: every URL must match x_queue.X_URL_RX; nothing from the queue is executed.
@@ -51,6 +52,18 @@ def download(url: str, out: Path) -> tuple[bool, str]:
     return True, ""
 
 
+def clean_check(p: Path) -> str | None:
+    """Plain-script (no AI) download-time check: burned-in captions / subtitles / on-screen text, channel
+    logos, watermarks, corner bugs and streamer facecams -> reason to reject, or None when clean.
+    A clip that cannot be checked is rejected too (fail closed)."""
+    from pipeline_lib.overlay_check import check_clip
+    try:
+        clean, why, _ = check_clip(p)
+    except Exception as e:
+        return f"overlay check error: {str(e)[:100]}"
+    return None if clean else why
+
+
 def record(entry: dict) -> None:
     """Re-load the manifest right before saving, so a CI run's changes in between are kept."""
     doc = P.load(WORK / "m")
@@ -86,6 +99,8 @@ def main() -> int:
                 why = f"below 1080p ({w}x{h})"
             elif not MIN_DUR <= dur <= MAX_DUR:
                 why = f"length {dur:.0f}s outside {MIN_DUR:.0f}-{MAX_DUR:.0f}s"
+            else:
+                why = clean_check(f)
         if why:
             print("reject", vid, why, flush=True)
             record({**base, "file": "", "state": "rejected", "note": why[:160]})
