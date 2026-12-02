@@ -126,6 +126,13 @@
       "example": "Finally Professor Enter The Bank Of Spain - Money Heist Scenes (Season 5)",
       "last": "2026-11-23"
     },
+    "mr movie": {
+      "count": 1,
+      "channel": "Mr Movie",
+      "reason": "Gemini Pass 1 rejected: Channel intro screen and watermark present at the beginning of the video.",
+      "example": "Shifu vs Tai Lung fight scene - Kung fu Panda 🐆🐼",
+      "last": "2026-12-02"
+    },
     "noaue": {
       "count": 1,
       "channel": "Noaue",
