@@ -26,7 +26,7 @@ on:
         type: string
         default: ""
       find:
-        description: "Optional. Topic for Gemini to search RIGHT NOW on YouTube and X (for example: Iron Man fight scene). YouTube links are downloaded here; X links are downloaded by the box computer within ~5-10 min while this run waits. Only runs when you fill it. Ignored when source_url or source_name is filled."
+        description: "Optional. Topic for Gemini to search RIGHT NOW on YouTube and X (for example: Iron Man fight scene). YouTube links are downloaded here; X links are downloaded by the box computer within ~3-10 min while this run waits. Only runs when you fill it. Ignored when source_url or source_name is filled."
         type: string
         default: ""
       genre:

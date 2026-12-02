@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# riyio X downloader (box cron every 5 min; riyio-v2 `find` waits for it). No new links -> exits in ~1 s:
-#   */5 * * * * /workspace/riyio-edits/box/x_fetch.sh
+# riyio X downloader (box cron every 3 min; riyio-v2 `find` waits for it). No new links -> exits in ~1 s:
+#   */3 * * * * /workspace/riyio-edits/box/x_fetch.sh
 set -u
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 LOG=/workspace/riyio_box/x_fetch.log

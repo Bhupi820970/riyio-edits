@@ -2,7 +2,7 @@
 real scene videos on YouTube AND X for that topic, right now. Nothing runs on a schedule.
 
 YouTube links are downloaded by CI (RapidAPI) like any link. X links are written to inbox/x_requests.json and
-pushed at once; the box (box/x_fetch.sh, cron every 5 min, plain script, no AI) downloads + checks them and adds
+pushed at once; the box (box/x_fetch.sh, cron every 3 min, plain script, no AI) downloads + checks them and adds
 them to the clip-pool release, while this run waits for them (wait_for_x).
 Gemini output is data only: every URL must match YT_RX / x_queue.X_URL_RX, nothing is executed.
 """
@@ -87,7 +87,7 @@ def search(topic: str, n: int = 6) -> tuple[list[dict], list[dict]]:
 
 
 def push_queue() -> bool:
-    """Commit + push inbox/x_requests.json now so the box sees the X links within ~5 min."""
+    """Commit + push inbox/x_requests.json now so the box sees the X links within ~3 min."""
     if not os.environ.get("GITHUB_ACTIONS"):
         return False
     q = str(XQ.QUEUE.relative_to(ROOT))
