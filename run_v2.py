@@ -1011,11 +1011,17 @@ def _x_pool_entry(url):
     return None
 
 
+def _fallback(why):
+    print(f"FALLBACK: {why} -> continuing with the normal automatic YouTube run", flush=True)
+
+
 def build_from_x_link(x_url, used_urls, demo):
-    """Explicit X link: use exactly this clip from the pool (box-downloaded), else queue it for the box and stop.
-    Never falls back to another clip, the YouTube pool or search."""
+    """Explicit X link: use exactly this clip from the pool (box-downloaded). Returns the build, or None
+    (after printing a FALLBACK line) when this clip cannot be used; the caller then runs the normal path.
+    A link that is not downloaded yet is still queued for the box."""
     if x_url in used_urls:
-        raise RuntimeError("source_url X clip did not pass QC; send another link")
+        _fallback("this X clip was already tried in this run")
+        return None
     _load_pool()
     pe = _x_pool_entry(x_url)
     state = (pe or {}).get("state")
@@ -1025,16 +1031,19 @@ def build_from_x_link(x_url, used_urls, demo):
                        f"url:{x_url}", used_urls, demo, 1)
         if ctx:
             return ctx
-        raise RuntimeError(f"source_url X clip rejected: {REJECTS[-1]['reason'] if REJECTS else 'unknown'}")
+        _fallback(f"X clip could not be used ({REJECTS[-1]['reason'] if REJECTS else 'unknown'})")
+        return None
     if state == "rejected":
-        raise RuntimeError(f"source_url X clip was rejected by the box download check ({pe.get('note') or 'no reason'}); "
-                           "send another link")
+        _fallback(f"X clip was rejected by the box download check ({pe.get('note') or 'no reason'})")
+        return None
     if state == "used":
-        raise RuntimeError("source_url X clip is already used in a video; send another link")
+        _fallback("X clip is already used in a video")
+        return None
     added = XQ.add(x_url, os.environ.get("GENRE", "").strip().lower() or "trusted", "", via="riyio-v2-source-url")
-    raise RuntimeError("source_url X clip is not downloaded yet: " + ("queued it" if added else "it is already queued") +
-                       " for the box downloader (inbox/x_requests.json). Run again with the same link after the box "
-                       "has downloaded it (box/x_fetch.py, every 3 h). Nothing else was tried.")
+    print("X LINK " + ("queued" if added else "was already queued") + " for the box downloader (inbox/x_requests.json)",
+          flush=True)
+    _fallback("X clip is not downloaded yet (the box will download it for a later run)")
+    return None
 
 
 NAME_STOP = {"the", "a", "an", "of", "and", "movie", "film", "scene", "scenes", "show", "series"}
@@ -1052,8 +1061,9 @@ def name_matches(name, title):
 
 
 def build_from_name(name, tried, used_urls, demo):
-    """Name only: YouTube search (RapidAPI) for a real scene of that title, same screening as every clip.
-    Never falls back to the pool, other genres, X, or a random clip."""
+    """Name: YouTube search (RapidAPI) for a real scene of that title, same screening as every clip.
+    Never uses X. Returns the build, or None (after a FALLBACK line) when no scene passes; the caller then
+    runs the normal path."""
     taken = RES.taken_ids()
     tries, n = 0, 0
     for tmpl in NAME_QUERIES:
@@ -1077,8 +1087,8 @@ def build_from_name(name, tried, used_urls, demo):
         if tries >= NAME_MAX_TRIES:
             break
     Path("rejects.json").write_text(json.dumps(REJECTS, indent=2))
-    raise RuntimeError(f"source_name '{name}': no YouTube scene passed the checks ({tries} tried, rejects in "
-                       "rejects.json). Nothing else was tried; send a YouTube link instead.")
+    _fallback(f"source_name '{name}': no matching YouTube scene passed the checks ({tries} tried)")
+    return None
 
 
 def build_from_find(topic, used_urls, demo):
@@ -1115,31 +1125,57 @@ def build_from_find(topic, used_urls, demo):
                        "checks (rejects in rejects.json). Nothing else was tried.")
 
 
-def build_with_candidates(tried, used_urls, demo):
-    # 1) workflow_dispatch source_url overrides everything (no fallback); source_name is ignored then
+def _preferred_source(tried, used_urls, demo):
+    """BiBi's link / name first. Returns a build, or None -> the normal automatic run (never raises).
+    Only tried once per run (a QC retry goes straight to the normal path)."""
     src_url = os.environ.get("SOURCE_URL", "").strip()
     src_name = re.sub(r"\s+", " ", os.environ.get("SOURCE_NAME", "")).strip()[:80]
-    if src_url and not re.match(r"^https?://", src_url, re.I):
-        raise RuntimeError("source_url must be a full YouTube or X link (https://...). "
-                           "To make a video from a movie/show name, put the name in source_name instead.")
-    if src_url and XQ.is_x(src_url):
-        return build_from_x_link(XQ.safe_x_url(src_url), used_urls, demo)
-    if src_url and re.match(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/", src_url, re.I):
-        raise RuntimeError("source_url X link must be a post link like https://x.com/<account>/status/<number>")
-    if src_url and src_url in used_urls:
-        raise RuntimeError("source_url clip did not pass QC; send another link")
-    if src_url:
-        ctx = _attempt(src_url, {}, f"url:{src_url}", used_urls, demo, 1)
-        if ctx:
-            return ctx
-        raise RuntimeError(f"source_url rejected: {REJECTS[-1]['reason'] if REJECTS else 'unknown'}")
-    # 1b) workflow_dispatch source_name (only when no source_url): YouTube search for that title, no fallback
-    if src_name:
-        return build_from_name(src_name, tried, used_urls, demo)
-    # 1c) workflow_dispatch find: Gemini searches YouTube + X right now (box downloads the X ones)
-    find = re.sub(r"\s+", " ", os.environ.get("FIND", "")).strip()[:100]
-    if find:
-        return build_from_find(find, used_urls, demo)
+    if not src_url and not src_name:
+        return None
+    if "__preferred__" in tried:
+        return None
+    tried.add("__preferred__")
+    try:
+        if src_url and not re.match(r"^https?://", src_url, re.I):
+            # a name typed into the link box is a name
+            name = re.sub(r"\s+", " ", src_url).strip()[:80]
+            print(f"source_url is not a link, using it as the name: {name!r}", flush=True)
+            return build_from_name(name, tried, used_urls, demo)
+        if src_url:
+            if XQ.is_x(src_url):
+                return build_from_x_link(XQ.safe_x_url(src_url), used_urls, demo)
+            if re.match(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/", src_url, re.I):
+                _fallback("source_url is an X link but not a post link (x.com/<account>/status/<number>)")
+                return None
+            if not link_queue.YT.search(src_url):
+                _fallback("source_url is not a YouTube or X post link")
+                return None
+            if src_url in used_urls:
+                _fallback("source_url clip was already tried in this run")
+                return None
+            ctx = _attempt(src_url, {}, f"url:{src_url}", used_urls, demo, 1)
+            if ctx:
+                return ctx
+            _fallback(f"source_url could not be used ({REJECTS[-1]['reason'] if REJECTS else 'unknown'})")
+            return None
+        return build_from_name(src_name, tried, used_urls, demo)    # URL empty, name filled
+    except Exception as e:
+        traceback.print_exc()
+        _fallback(f"source_url / source_name step failed ({repr(e)[:150]})")
+        return None
+
+
+def build_with_candidates(tried, used_urls, demo):
+    # 1) workflow_dispatch source_url (YouTube or X), else source_name: tried first. If it cannot be used the
+    #    run continues with the normal path below instead of failing.
+    ctx = _preferred_source(tried, used_urls, demo)
+    if ctx:
+        return ctx
+    # 1c) workflow_dispatch find: Gemini searches YouTube + X right now (only when no source_url / source_name)
+    if not (os.environ.get("SOURCE_URL", "").strip() or os.environ.get("SOURCE_NAME", "").strip()):
+        find = re.sub(r"\s+", " ", os.environ.get("FIND", "")).strip()[:100]
+        if find:
+            return build_from_find(find, used_urls, demo)
     n = 0
     # 2) links/queue.txt first (each link once; used / rejected logged in links/used.txt)
     for url in link_queue.pending():
