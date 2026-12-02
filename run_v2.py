@@ -18,6 +18,7 @@ from pipeline_lib import song_mood as SM
 from pipeline_lib import shot_library as SL
 from pipeline_lib import clip_pool as POOL
 from pipeline_lib import x_queue as XQ
+from pipeline_lib import on_demand as OD
 from pipeline_lib import dialogue_guard as DG
 from pipeline_lib import clip_reserve as CR
 
@@ -1080,6 +1081,40 @@ def build_from_name(name, tried, used_urls, demo):
                        "rejects.json). Nothing else was tried; send a YouTube link instead.")
 
 
+def build_from_find(topic, used_urls, demo):
+    """`find` input: Gemini searches YouTube + X for this topic NOW (only when the user asks).
+    X links go to the box at once; YouTube links are tried while the box downloads; then the X clips.
+    No fallback to the pool or random clips."""
+    genre = os.environ.get("GENRE", "").strip().lower() or "trusted"
+    yt, xs = OD.search(topic)
+    taken = RES.taken_ids()
+    x_urls = []
+    for c in xs:
+        XQ.add(c["url"], genre, c["title"], via="riyio-find")
+        x_urls.append(c["url"])
+    if x_urls:
+        print(f"find: sent {len(x_urls)} X links to the box", "(pushed)" if OD.push_queue() else "", flush=True)
+    n = 0
+    for c in yt:
+        if c["url"] in used_urls or CR.base_id(c["url"]) in taken or channel_blocklist.is_blocked(c["channel"]):
+            continue
+        n += 1
+        print(f"=== FIND YT {n}: {c['title'][:80]} | {c['channel']}", flush=True)
+        ctx = _attempt(c["url"], c, f"find:{topic}", used_urls, demo, n)
+        if ctx:
+            return ctx
+    for pe in OD.wait_for_x(x_urls, _load_pool):
+        n += 1
+        print(f"=== FIND X {n}: {pe.get('id')} {pe.get('title', '')[:70]}", flush=True)
+        ctx = _attempt(pe["url"], {"title": pe.get("title") or "", "channel": pe.get("channel") or ""},
+                       f"find:{topic}", used_urls, demo, n)
+        if ctx:
+            return ctx
+    Path("rejects.json").write_text(json.dumps(REJECTS, indent=2))
+    raise RuntimeError(f"find '{topic}': Gemini found {len(yt)} YouTube + {len(xs)} X links, none passed the "
+                       "checks (rejects in rejects.json). Nothing else was tried.")
+
+
 def build_with_candidates(tried, used_urls, demo):
     # 1) workflow_dispatch source_url overrides everything (no fallback); source_name is ignored then
     src_url = os.environ.get("SOURCE_URL", "").strip()
@@ -1101,6 +1136,10 @@ def build_with_candidates(tried, used_urls, demo):
     # 1b) workflow_dispatch source_name (only when no source_url): YouTube search for that title, no fallback
     if src_name:
         return build_from_name(src_name, tried, used_urls, demo)
+    # 1c) workflow_dispatch find: Gemini searches YouTube + X right now (box downloads the X ones)
+    find = re.sub(r"\s+", " ", os.environ.get("FIND", "")).strip()[:100]
+    if find:
+        return build_from_find(find, used_urls, demo)
     n = 0
     # 2) links/queue.txt first (each link once; used / rejected logged in links/used.txt)
     for url in link_queue.pending():

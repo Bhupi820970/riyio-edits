@@ -26,6 +26,7 @@ from pipeline_lib import clip_pool as P   # noqa: E402
 from pipeline_lib import x_queue as XQ    # noqa: E402
 
 WORK = Path("/tmp/riyio_x_fetch")
+DONE = Path("/workspace/riyio_box/x_done.txt")
 MIN_DUR, MAX_DUR = 30.0, 1800.0
 
 
@@ -81,7 +82,13 @@ def main() -> int:
     a = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     reqs = XQ.pending()
+    # local list of ids already finished: with nothing new the 5-min cron exits without any GitHub call
+    seen = set(DONE.read_text().split()) if DONE.exists() else set()
+    if not [r for r in reqs if XQ.pool_id(r["url"]) not in seen]:
+        return 0
     known = P.known_ids(P.load(WORK / "m"))
+    DONE.parent.mkdir(parents=True, exist_ok=True)
+    DONE.write_text("\n".join(sorted(known | seen)) + "\n")
     todo = [r for r in reqs if XQ.pool_id(r["url"]) not in known]
     print(time.strftime("%F %T"), f"x requests: {len(reqs)}, new: {len(todo)}", flush=True)
     added = 0
@@ -106,6 +113,8 @@ def main() -> int:
             print("reject", vid, why, flush=True)
             record({**base, "file": "", "state": "rejected", "note": why[:160]})
             f.unlink(missing_ok=True)
+            with DONE.open("a") as fh:
+                fh.write(vid + "\n")
             continue
         P.ensure_release()
         up = None
@@ -121,6 +130,8 @@ def main() -> int:
         record({**base, "file": f"{vid}.mp4", "w": w, "h": h, "dur": round(dur, 1), "state": "ready"})
         added += 1
         print(f"added {vid} [{r['genre']}] {w}x{h} {dur:.0f}s", flush=True)
+        with DONE.open("a") as fh:
+            fh.write(vid + "\n")
     print(time.strftime("%F %T"), f"done: +{added} X clips in pool", flush=True)
     return 0
 
