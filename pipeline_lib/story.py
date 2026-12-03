@@ -222,12 +222,13 @@ def weight_lead_shots(shots: list[dict]) -> list[dict]:
 
 # extra-clip searches for MORE conversations of the same lead, per genre (never trailers)
 DIALOGUE_QUERIES = {
-    "movies": ["{t} {l} scene", "{t} {l} best scenes"],
-    "web_series": ["{t} {l} scene", "{t} {l} best moments"],
-    "anime": ["{t} {l} english dub scene", "{t} {l} best moments english dub"],
-    "cartoons": ["{t} {l} scene", "{t} {l} best moments"],
-    "games": ["{t} {l} cutscene", "{t} {l} cutscenes"],
-    "sports": ["{t} {l} team radio", "{t} {l} interview"],
+    "movies": ["{t} {l} scene", "{t} {l} conversation scene", "{t} {l} famous scene", "{t} {l} best scenes"],
+    "web_series": ["{t} {l} scene", "{t} {l} conversation scene", "{t} {l} best moments", "{t} {l} famous scene"],
+    "anime": ["{t} {l} english dub scene", "{t} {l} english dub conversation", "{t} {l} best moments english dub",
+              "{t} {l} english dub clip"],
+    "cartoons": ["{t} {l} scene", "{t} {l} conversation scene", "{t} {l} best moments", "{t} {l} clip"],
+    "games": ["{t} {l} cutscene", "{t} {l} cutscenes", "{t} {l} story scene", "{t} {l} dialogue cutscene"],
+    "sports": ["{t} {l} team radio", "{t} {l} interview", "{t} {l} radio best moments", "{t} {l} press conference"],
 }
 
 

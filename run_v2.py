@@ -427,6 +427,7 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
     mode "dialogue" = more SEPARATE conversations of the same lead + montage shots (gemini_result = dict with
     conversations / montage_shots / song_vocal_spans; the preview keeps its audio)."""
     dialogue = mode == "dialogue"
+    max_tries = 8 if dialogue else 4        # finding a DIFFERENT conversation of the lead takes more candidates
     key = title_key(info, plan)
     if not key:
         print("EXTRA: no title to search for", flush=True)
@@ -437,7 +438,7 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
     # 1) shot library: known-good sources of this title from earlier videos (already logo-screened and
     #    shot-picked -> no search / channel listing / Gemini shot pass, only the download)
     for ls in SL.sources_for(SHOT_LIB, key, exclude_ids={main_id}, exclude_urls=used_urls)[:MAX_EXTRA]:
-        if got >= MAX_EXTRA or tried >= 4:
+        if got >= MAX_EXTRA or tried >= max_tries:
             return
         if not _claim(ls["url"]):
             continue
@@ -482,16 +483,16 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
     lead = str(plan.get("main_character") or "").strip()
     if dialogue:   # other conversations of the SAME lead: scene clips, never trailers (any genre)
         qs = [q for q in (plan.get("related_queries") or []) if isinstance(q, str) and "trailer" not in q.lower()][:2]
-        qs = qs or story.dialogue_queries(key, lead, context.get("genre") or "movies")
+        qs += [q for q in story.dialogue_queries(key, lead, context.get("genre") or "movies") if q not in qs]
     else:
         qs = [q for q in (plan.get("related_queries") or []) if isinstance(q, str)][:2] or \
              [f"{key} {lead} scenes".strip(), f"{key} best scenes 4K"]
     for q in [None] + qs:
-        if got >= MAX_EXTRA or tried >= 4:
+        if got >= MAX_EXTRA or tried >= max_tries:
             break
-        items = cands if q is None else search_candidates(q, exclude=used_urls)[:2]
+        items = cands if q is None else search_candidates(q, exclude=used_urls)[:4 if dialogue else 2]
         for it in items:
-            if got >= MAX_EXTRA or tried >= 4:
+            if got >= MAX_EXTRA or tried >= max_tries:
                 break
             if it["url"] in used_urls or link_queue._vid(it["url"]) == main_id:
                 continue

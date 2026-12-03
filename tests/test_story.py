@@ -124,7 +124,7 @@ def test_every_genre_same_structure():
     assert "This is the SAME for every genre" in GB.PROMPT
     for g in GENRES:
         qs = story.dialogue_queries("Naruto", "Naruto Uzumaki", g)
-        assert len(qs) == 2 and all(q.startswith("Naruto Naruto Uzumaki") for q in qs)
+        assert len(qs) == 4 and all(q.startswith("Naruto Naruto Uzumaki") for q in qs)
         assert not any("trailer" in q for q in qs)
     assert "english dub" in story.dialogue_queries("x", "y", "anime")[0]
     assert "cutscene" in story.dialogue_queries("x", "y", "games")[0]
