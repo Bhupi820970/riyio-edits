@@ -273,6 +273,35 @@ def test_build_draft_uses_banked_conversations():
     assert RUN.count("bank_and_reject(") >= 3                          # def + both reject points
 
 
+def test_short_conversations_are_extended_inside_their_own_scene():
+    """Real scene clips give tight 3-6s conversations: they grow earlier in the SAME scene (never a new one)."""
+    sp = {"lo": 15.0, "path": Path("x.mp4"), "dur": 200.0, "ue": 180.0, "crop": "", "sung": [], "info": {}}
+    order = [{"src": "main", "place": "a", "ds": 50.0, "win_end": 5.0, "natural_len": 5.0, "is_last": False,
+              "words_all": [], "quote": "q"},
+             {"src": "main", "place": "b", "ds": 100.0, "win_end": 4.0, "natural_len": 4.0, "is_last": True,
+              "words_all": [], "quote": "q", "punch_time": 103.5}]
+    seen = []
+
+    def fake(c, spx, mw):
+        seen.append((c["start"], c["end"], c["quote"]))
+        L = c["end"] - c["start"]
+        return {**c, "ds": c["start"], "words_all": [{"word": "w", "s": 0.5, "e": 0.9}], "win_end": L, "natural_len": L}
+    with mock.patch.object(R, "prepare_conversation", side_effect=fake):
+        assert R.extend_to_fit(order, {"main": sp}, 6) is True
+    assert order[1]["natural_len"] > order[0]["natural_len"]                    # the punch conversation gets more
+    assert sum(r["natural_len"] for r in order) >= story.SUM_MIN_S
+    assert all(q == "" for _, _, q in seen)                                    # window grows, quote check off
+    assert seen[0][1] == 55.0 and seen[1][1] == 104.0                          # ends stay: same scene, earlier lines
+    assert order[0]["ds"] < 50.0 and order[1]["ds"] < 100.0
+    big = [{**order[0], "natural_len": 20.0}, {**order[1], "natural_len": 20.0}]
+    with mock.patch.object(R, "prepare_conversation", side_effect=fake):
+        assert R.extend_to_fit(big, {"main": sp}, 6) is False                  # long enough: untouched
+
+
+def test_name_path_stays_on_the_title_longer():
+    assert R.YT_MATCH_MAX >= 8 and len(R.NAME_QUERIES) >= 4
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

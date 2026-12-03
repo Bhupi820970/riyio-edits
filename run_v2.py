@@ -616,6 +616,31 @@ def prepare_conversation(c, sp, min_words):
             "src_url": sp["info"].get("url", "")}
 
 
+def extend_to_fit(order, srcs, min_words):
+    """Real scene clips often give tight, short conversations (a few seconds each). When the conversations together
+    are shorter than a 35s video needs, give each more of ITS OWN scene: start earlier in the same clip (the lines
+    that lead up to it, so the last one builds to its punch longer). Same conversation, never a new one; every
+    guard (English, lyrics) runs again. Returns True when it grew."""
+    need = story.SUM_MIN_S + 1.0 - sum(r["natural_len"] for r in order)
+    if need <= 0:
+        return False
+    caps = [(story.LAST_MAX_S if r["is_last"] else story.CONV_MAX_S) - r["natural_len"] for r in order]
+    weights = [2.0 if r["is_last"] else 1.0 for r in order]
+    grew = False
+    for r, cap, wt in zip(order, caps, weights):
+        add = min(cap, need * wt / sum(weights), r["ds"] - srcs[r["src"]]["lo"])
+        if add < 1.5:
+            continue
+        c = {**r, "start": r["ds"] - add, "end": r["ds"] + r["win_end"], "quote": ""}
+        new = prepare_conversation(c, srcs[r["src"]], min_words)
+        if new and new["natural_len"] > r["natural_len"] + 1.0:
+            print(f"CONVERSATION extended: {r['place'] or '?'} {r['natural_len']:.1f}s -> {new['natural_len']:.1f}s "
+                  f"(earlier lines of the same scene)", flush=True)
+            r.update({k: new[k] for k in ("ds", "words_all", "win_end", "natural_len")})
+            grew = True
+    return grew
+
+
 def finalize_conversation(r, is_last, max_len=None):
     """Final words / length: an opening conversation ends just after its last word (never mid-word); the last
     conversation ends on its punch word (the drop). max_len shortens an opening one at a word boundary."""
@@ -718,6 +743,12 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     # final cut of every conversation: openings end after their last word, the last one on its punch word
     for i, r in enumerate(order):
         finalize_conversation(r, i == len(order) - 1)
+    if sum(r["len"] for r in order) < story.SUM_MIN_S:      # short real conversations: more of their own scene
+        for r in order:
+            r["natural_len"] = r["len"]
+        if extend_to_fit(order, srcs, min_words):
+            for i, r in enumerate(order):
+                finalize_conversation(r, i == len(order) - 1)
     budget = story.trim_to_budget([r["len"] for r in order])
     for r, b in zip(order, budget):
         if b < r["len"] - 0.05:
@@ -1198,7 +1229,7 @@ def _fallback(why):
 X_WAIT_S = 17 * 60
 X_POLL_S = 60
 X_SEARCH_MAX = 4
-YT_MATCH_MAX = 6          # YouTube results downloaded + screened for one title / name
+YT_MATCH_MAX = 8          # YouTube results downloaded + screened for one title / name
 
 
 def _queue_x(cands, via):
@@ -1240,7 +1271,7 @@ def _use_x_when_ready(urls, query, used_urls, demo, wait_s=None):
 
 NAME_STOP = {"the", "a", "an", "of", "and", "movie", "film", "scene", "scenes", "show", "series", "full", "hd",
              "4k", "official", "clip", "video", "best", "in", "on", "to", "is", "with", "from", "for"}
-NAME_QUERIES = ("{} scene", "{} best scene")
+NAME_QUERIES = ("{} scene", "{} movie clip HD", "{} best scene", "{} clip")
 NAME_MAX_TRIES = YT_MATCH_MAX
 
 
