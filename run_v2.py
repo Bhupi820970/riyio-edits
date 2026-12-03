@@ -585,18 +585,39 @@ def bank_take(keys, exclude_urls):
 
 
 def prepare_conversation(c, sp, min_words):
+    """Like _prepare_conversation; when the director's times do not fit the clip / the words, the same
+    conversation is tried once with its times read as MM:SS digits (Gemini writes 2:43 as 243)."""
+    got = _prepare_conversation(c, sp, min_words)
+    if got is None and c.get("times") != "mmss":
+        alt = story.mmss_variant(c, sp["dur"])
+        if alt:
+            print(f"CONVERSATION retry with MM:SS times: {c['start']:.1f}-{c['end']:.1f}s -> "
+                  f"{alt['start']:.1f}-{alt['end']:.1f}s", flush=True)
+            got = _prepare_conversation(alt, sp, min_words)
+    return got
+
+
+def _prepare_conversation(c, sp, min_words):
     """One director conversation in its source (sp = {path, dur, lo, ue, sung, crop}): transcribe it, English +
     lyrics guards, no dead lead-in. Returns the conversation with ds / words_all / win_end, or None (dropped)."""
-    s, e = max(sp["lo"], c["start"]), min(sp["ue"], c["end"])
+    # A real conversation is never thrown away for sitting late (or early) in a long clip: the end is clamped to
+    # the real file length (Gemini times can run slightly past it), not to the blanket 10% outro trim; channel
+    # outro / "subscribe" speech is still removed word by word (cut_outro), end screens by the overlay / QC checks.
+    # The 15s intro skip applies only while it still leaves a usable conversation.
+    eof = sp["dur"] - 0.3
+    e = min(eof, c["end"])
+    s = max(sp["lo"], c["start"])
+    if e - s < story.CONV_MIN_S:
+        s = max(1.0 if sp["dur"] > 60 else 0.0, c["start"])
     pt = c.get("punch_time")
-    if c["is_last"] and pt is not None and s < pt < sp["ue"]:
-        e = max(e, min(sp["ue"], pt + 1.0))
+    if c["is_last"] and pt is not None and s < pt < eof:
+        e = max(e, min(eof, pt + 1.0))
     cap = story.LAST_MAX_S if c["is_last"] else story.CONV_MAX_S
     if e - s > cap:
         s, e = (e - cap, e) if c["is_last"] else (s, s + cap)
     tag = f"[{c['src']}] {c['start']:.1f}-{c['end']:.1f}s {c['place'] or ''}"
     if e - s < story.CONV_MIN_S:
-        print("CONVERSATION dropped (outside the usable clip / too short):", tag, flush=True)
+        print("CONVERSATION dropped (outside the clip / shorter than a conversation):", tag, flush=True)
         return None
     try:
         words, _ = transcribe_window(sp["path"], s, e - s + 1.0)
@@ -632,7 +653,7 @@ def extend_to_fit(order, srcs, min_words):
         if add < 1.5:
             continue
         c = {**r, "start": r["ds"] - add, "end": r["ds"] + r["win_end"], "quote": ""}
-        new = prepare_conversation(c, srcs[r["src"]], min_words)
+        new = _prepare_conversation(c, srcs[r["src"]], min_words)
         if new and new["natural_len"] > r["natural_len"] + 1.0:
             print(f"CONVERSATION extended: {r['place'] or '?'} {r['natural_len']:.1f}s -> {new['natural_len']:.1f}s "
                   f"(earlier lines of the same scene)", flush=True)

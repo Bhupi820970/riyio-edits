@@ -106,6 +106,35 @@ def same_conversation(a: dict, b: dict, gap: float = 0.3) -> bool:
     return False
 
 
+def _mmss(x):
+    """Gemini sometimes writes 2:43 as 243.0 (MM.SS digits). 243 -> 163.0; None when it cannot be MM:SS."""
+    if x is None:
+        return None
+    whole = int(x)
+    sec = whole % 100 + (x - whole)
+    if sec >= 60:
+        return None
+    return (whole // 100) * 60 + sec
+
+
+def mmss_variant(conv: dict, dur: float) -> dict | None:
+    """The same conversation with its times read as MM:SS digits, or None when that reading does not fit the clip
+    (both ends must fit and the reading must change something). Every time field is remapped together."""
+    s, e = _mmss(conv.get("start")), _mmss(conv.get("end"))
+    if s is None or e is None or e - s < CONV_MIN_S or e > dur or abs(s - conv["start"]) < 1.0:
+        return None
+    out = {**conv, "start": s, "end": e, "times": "mmss"}
+    if conv.get("punch_time") is not None:
+        out["punch_time"] = _mmss(conv["punch_time"])
+    for k in ("list_items", "reaction_shots"):
+        out[k] = [t for t in (_mmss(x) for x in conv.get(k) or []) if t is not None]
+    if conv.get("object"):
+        o = dict(conv["object"])
+        o["mention_t"], o["shot_t"] = _mmss(o.get("mention_t")), _mmss(o.get("shot_t"))
+        out["object"] = o if o["mention_t"] is not None and o["shot_t"] is not None else None
+    return out
+
+
 def drop_overlaps(convs: list[dict], gap: float = 0.3) -> list[dict]:
     """Keep only SEPARATE conversations (different place / time); the punch conversation wins a clash."""
     keep: list[dict] = []

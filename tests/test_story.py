@@ -286,7 +286,7 @@ def test_short_conversations_are_extended_inside_their_own_scene():
         seen.append((c["start"], c["end"], c["quote"]))
         L = c["end"] - c["start"]
         return {**c, "ds": c["start"], "words_all": [{"word": "w", "s": 0.5, "e": 0.9}], "win_end": L, "natural_len": L}
-    with mock.patch.object(R, "prepare_conversation", side_effect=fake):
+    with mock.patch.object(R, "_prepare_conversation", side_effect=fake):
         assert R.extend_to_fit(order, {"main": sp}, 6) is True
     assert order[1]["natural_len"] > order[0]["natural_len"]                    # the punch conversation gets more
     assert sum(r["natural_len"] for r in order) >= story.SUM_MIN_S
@@ -294,12 +294,61 @@ def test_short_conversations_are_extended_inside_their_own_scene():
     assert seen[0][1] == 55.0 and seen[1][1] == 104.0                          # ends stay: same scene, earlier lines
     assert order[0]["ds"] < 50.0 and order[1]["ds"] < 100.0
     big = [{**order[0], "natural_len": 20.0}, {**order[1], "natural_len": 20.0}]
-    with mock.patch.object(R, "prepare_conversation", side_effect=fake):
+    with mock.patch.object(R, "_prepare_conversation", side_effect=fake):
         assert R.extend_to_fit(big, {"main": sp}, 6) is False                  # long enough: untouched
 
 
 def test_name_path_stays_on_the_title_longer():
     assert R.YT_MATCH_MAX >= 8 and len(R.NAME_QUERIES) >= 4
+
+
+def _words_for(n=20):
+    return [{"word": f"line{k}", "s": 0.3 + k * 0.5, "e": 0.7 + k * 0.5} for k in range(n)]
+
+
+def _sp(dur):
+    return {"path": Path("x.mp4"), "dur": dur, "lo": R.min_start(dur), "ue": R.usable_end(dur), "crop": "",
+            "sung": [], "info": {"url": "u"}}
+
+
+def test_late_conversation_in_a_long_clip_is_kept():
+    """Run 2 dropped real conversations at 599-622s / 243-257s: a conversation in the last 10% of a long clip (or
+    with Gemini times a bit past the end) is kept; only the file end clamps it."""
+    seen = []
+
+    def tw(src, s, length):
+        seen.append((s, length))
+        return _words_for(int(max(4, length * 1.5))), "en"
+    with mock.patch.object(R, "transcribe_window", side_effect=tw):
+        sp = _sp(640.0)                                   # ue = 620: the old clamp left 599.5-620 or less
+        c = story.parse_conversations({"main_character": "Ellie", "conversations": [
+            conv(612.0, 636.0, "camp", ("Ellie",), quote="", is_last=True)]})[0][0]
+        r = R.prepare_conversation(c, sp, 6)
+        assert r is not None and r["ds"] >= 612.0 - 1e-6 and r["ds"] + r["win_end"] <= 640.0
+        c2 = {**c, "start": 625.0, "end": 650.0}             # Gemini times past the end of the file
+        r2 = R.prepare_conversation(c2, sp, 6)
+        assert r2 is not None and r2["ds"] + r2["win_end"] <= 639.8
+        c3 = {**c, "start": 5.0, "end": 14.0}                # early exchange in a long clip (intro skip would zero it)
+        r3 = R.prepare_conversation(c3, sp, 6)
+        assert r3 is not None and r3["ds"] >= 1.0
+
+
+def test_mmss_times_are_read_as_minutes_seconds_when_they_do_not_fit():
+    c = story.parse_conversations({"main_character": "Arya", "conversations": [
+        conv(412.0, 444.0, "great hall", ("Arya",), quote="", is_last=True, punch_time=443.0,
+             reaction_shots=[420.0])]})[0][0]
+    alt = story.mmss_variant(c, 300.0)                     # 4:12-4:44 in a 5-minute clip
+    assert alt and alt["start"] == 252.0 and alt["end"] == 284.0 and alt["punch_time"] == 283.0
+    assert alt["reaction_shots"] == [260.0]
+    assert story.mmss_variant({**c, "start": 170.0, "end": 190.0}, 300.0) is None   # 1:70 is not MM:SS
+    calls = []
+
+    def tw(src, s, length):
+        calls.append(s)
+        return (_words_for(30), "en") if s < 300 else ([], "en")
+    with mock.patch.object(R, "transcribe_window", side_effect=tw):
+        r = R.prepare_conversation(c, _sp(300.0), 6)
+    assert r is not None and 252.0 <= r["ds"] <= 255.0 and r["times"] == "mmss"   # (30s cap for the last one)
 
 
 if __name__ == "__main__":
