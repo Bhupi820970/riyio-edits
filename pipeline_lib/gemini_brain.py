@@ -23,16 +23,29 @@ Watch this source clip (360p preview, timestamps in seconds) and return ONLY val
   "reject_reason": "<string>",
   "language": "<ISO code of the spoken dialogue, e.g. en>",
   "scene": "<show/movie, characters and the moment>",
-  "dialogue_start": <seconds>,
-  "dialogue_end": <seconds>,
-  "punch_word": "<one word>",
+  "main_character": "<the title's MAIN / famous lead (hero, lead actress, anime / cartoon lead, game protagonist, the star driver / player): the whole edit is about this one character>",
+  "conversations": [
+    {"start": <seconds>, "end": <seconds>,
+     "quote": "<the exact words spoken inside start..end, verbatim>",
+     "characters": ["<who talks: ALWAYS includes main_character>"], "other_character": "<who the lead talks to>",
+     "lead_present": <bool, the lead is on screen and talks in it>,
+     "separate_from_others": <bool, a DIFFERENT exchange (other place / time / person), not a piece of another one>,
+     "place": "<short place + time, e.g. night cafe, day street, dim lounge>", "time_of_day": "<day|night|...>",
+     "object": {"name": "<a visible thing they talk about, e.g. the car>", "mention_t": <second it is named>,
+                "shot_t": <a second in this clip where that thing is clearly on screen>} or null,
+     "list_items": [<second each item is spoken when a character lists things>],
+     "reaction_shots": [<seconds inside this conversation where the LISTENER is on screen reacting, not talking>],
+     "is_last": <bool, true only for the conversation with the punch line>,
+     "punch_word": "<last conversation only: the impactful last word>", "punch_time": <seconds>}
+  ],
+  "punch_word": "<one word: the punch of the LAST conversation>",
   "punch_time": <seconds>,
-  "dialogue_quote": "<the exact words the characters SAY inside dialogue_start..dialogue_end, verbatim>",
   "song_vocal_spans": [[<start s>, <end s>]],
   "title": "<movie / show / game name only, e.g. Meet the Parents>",
   "characters": ["<main characters in the dialogue>"],
   "montage_shots": [{"t": <seconds>, "energy": <1-10>, "kind": "<action|reaction|wide|close|hero|reveal>",
-                     "reason": "<why this shot fits the dialogue / hook / mood>"}],
+                     "lead": <bool>, "situation": "<what the lead is doing>",
+                     "reason": "<why this shot fits the lead / mood>"}],
   "montage_sufficient": <bool>,
   "related_queries": ["<YouTube search for more footage of the SAME title/characters>", "<another>"],
   "mood": "<dark_hype|epic_cinematic|emotional_romance|cold_sigma>",
@@ -46,33 +59,50 @@ Rules:
   Genre notes: games = official game cinematics / cutscenes (allowed); sports = F1 team radio / onboard or
   football broadcast moments where English commentary or team radio counts as the dialogue (at least 5 words);
   anime = English dub only; cartoons = animated films / series in English.
-- Edit structure (Vice Cartel / pro-edit style): ~9s beat-cut action montage intro -> the dialogue scene in the
-  MIDDLE (music ducked, captions) -> the beat drops on the last punch word -> fast beat-cut montage to the end.
-  Pick the single most iconic, highest-tension CONTINUOUS English exchange (a threat, a reveal, a famous quote).
-  The dialogue window (dialogue_start..dialogue_end) must be 10-18 seconds long, start about 0.5 second before
-  the first word, and end right after the punch word. Never choose dialogue_start < 15.0 if the clip is longer than 60s
-  (skip YouTube intros / "Subscribe" / "Available in 4K" cards).
+- Edit structure (RIYIO story edit, from BiBi's reference): the video STARTS on a conversation (NO action intro
+  montage). It is 2 or 3 SEPARATE conversations of the film's MAIN / famous character (main_character: the
+  superhero of a superhero film, the lead actress if the lead is a woman, ...), each in a different place / time
+  and preferably with a different other person -> white flash + whoosh into conversation 2 -> hard cut into
+  conversation 3 (if there is one) -> the music drops on the punch word of the LAST conversation -> ~6s fast
+  beat-cut montage of the SAME lead in different situations, no dialogue, no captions, no end card.
+  This is the SAME for every genre: movies and web series (the lead actor / actress), anime (English dub) and
+  cartoons (the lead character), games (the protagonist in the cutscenes), sports (the star driver / player:
+  their team radio, interview or commentary moments count as conversations, the other person can be the engineer,
+  reporter or commentator).
+- conversations: use YOUR judgement per film: the strongest, most quotable spoken exchanges of the lead (any good
+  line, no fixed wording, no required question). Order them as they should play: a short strong opening exchange
+  first, the tension / reveal one LAST (it ends on the punch word). 2 is fine; give 3 only if there are 3 good
+  SEPARATE ones. NEVER split one long continuous conversation into two entries (same place + same exchange =
+  ONE conversation); if this clip has only one conversation return just that one with is_last=true (more clips of
+  the same lead are fetched for the others). Every conversation must feature the lead talking; never pick scenes
+  of other characters without the lead. Each conversation: start about 0.5 second before its first word, end right
+  after its last word; opening ones 4-25s, the last one 6-30s; all together about 28-50 seconds. Never start
+  before 15.0s if the clip is longer than 60s (skip YouTube intros / "Subscribe" / "Available in 4K" cards).
+- object: only when they talk about a visible thing (a car, a watch, a gun) and it is clearly shown somewhere;
+  list_items: only when a character lists things one by one (the edit cuts to the listener's reaction on each);
+  reaction_shots: 2-6 moments where the listener's face is on screen.
 - The dialogue must be SPOKEN lines by on-screen characters (talking), never singing, a song with lyrics,
   chanting, a choir or a narrator over music. song_vocal_spans = EVERY time range in the clip where sung vocals /
-  a song with lyrics can be heard (soundtrack or characters singing), [] if none; the dialogue window must not
-  overlap them. dialogue_quote = what the characters actually say in the window (it is checked against the
+  a song with lyrics can be heard (soundtrack or characters singing), [] if none; no conversation may
+  overlap them. quote = what the characters actually say in that conversation (it is checked against the
   transcript, so never paraphrase). reject=true if the clip has no clean spoken English exchange of 5+ words
   outside sung parts.
 - punch_word = the last impactful word of the final line (a name, threat or reveal); punch_time = the exact
   second that word is spoken. The music drop will hit on it.
-- montage_shots: 25-40 DIFFERENT camera shots OUTSIDE the dialogue window, like a pro fan edit: many VARIED
-  best moments of the same title / characters (action, reactions, wide establishing shots, close-ups, hero moments,
-  reveals) whose vibe matches the dialogue's mood, so intro (build-up) -> line -> post-drop payoff feels like one
-  story with rising energy. Each entry is a DIFFERENT shot (a new camera angle or moment, never consecutive seconds
+- montage_shots: 15-30 DIFFERENT camera shots OUTSIDE the conversations for the ending montage: the SAME lead
+  (main_character) in DIFFERENT situations (suit / walking / driving / at a table / action / hero moments),
+  never other characters alone, never random action without the lead. Set "lead": true when the lead is clearly
+  on screen. Each entry is a DIFFERENT shot (a new camera angle or moment, never consecutive seconds
   of the same shot, never the same framing twice). energy = how strong the moment is. reason = one short line.
   Avoid static talking heads, title cards, text, logos and black frames. NEVER return evenly spaced timestamps.
-- montage_sufficient = false if this clip alone does not have ~25 different strong shots (e.g. a long dinner-table
-  or office conversation with few angles); the pipeline then downloads 1-2 more clips of the same title
-  (related_queries: official trailer, other famous scenes of the same characters).
-- scene_mood = the feel of THIS dialogue scene: comedy (funny / banter), dark (threat, villain, tension),
+- montage_sufficient = false if this clip alone does not have ~12 different strong shots of the lead in
+  different situations; the pipeline then downloads 1-2 more clips of the same title.
+- related_queries: YouTube searches for OTHER famous scenes of the SAME lead in this title (other conversations,
+  other places), e.g. "<title> <lead> scene", never a trailer-only query.
+- scene_mood = the feel of the conversations: comedy (funny / banter), dark (threat, villain, tension),
   epic (heroic, grand, war), emotional (sad, love, goodbye), hype (swagger, sports, fast action). The song is
   picked from it, so a comedy scene never gets a sad song.
-- hook_title: an ORIGINAL 2-4 word title-style quote about THIS exact scene's theme (top banner only).
+- hook_title: an ORIGINAL 2-4 word title-style quote about the lead / these conversations (top banner only).
   Never reuse wording from these instructions; no cliches such as "Built different", "Full throttle",
   "She read him cold". There is NO opening question / hook caption: never write one.
 '''
@@ -188,33 +218,35 @@ def analyze(video_360p: Path, genre: str = "movies") -> dict:
     return data
 
 
-QC_PROMPT = """You are a strict QC inspector for a RIYIO 4:5 cinematic short (Vice Cartel / pro-edit structure):
-1) Intro (about 6-12 seconds): a beat-synced montage of action shots from the scene's show (hard cuts on the beat,
-   about 0.4-1.0s each), music at full level, white top banner with black title text and NO caption at all
-   (no question / hook text such as "WHAT DO YOU THINK..?" over the intro).
-2) Middle: one continuous English dialogue scene (movie/series/game cutscene/anime dub/cartoon, or sports
-   commentary / team radio), about 8-18 seconds, framed without crop (blurred darkened fill above/below), 1-4 word
-   captions (serif, white with a coloured glow) centred around the speaking character's chin / chest, revealed
-   word by word in sync with the speech. Captions show ONLY what a character says out loud. The same song keeps playing under it, ducked (quieter) but audible the whole time.
-3) The beat drops exactly on the character's last punch word (white flash), the dialogue stops and the video
-   cuts straight into a fast beat-synced montage (0.4-1.0s hard cuts) of the same show, music at full level,
-   no dialogue, no captions, until the end. Both montages must look like a pro fan edit: many VARIED shots
-   (action, reactions, wide, close-ups, hero moments) of the same title / characters with a vibe that matches the
-   dialogue, rising energy after the drop, and NO shot shown twice. There is NO end card. A small, faint,
-   glass-like (very transparent) "RIYIO" watermark sits inside the movie picture, bottom-center.
-   Look: light film grain, a tiny colour split + hit sound on the strongest cuts, the strongest shot on the drop.
+QC_PROMPT = """You are a strict QC inspector for a RIYIO 4:5 cinematic short (RIYIO story edit):
+1) The video STARTS on a conversation (no action intro montage). It has 2 or 3 SEPARATE conversations of the SAME
+   main / famous character (the lead, see facts main_character; any genre: movie / web series / anime dub /
+   cartoon / game cutscene / sports team radio or interview), each in a different place / time (another
+   setting, light or other person): a white flash + whoosh marks the change into conversation 2, a hard cut the
+   change into conversation 3. 2 conversations are fully OK. Inside a conversation the film cuts between speaker
+   and listener; short cutaways of a thing they talk about or of the listener's reaction are fine.
+   Framed without crop (blurred darkened fill above/below), 1-4 word captions (centred around the speaking
+   character, revealed word by word in sync with the speech) showing ONLY what a character says out loud. The
+   same song plays under the conversations, ducked (quieter) but audible.
+2) The beat drops exactly on the punch word of the LAST conversation (white flash); from there NO dialogue and NO
+   captions: a fast (~5-8 s) beat-synced montage of the SAME lead in DIFFERENT situations (not other characters,
+   not the same conversation continuing, not talking heads), music at full level, to the end. NO shot twice.
+   There is NO end card and NO "MADE BY" text. A small, faint, glass-like "RIYIO" watermark sits inside the movie
+   picture, bottom-center. White top banner with black title text. Light film grain.
 Measured facts from the pipeline: {facts}
-Fail if ANY: YouTube intro / "Subscribe" / "Available in 4K" card; dead air / no spoken word within ~1.2s after
-the dialogue scene starts; audible speech / dialogue inside the intro or the final montage;
+Fail if ANY: YouTube intro / "Subscribe" / "Available in 4K" card; an action / montage intro before the first
+conversation; only ONE continuous conversation (or one conversation split into parts in the same place) instead
+of 2-3 separate ones; conversations that do not feature the lead; dead air / no spoken word within ~1.2s after a
+conversation starts; audible speech / dialogue or ANY caption after the drop; the ending montage is the same
+conversation / talking heads / other characters instead of the lead in different situations;
 spoken language not English; caption text that is song lyrics / sung words or does not match what the
-on-screen character says (compare with caption_text in the facts and the audio); any question / hook caption over the opening montage (captions belong only to
-the dialogue); captions missing, covering a face, or clearly out of sync with the speech;
-more than ~20 seconds of talking / dialogue scene; black frames; music not audible at some point; drop not on the punch word or dead air before the montage;
-a montage that repeats a shot / near-identical framing, is mostly one static setting or talking heads, looks like
-one continuous clip, or whose shots have nothing to do with the dialogue's title, characters or mood;
-captions too big (covering much of the picture) or too small to read;
+on-screen character says (compare with caption_text in the facts and the audio); any question / hook caption;
+captions missing, covering a face, or clearly out of sync with the speech; black frames; music not audible at some
+point; drop not on the last punch word or dead air before the montage; a montage that repeats a shot / near-identical
+framing; captions too big (covering much of the picture) or too small to read;
 a picture clearly darker / murkier than a normal movie frame (crushed blacks, faces lost in shadow, heavy vignette);
-an end card; watermark missing, big / bold / opaque, or on the black/blurred bars; any logo other than RIYIO; total length outside 35-60 seconds;
+an end card or "MADE BY" text; watermark missing, big / bold / opaque, or on the black/blurred bars; any logo other
+than RIYIO; total length outside 35-60 seconds;
 ANY channel outro / end screen / "like & subscribe" graphic or promo speech ANYWHERE in the video (also mid-video),
 or captions showing words like SUBSCRIBE / CHANNEL / SUPPORT US.
 Return ONLY JSON:
@@ -226,16 +258,51 @@ trim_start / trim_end = seconds to cut from the start / end only if a problem si
 retry_new_clip = true if the source clip itself is unusable."""
 
 
+DIALOGUE_PROMPT = """You find more conversations for a RIYIO story edit. Main context: {context}
+Watch this extra clip (360p WITH audio, timestamps in seconds) of the same title and return ONLY JSON:
+{{"same_story": <bool>, "reject": <bool>, "reject_reason": "<string>", "language": "<ISO code>",
+  "conversations": [{{"start": <s>, "end": <s>, "quote": "<verbatim words>", "characters": ["<who talks>"],
+     "other_character": "<who the lead talks to>", "lead_present": <bool>, "separate_from_others": <bool>,
+     "place": "<short place + time>", "time_of_day": "<day|night>",
+     "object": {{"name": "<thing>", "mention_t": <s>, "shot_t": <s>}} or null,
+     "list_items": [<s>], "reaction_shots": [<s>], "is_last": false}}],
+  "song_vocal_spans": [[<s>, <s>]],
+  "montage_shots": [{{"t": <s>, "energy": <1-10>, "kind": "<action|reaction|wide|close|hero|reveal>",
+                      "lead": <bool>, "situation": "<what the lead does>", "reason": "<why>"}}]}}
+- same_story = true only if this is the SAME title (movie, web series, anime, cartoon, game, sports event /
+  team) AND the lead (main_character) is in it. Genre in the context: anime = English dub only; games = official
+  cutscenes; sports = the lead's team radio / interview / commentary exchanges count as conversations.
+- reject = true if a channel / network logo or watermark, burned-in subtitles, split screen, reaction cam, fan-edit
+  text, trailer voice-over or non-English speech is what you would use.
+- conversations: 0-2 good SPOKEN English exchanges where the LEAD talks (any strong lines, your judgement), in a
+  DIFFERENT place / time than the conversations listed in the context (never the same exchange again), 4-25s each,
+  start ~0.5s before the first word, end right after the last word; skip the first 15s if the clip is longer than
+  60s; never singing / lyrics / narration. [] if none.
+- montage_shots: 8-20 DIFFERENT camera shots of the lead in different situations (no talking heads, no title cards)."""
+
+
+def find_conversations(video_360p: Path, context: dict) -> dict:
+    """Gemini pass on an extra clip of the same title: more SEPARATE conversations of the same lead."""
+    try:
+        data, model = _ask(video_360p, DIALOGUE_PROMPT.format(context=json.dumps(context)[:2000]), MODELS, "DIALOGUE")
+        data["model"] = model
+        return data
+    except Exception as e:
+        print("DIALOGUE pass failed:", repr(e)[:200], flush=True)
+        return {"same_story": False, "reject": True, "reject_reason": "gemini dialogue pass failed"}
+
+
 SHOTS_PROMPT = """You pick montage shots for a RIYIO fan edit. Main scene context: {context}
 Watch this extra clip (360p, timestamps in seconds) and return ONLY JSON:
 {{"same_story": <bool>, "reject": <bool>, "reject_reason": "<string>",
   "montage_shots": [{{"t": <seconds>, "energy": <1-10>, "kind": "<action|reaction|wide|close|hero|reveal>",
-                     "reason": "<why it fits>"}}]}}
+                     "lead": <bool>, "situation": "<what the lead does>", "reason": "<why it fits>"}}]}}
 - same_story = true only if this is the SAME movie / show / game (same characters or story world).
 - reject = true if a channel / network logo or watermark, burned-in subtitles, split screen, reaction cam or
   fan-edit text is visible in the shots you would use.
-- montage_shots: 10-25 DIFFERENT camera shots (no consecutive seconds of one shot), the strongest, most varied
-  moments that match the mood of the main dialogue (action, reactions, wide, close-ups, hero moments).
+- montage_shots: 10-25 DIFFERENT camera shots (no consecutive seconds of one shot) of the SAME lead
+  (main_character in the context) in DIFFERENT situations (walking, driving, suit, at a table, action, hero
+  moments); lead=true when the lead is clearly on screen. Never other characters alone.
   Skip title cards, rating cards, studio logos, release-date text, black frames and talking heads."""
 
 

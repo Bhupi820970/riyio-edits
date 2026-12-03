@@ -126,10 +126,19 @@ class GitHubBackend:
             raise
 
 
+class ReadOnlyGitHubBackend(GitHubBackend):
+    """Branch demo runs: the real ledger is read (no reuse of used clips) but nothing is ever written."""
+
+    def write(self, doc: dict, sha, msg: str):
+        return None
+
+
 def default_backend():
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
     if repo and token and os.environ.get("GITHUB_ACTIONS") == "true":
+        if os.environ.get("RIYIO_NO_PUSH", "").strip().lower() in ("1", "true", "yes"):
+            return ReadOnlyGitHubBackend(repo, token)   # branch demo: reads the ledger, never writes clip-state
         return GitHubBackend(repo, token)
     return LocalBackend(Path(os.environ.get("RIYIO_RESERVE_FILE") or Path(__file__).resolve().parent.parent / "clips" / FILE))
 

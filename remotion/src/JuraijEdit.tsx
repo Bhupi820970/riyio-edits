@@ -9,11 +9,18 @@ type CapLine = {h: number; sp: number; words: CapWord[]};
 type CapEvent = {start: number; end: number; x: number; y: number; w: number; h: number; pad: number;
   align: 'left' | 'right' | 'center'; zone: string; punch: boolean; lines: CapLine[]};
 type Rect = {x: number; y: number; w: number; h: number};
+// RIYIO story edit (BiBi's ref1, Dec 4): 2-3 separate conversations of the lead, back to back from frame 0.
+// Inserts = short muted cutaways (the thing they talk about / the listener's reaction) over the conversation,
+// whose own audio keeps playing. Caption times are relative to the scene start.
+type Insert = {src: string; at: number; frames: number; kind?: string};
+type Scene = {src: string; from: number; frames: number; captions: CapEvent[]; inserts?: Insert[]};
 export type JuraijProps = {
   hook: string;            // white top banner title (whole video). No opening question caption (removed Nov 24).
   // pro-edit timeline: intro montage -> dialogue (music ducked) -> drop on the punch word -> montage
   introClips?: string[];   // opening beat-cut montage, music at full level
   introFrames?: number[];
+  scenes?: Scene[];         // story edit: conversation 1 at frame 0, then 2 (and 3); replaces dialogueSrc
+  sceneFlashFrames?: number[]; // white flash (+ whoosh, in whooshFrames) on the first scene change; later = hard cut
   dialogueSrc: string;
   dialogueFrom?: number;   // frame where the dialogue starts (= sum of introFrames)
   dialogueFrames: number;  // dialogue ends when the punch word ends (character goes quiet)
@@ -55,6 +62,9 @@ const FONT = {anton: '"RiyioAnton", "Anton", Impact, sans-serif', playfair: '"Ri
 // soft drop flash (BiBi Nov 24): peak opacity and length in frames
 export const DROP_FLASH_OPACITY = 0.6;
 export const DROP_FLASH_FRAMES = 2;
+// scene change flash (ref1 ~7s: flash + whoosh into a new place / time): a little longer than the drop flash
+export const SCENE_FLASH_OPACITY = 0.85;
+export const SCENE_FLASH_FRAMES = 4;
 
 const ActionClip: React.FC<{src: string; kind?: string}> = ({src, kind}) => {
   const frame = useCurrentFrame();
@@ -127,11 +137,16 @@ export const JuraijEdit: React.FC<JuraijProps> = (p) => {
     cursor += len;
     return {src, from, len};
   });
-  const inDialogue = frame >= DF && frame < DF + D;
-  const tRel = (frame - DF) / fps;   // caption times are relative to the dialogue clip
+  const scenes = p.scenes || [];
+  const scene = scenes.find((s) => frame >= s.from && frame < s.from + s.frames);
+  const inDialogue = frame >= DF && frame < DF + D;   // D ends on the punch word: no caption after it
+  const capFrom = scene ? scene.from : DF;
+  const tRel = (frame - capFrom) / fps;   // caption times are relative to the scene / dialogue clip
 
-  // captions only during the dialogue (no opening question / hook caption over the intro)
-  const cap = inDialogue ? p.captions.find((c) => tRel >= c.start && tRel < c.end) : undefined;
+  // captions only during the conversations (no opening question / hook caption, never after the drop)
+  const capList = scene ? scene.captions : p.captions;
+  const cap = inDialogue ? capList.find((c) => tRel >= c.start && tRel < c.end) : undefined;
+  const flashAt = (p.sceneFlashFrames || []).find((f) => frame >= f && frame < f + SCENE_FLASH_FRAMES);
 
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
@@ -142,8 +157,22 @@ export const JuraijEdit: React.FC<JuraijProps> = (p) => {
         </Sequence>
       ))}
 
-      {/* Middle: continuous dialogue scene (pre-graded, no crop, blurred fill), music ducked */}
-      {p.dialogueSrc && D > 0 ? (
+      {/* Story edit: separate conversations back to back (pre-graded, no crop, blurred fill), music ducked */}
+      {scenes.map((s, i) => (
+        <Sequence key={`s${i}`} from={s.from} durationInFrames={s.frames}>
+          <OffthreadVideo src={staticFile(s.src)} volume={1} style={{width: '100%', height: '100%'}} />
+          {(s.inserts || []).map((x, j) => (
+            <Sequence key={`x${j}`} from={x.at} durationInFrames={x.frames}>
+              <AbsoluteFill style={{zIndex: 2}}>
+                <OffthreadVideo src={staticFile(x.src)} muted style={{width: '100%', height: '100%'}} />
+              </AbsoluteFill>
+            </Sequence>
+          ))}
+        </Sequence>
+      ))}
+
+      {/* Legacy single dialogue clip (only when no scenes are given) */}
+      {!scenes.length && p.dialogueSrc && D > 0 ? (
         <Sequence from={DF} durationInFrames={D}>
           <OffthreadVideo src={staticFile(p.dialogueSrc)} volume={1} style={{width: '100%', height: '100%'}} />
         </Sequence>
@@ -162,6 +191,12 @@ export const JuraijEdit: React.FC<JuraijProps> = (p) => {
           opacity: interpolate(frame - p.dropFrame, [0, DROP_FLASH_FRAMES], [DROP_FLASH_OPACITY, 0])}} />
       )}
 
+      {/* Scene change flash (conversation 1 -> 2): same soft white as the drop flash, whoosh leads into it */}
+      {flashAt !== undefined && (
+        <AbsoluteFill style={{backgroundColor: '#fff', zIndex: 30,
+          opacity: interpolate(frame - flashAt, [0, SCENE_FLASH_FRAMES], [SCENE_FLASH_OPACITY, 0])}} />
+      )}
+
       {/* White top hook banner, black bold title — whole video */}
       <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: '10%', background: '#FFFFFF',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20}}>
@@ -171,7 +206,7 @@ export const JuraijEdit: React.FC<JuraijProps> = (p) => {
       </div>
 
       {/* Word-synced, speaker-side captions (phase 1 only) */}
-      {cap ? <Caption ev={cap} t={tRel} frame={frame - DF} fps={fps} font={font} look={p.captionLook} /> : null}
+      {cap ? <Caption ev={cap} t={tRel} frame={frame - capFrom} fps={fps} font={font} look={p.captionLook} /> : null}
 
       {/* RIYIO watermark INSIDE the picture, bottom-center: small and glass-like (very transparent white,
           thin bright edge + soft glow, no hard shadow) so it reads but never pulls the eye */}

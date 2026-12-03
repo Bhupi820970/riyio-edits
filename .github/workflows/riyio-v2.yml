@@ -35,7 +35,8 @@ on:
         default: ""
 
 concurrency:
-  group: riyio-v2-publish
+  # main publishes in one queue; a branch demo gets its own group so it never blocks / queues against main
+  group: ${{ github.ref == 'refs/heads/main' && 'riyio-v2-publish' || format('riyio-v2-demo-{0}', github.ref_name) }}
   cancel-in-progress: false
 
 permissions:
@@ -80,6 +81,9 @@ jobs:
               echo "demo_only=false" >> "$GITHUB_OUTPUT"
             fi
           fi
+      - name: Branch demo safety (never push from a non-main branch)
+        if: github.ref != 'refs/heads/main'
+        run: git remote set-url --push origin "no-push-from-branch-demo"
       - name: Unit tests (all tests/test_*.py)
         run: for f in tests/test_*.py; do echo "== $f"; python "$f" || exit 1; done
       - name: Tag songs once (BPM + mood, cached in config/song_tags.json)
@@ -90,6 +94,8 @@ jobs:
       - name: Run pipeline
         env:
           DEMO_ONLY: ${{ steps.mode.outputs.demo_only }}
+          # branch runs: no git push, no clip-state ledger writes, no clip-pool / X queue writes
+          RIYIO_NO_PUSH: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
           SOURCE_URL: ${{ inputs.source_url }}
           SOURCE_NAME: ${{ inputs.source_name }}
           FIND: ${{ inputs.find }}
@@ -106,7 +112,7 @@ jobs:
         run: python -u run_v2.py
       - name: Publish to media-cache + Buffer
         # skipped entirely while auto-post is off / demo runs (video stays in the riyio-final artifact)
-        if: steps.mode.outputs.demo_only == 'false'
+        if: steps.mode.outputs.demo_only == 'false' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -161,7 +167,7 @@ jobs:
           print("Buffer result:", result)
           PY
       - name: Save learned blocklist + used links
-        if: always()
+        if: always() && github.ref == 'refs/heads/main'
         run: |
           touch config/used_songs.json && touch inbox/x_requests.json && git add inbox/x_requests.json config/rejected_channels.json links/used.txt config/song_tags.json config/shot_library.json config/used_songs.json
           if ! git diff --cached --quiet; then

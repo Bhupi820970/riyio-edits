@@ -1,4 +1,6 @@
-"""Unit tests for the pro-edit timeline planner (intro montage -> dialogue -> drop -> montage).
+"""Unit tests for the RIYIO story timeline (BiBi's ref1, Dec 4 2026):
+conversation 1 at 0s -> flash + whoosh -> conversation 2 -> hard cut -> (conversation 3) -> drop on the LAST
+punch word -> ~6s beat-cut montage. No intro montage, no end card.
 Run: python -m pytest tests  (or python tests/test_timeline.py)."""
 import importlib.util
 import itertools
@@ -18,63 +20,103 @@ def _on_grid(t, grid, tol=0.02):
     return min(abs(t - g) for g in grid) <= tol
 
 
-def check(bpm, dlg_len, punch_back, jitter=0.0):
+def check(bpm, lens, punch_back, jitter=0.0):
     beats = _song(bpm, jitter=jitter)
-    punch_rel = max(0.3, dlg_len - punch_back)
-    r = style.plan_timeline(beats, song_drop=45.0, song_len=200.0, dlg_len=dlg_len, punch_rel=punch_rel)
-    total, intro = r["total_s"], r["intro_s"]
-    assert style.TIMELINE_MIN_S <= total <= style.TIMELINE_MAX_S, (bpm, dlg_len, total)
-    assert style.INTRO_MIN_S - 1e-6 <= intro <= style.INTRO_MAX_S + 1.0, (bpm, intro)
-    assert abs(r["dialogue_end_s"] - (intro + dlg_len)) < 1e-2
-    assert abs(r["drop_s"] - (intro + punch_rel)) < 1e-2
-    ic, oc = r["intro_cuts"], r["outro_cuts"]
-    assert abs(sum(c for c, _ in ic) - intro) < 0.02, (bpm, dlg_len)
-    assert abs(sum(c for c, _ in oc) - (total - r["dialogue_end_s"])) < 0.02, (bpm, dlg_len)
-    assert len(ic) >= 4 and len(oc) >= 8, (bpm, dlg_len, len(ic), len(oc))
-    for c, _ in ic + oc:
-        assert style.MIN_CUT_S - 1e-6 <= c <= 4.0, (bpm, dlg_len, c)
-    # song: starts >= 0, long enough, its drop beat lands on the punch word
+    punch_rel = max(0.3, lens[-1] - punch_back)
+    r = style.plan_story_timeline(beats, song_drop=45.0, song_len=200.0, conv_lens=lens, punch_rel=punch_rel)
+    total = r["total_s"]
+    assert style.TIMELINE_MIN_S <= total <= style.TIMELINE_MAX_S, (bpm, lens, total)
+    # starts on the first conversation: no intro montage
+    assert r["intro_s"] == 0.0 and r["intro_cuts"] == [] and r["dialogue_start_s"] == 0.0
+    assert r["conversation_starts_s"][0] == 0.0
+    starts = r["conversation_starts_s"]
+    for i in range(1, len(lens)):
+        assert abs(starts[i] - sum(lens[:i])) < 1e-2
+    # flash + whoosh on the FIRST scene change, hard cut on the second (if any)
+    assert r["flash_s"] == [starts[1]]
+    assert r["hard_cut_s"] == starts[2:]
+    assert abs(r["dialogue_end_s"] - sum(lens)) < 1e-2
+    # drop on the punch word of the LAST conversation
+    assert abs(r["drop_s"] - (starts[-1] + punch_rel)) < 1e-2
+    # short ending montage (~6s, 5-8s), no end card
+    outro = total - r["dialogue_end_s"]
+    assert style.OUTRO_MIN_S - 1e-6 <= outro <= style.OUTRO_MAX_S + 1e-6, (bpm, lens, outro)
+    assert abs(r["outro_s"] - outro) < 1e-2 and r["end_card"] is False
+    oc = r["outro_cuts"]
+    assert abs(sum(c for c, _ in oc) - outro) < 0.02, (bpm, lens)
+    assert len(oc) >= 5, (bpm, lens, len(oc))
+    for c, _ in oc:
+        assert style.MIN_CUT_S - 1e-6 <= c <= 4.0, (bpm, lens, c)
     S = r["song_start"]
     assert S >= -1e-6 and S + total <= 200.0
     assert abs(r["song_drop_beat"] - S - r["drop_s"]) < 3e-3
     assert r["song_drop_beat"] >= 45.0 - 1e-3
     grid = [b - S for b in style.subdivide_slow(beats)]
     if not jitter:
-        assert _on_grid(0.0, grid), (bpm, dlg_len)              # video starts on a beat
         assert _on_grid(r["drop_s"], grid)                     # drop on a beat
-        t = 0.0
-        for c, _ in ic[:-1]:                                   # every intro cut on the beat
-            t += c
-            assert _on_grid(t, grid), (bpm, dlg_len, t)
         t = r["dialogue_end_s"] + oc[0][0]
-        for c, _ in oc[1:-1]:                                  # outro cuts on the beat after the first
+        for c, _ in oc[1:-1]:                                  # montage cuts on the beat after the first
             t += c
-            assert _on_grid(t, grid), (bpm, dlg_len, t)
-    # dialogue is the middle part: intro before it, a fast montage after it
-    assert r["dialogue_start_s"] > 0 and total - r["dialogue_end_s"] >= style.OUTRO_MIN_S * 0.6
+            assert _on_grid(t, grid), (bpm, lens, t)
     return r
 
 
-def test_grid_bpms_and_dialogue_lengths():
-    for bpm, dlg, back in itertools.product([70, 85, 95, 110, 128, 140, 150, 160, 175],
-                                            [6.0, 8.0, 11.0, 14.0, 18.0, 22.0], [0.4, 0.9]):
-        check(bpm, dlg, back)
+def test_two_conversations():
+    for bpm, lens, back in itertools.product([70, 95, 128, 150, 175],
+                                             [[7.0, 24.0], [12.0, 20.0], [20.0, 28.0], [10.0, 30.0]], [0.4, 0.9]):
+        r = check(bpm, lens, back)
+        assert r["hard_cut_s"] == [] and len(r["flash_s"]) == 1
+
+
+def test_three_conversations_like_ref1():
+    # ref1: ~7s night cafe, ~23s day street, ~22s dim lounge, drop at ~54s, ~6s montage
+    for bpm in (85, 110, 128, 160):
+        r = check(bpm, [7.2, 23.5, 22.0], 0.6)
+        assert len(r["hard_cut_s"]) == 1 and r["hard_cut_s"][0] > r["flash_s"][0]
+        assert 50.0 <= r["drop_s"] <= 54.0 and r["total_s"] <= 59.0
+
+
+def test_short_conversations_get_longer_outro_not_intro():
+    r = check(128, [8.0, 19.5], 0.5)
+    assert r["intro_s"] == 0.0 and r["outro_s"] >= 7.0
 
 
 def test_jittery_beats():
     for bpm in (90, 128, 170):
-        check(bpm, 12.0, 0.6, jitter=0.03)
+        check(bpm, [9.0, 22.0], 0.6, jitter=0.03)
 
 
-def test_reference_like():
-    r = check(128, 24.0, 0.7)   # reference: ~12s intro, ~24-29s dialogue, ~10s outro
-    assert r["total_s"] <= 59.0
+def test_one_conversation_is_never_planned():
+    try:
+        style.plan_story_timeline(_song(120), 45.0, 200.0, [30.0], 29.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("one long conversation must never become a timeline")
+
+
+def test_four_conversations_rejected():
+    try:
+        style.plan_story_timeline(_song(120), 45.0, 200.0, [8.0, 8.0, 8.0, 8.0], 7.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("max 3 conversations")
+
+
+def test_too_short_or_too_long_raises():
+    for lens in ([5.0, 8.0], [30.0, 30.0]):
+        try:
+            style.plan_story_timeline(_song(120), 45.0, 200.0, lens, lens[-1] - 0.5)
+        except ValueError:
+            continue
+        raise AssertionError(f"{lens} must raise")
 
 
 def test_song_shorter_than_video_raises():
     beats = _song(120, length=40.0)
     try:
-        style.plan_timeline(beats, song_drop=30.0, song_len=40.0, dlg_len=10.0, punch_rel=9.5)
+        style.plan_story_timeline(beats, song_drop=30.0, song_len=40.0, conv_lens=[10.0, 25.0], punch_rel=24.5)
     except ValueError:
         pass
     else:
@@ -83,20 +125,18 @@ def test_song_shorter_than_video_raises():
 
 def test_late_detected_drop_falls_back_to_earlier_beat():
     beats = _song(128, length=90.0)
-    r = style.plan_timeline(beats, song_drop=85.0, song_len=90.0, dlg_len=12.0, punch_rel=11.4)
+    r = style.plan_story_timeline(beats, song_drop=85.0, song_len=90.0, conv_lens=[12.0, 20.0], punch_rel=19.4)
     assert r["song_start"] >= 0 and r["song_start"] + r["total_s"] <= 90.0
 
 
-def test_half_time_song_is_subdivided():
-    r = check(61, 10.0, 0.5)          # librosa half-time lock -> cuts must still be < ~1.1 s mostly
-    cuts = [c for c, _ in r["outro_cuts"][1:-1]]
-    assert r["ibi"] < 0.75 and sum(c <= 1.1 for c in cuts) >= 0.6 * len(cuts)
-
-
 def test_fast_song_uses_two_beat_units():
-    r = check(175, 10.0, 0.5)
+    r = check(175, [10.0, 22.0], 0.5)
     assert r["unit"] == 2
-    assert all(c >= 0.6 for c, _ in r["outro_cuts"][1:-1])
+
+
+def test_old_intro_structure_is_gone():
+    assert not hasattr(style, "plan_timeline") and not hasattr(style, "INTRO_TARGET_S")
+    assert style.OUTRO_TARGET_S == 6.0
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ import traceback
 import json, os, re, subprocess, shutil, random, math
 from pathlib import Path
 
-from pipeline_lib.gemini_brain import analyze, qc_inspect, prescreen, pick_shots, available as gemini_ok
+from pipeline_lib.gemini_brain import analyze, qc_inspect, prescreen, pick_shots, find_conversations, available as gemini_ok
 from pipeline_lib.audio_sync import detect_beats, whisper_words, detect_language
 from pipeline_lib.sourcing import search_candidates, download_url, download_bank_song, bank_assets, rapid_available
 from pipeline_lib.postprocess import upscale_hdr, buffer_post
@@ -22,6 +22,7 @@ from pipeline_lib import on_demand as OD
 from pipeline_lib import x_search as XS
 from pipeline_lib import dialogue_guard as DG
 from pipeline_lib import clip_reserve as CR
+from pipeline_lib import story
 
 # No-repeat clip ledger (pipeline_lib/clip_reserve.py, branch clip-state): every source video is reserved
 # the moment this run picks it (main clip and montage extras), used for good once the video renders,
@@ -163,8 +164,9 @@ INTRO_SKIP = 15.0      # never dialogue_start < 15s on sources longer than 60s
 MAX_QC_RETRIES = 2
 END_CARD_S = 0.0      # end card removed (BiBi, Nov 22)
 # pro-edit / Vice Cartel timeline (BiBi, Nov 23): intro montage -> dialogue in the middle -> drop -> montage.
-DLG_MIN, DLG_MAX = 8.0, 18.0      # middle dialogue seconds aimed for (ends on the punch word)
-DLG_HARD_MIN = 5.0                # only windows shorter than this are rejected (planner fits any 5-18s)
+# RIYIO story edit (BiBi's ref1, Dec 4): 2-3 SEPARATE conversations of the lead, each its own length
+# (pipeline_lib/story.py), no single 8-18s window any more. DLG_MIN = shortest speech-scan window only.
+DLG_MIN = 8.0
 TOTAL_MIN, TOTAL_MAX = style.TIMELINE_MIN_S, style.TIMELINE_MAX_S
 BED_GAIN = 0.28                   # ~ -11 dB under the dialogue
 BED_SONGS = {"emotional_romance": ["epic_4.mp3", "epic_7.mp3"],
@@ -402,10 +404,29 @@ def title_key(info, plan):
     return re.sub(r"\s+", " ", t).strip()
 
 
-def fetch_extra_sources(info, plan, context, used_urls):
-    """Yield up to MAX_EXTRA related, clean sources: (path, crop, info, gemini_shots). Same clean-source order:
-    other clips of the same title on the trusted channels first, then search (official trailer / scenes).
-    Every extra gets the RapidAPI download, resolution check, logo pre-screen and a Gemini shot pass."""
+def _dialogue_pass(xpath, xd, k, context):
+    """Gemini conversation pass on an extra clip (360p WITH audio). None = not usable."""
+    prev = Path(f"clips/extra_{k}_360a.mp4")
+    run(["ffmpeg", "-y", "-i", str(xpath), "-t", f"{usable_end(xd):.2f}", "-vf", "scale=-2:360", "-c:v", "libx264",
+         "-preset", "ultrafast", "-crf", "30", "-c:a", "aac", "-b:a", "64k", str(prev)])
+    res = find_conversations(prev, context) if gemini_ok() else {"same_story": False, "reject": True}
+    if res.get("reject") or res.get("same_story") is False:
+        print("EXTRA rejected by Gemini:", res.get("reject_reason") or "not the same story / lead", flush=True)
+        return None
+    if str(res.get("language") or "en").lower()[:2] != "en":
+        print("EXTRA rejected: language", res.get("language"), flush=True)
+        return None
+    return res
+
+
+def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
+    """Yield up to MAX_EXTRA related, clean sources: (path, crop, info, gemini_result). Same clean-source order:
+    other clips of the same title on the trusted channels first, then search (other scenes of the same lead).
+    Every extra gets the RapidAPI download, resolution check, logo pre-screen and a Gemini pass:
+    mode "shots" = montage shots only (gemini_result = shot list);
+    mode "dialogue" = more SEPARATE conversations of the same lead + montage shots (gemini_result = dict with
+    conversations / montage_shots / song_vocal_spans; the preview keeps its audio)."""
+    dialogue = mode == "dialogue"
     key = title_key(info, plan)
     if not key:
         print("EXTRA: no title to search for", flush=True)
@@ -436,8 +457,17 @@ def fetch_extra_sources(info, plan, context, used_urls):
         if min(xw, xh) < 700 or xd < 20:
             print(f"EXTRA (library) rejected: {xw}x{xh} {xd:.0f}s", flush=True)
             continue
+        xcrop = detect_letterbox(xpath, xd, xw, xh)
+        if dialogue:
+            res = _dialogue_pass(xpath, xd, got + 1, context)
+            if res is None:
+                continue
+            got += 1
+            res["montage_shots"] = (res.get("montage_shots") or []) + SL.as_gemini_shots(ls["shots"])
+            yield xpath, xcrop, xi, res
+            continue
         got += 1
-        yield xpath, detect_letterbox(xpath, xd, xw, xh), xi, SL.as_gemini_shots(ls["shots"])
+        yield xpath, xcrop, xi, SL.as_gemini_shots(ls["shots"])
     # 2) trusted channels, then 3) search
     cands = []
     for cu in channel_source.channel_urls():
@@ -449,8 +479,13 @@ def fetch_extra_sources(info, plan, context, used_urls):
         same = [v for v in vids if key.lower() in v["title"].lower() and v["id"] != main_id
                 and v["url"] not in used_urls and 30 <= (v["duration"] or 0) <= 900]
         cands += sorted(same, key=lambda v: -(v["views"] or 0))[:3]
-    qs = [q for q in (plan.get("related_queries") or []) if isinstance(q, str)][:2] or \
-         [f"{key} official trailer", f"{key} best scenes 4K"]
+    lead = str(plan.get("main_character") or "").strip()
+    if dialogue:   # other conversations of the SAME lead: scene clips, never trailers (any genre)
+        qs = [q for q in (plan.get("related_queries") or []) if isinstance(q, str) and "trailer" not in q.lower()][:2]
+        qs = qs or story.dialogue_queries(key, lead, context.get("genre") or "movies")
+    else:
+        qs = [q for q in (plan.get("related_queries") or []) if isinstance(q, str)][:2] or \
+             [f"{key} {lead} scenes".strip(), f"{key} best scenes 4K"]
     for q in [None] + qs:
         if got >= MAX_EXTRA or tried >= 4:
             break
@@ -490,6 +525,14 @@ def fetch_extra_sources(info, plan, context, used_urls):
                     print("EXTRA rejected by logo pre-screen:", ps.get("reason") or ps.get("flags"), flush=True)
                     continue
             xcrop = detect_letterbox(xpath, xd, xw, xh)
+            if dialogue:
+                res = _dialogue_pass(xpath, xd, got + 1, context)
+                if res is None:
+                    continue
+                got += 1
+                print(f"EXTRA SOURCE {got} ok: {len(res.get('conversations') or [])} conversation(s)", flush=True)
+                yield xpath, xcrop, xi, res
+                continue
             prev = Path(f"clips/extra_{got + 1}_360.mp4")
             run(["ffmpeg", "-y", "-i", str(xpath), "-t", f"{usable_end(xd):.2f}", "-vf", "scale=-2:360", "-c:v", "libx264",
                  "-preset", "ultrafast", "-crf", "30", "-an", str(prev)])
@@ -500,6 +543,57 @@ def fetch_extra_sources(info, plan, context, used_urls):
             got += 1
             print(f"EXTRA SOURCE {got} ok: {len(sp.get('montage_shots') or [])} relevant shots", flush=True)
             yield xpath, xcrop, xi, [x for x in (sp.get("montage_shots") or []) if isinstance(x, dict)]
+
+
+def prepare_conversation(c, sp, min_words):
+    """One director conversation in its source (sp = {path, dur, lo, ue, sung, crop}): transcribe it, English +
+    lyrics guards, no dead lead-in. Returns the conversation with ds / words_all / win_end, or None (dropped)."""
+    s, e = max(sp["lo"], c["start"]), min(sp["ue"], c["end"])
+    pt = c.get("punch_time")
+    if c["is_last"] and pt is not None and s < pt < sp["ue"]:
+        e = max(e, min(sp["ue"], pt + 1.0))
+    cap = story.LAST_MAX_S if c["is_last"] else story.CONV_MAX_S
+    if e - s > cap:
+        s, e = (e - cap, e) if c["is_last"] else (s, s + cap)
+    tag = f"[{c['src']}] {c['start']:.1f}-{c['end']:.1f}s {c['place'] or ''}"
+    if e - s < story.CONV_MIN_S:
+        print("CONVERSATION dropped (outside the usable clip / too short):", tag, flush=True)
+        return None
+    try:
+        words, _ = transcribe_window(sp["path"], s, e - s + 1.0)
+    except CandidateRejected as ex:
+        print("CONVERSATION dropped:", tag, ex, flush=True)
+        return None
+    lyr = DG.lyric_reasons(words, s, c["quote"], sp["sung"], check_quote=bool(c["quote"]))
+    if len(words) < max(4, min_words - 2) or lyr:
+        print("CONVERSATION dropped (too few spoken words / lyrics):", tag, len(words), lyr, flush=True)
+        return None
+    if words[0]["s"] > MAX_LEAD:     # first spoken word within ~1s (no silent lead-in)
+        sh = words[0]["s"] - 0.5
+        s += sh
+        words = [{**x, "s": x["s"] - sh, "e": x["e"] - sh} for x in words if x["s"] - sh >= 0.0]
+    win_end = e - s
+    return {**c, "ds": s, "words_all": words, "win_end": win_end, "natural_len": win_end}
+
+
+def finalize_conversation(r, is_last, max_len=None):
+    """Final words / length: an opening conversation ends just after its last word (never mid-word); the last
+    conversation ends on its punch word (the drop). max_len shortens an opening one at a word boundary."""
+    ws = r["words_all"]
+    if is_last:
+        prel = (r["punch_time"] - r["ds"]) if r.get("punch_time") is not None else None
+        cand = [x for x in ws if x["s"] <= r["win_end"] + 0.6] or ws
+        pidx = style.find_punch(cand, r.get("punch_word") or "", prel)
+        r.update({"words": ws[:pidx + 1], "pidx": pidx, "punch_s": ws[pidx]["s"], "punch_e": ws[pidx]["e"],
+                  "len": ws[pidx]["e"] + 0.06})
+        return r
+    limit = (r["win_end"] + 0.3) if max_len is None else max_len - 0.35
+    keep = [x for x in ws if x["e"] <= limit] or ws[:1]
+    end = keep[-1]["e"] + 0.35
+    if len(keep) < len(ws):
+        end = min(end, max(keep[-1]["e"] + 0.05, ws[len(keep)]["s"] - 0.03))
+    r.update({"words": keep, "pidx": len(keep) - 1, "punch_s": None, "punch_e": None, "len": end})
+    return r
 
 
 def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
@@ -521,85 +615,71 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     if str(plan.get("language") or "en").lower()[:2] != "en":
         raise CandidateRejected(f"Gemini says language={plan.get('language')}")
     lo = min_start(dur)
-
-    # ---- dialogue window (phase 1) ----
     ue = usable_end(dur)
-    ds = max(lo, _num(plan.get("dialogue_start"), lo))
-    bad_plan = ds > ue - DLG_MIN or _num(plan.get("dialogue_end"), 0) > dur
-    if bad_plan:  # Gemini timestamps beyond the clip (or inside the outro): find the scene by speech instead
-        print(f"Gemini window {plan.get('dialogue_start')}-{plan.get('dialogue_end')}s is outside the usable "
-              f"0-{ue:.0f}s -> speech scan", flush=True)
-        win = find_speech_window(src, dur, length=DLG_MAX + 1, scan=min(ue - lo, 420.0), min_words=min_words)
-        if not win:
-            raise CandidateRejected("Gemini window out of range and no speech segment found")
-        ds, de = win
-        plan["punch_time"] = None
-    de = min(ue, _num(plan.get("dialogue_end"), ds + 40)) if not bad_plan else min(ue, de)
-    punch_abs = plan.get("punch_time")
-    punch_abs = _num(punch_abs, de - 1) if punch_abs not in (None, "") else None
-    if punch_abs is not None and ds < punch_abs < ue:
-        de = max(de, punch_abs + 1.0)
-    if de - ds < DLG_MIN + 1:
-        ds = max(lo, de - (DLG_MIN + 3))
-    if de - ds > DLG_MAX + 2:
-        ds = de - (DLG_MAX + 1)
-    if de - ds < DLG_HARD_MIN:
-        raise CandidateRejected(f"dialogue window too short {ds:.1f}-{de:.1f}")
-    win_len = min(ue - ds, de - ds + 1.5)
-    words, lang = transcribe_window(src, ds, win_len)
-    # captions must be a character's spoken line, never song lyrics (BiBi Nov 24): check the window first
-    quote, sung = str(plan.get("dialogue_quote") or ""), DG.clean_spans(plan.get("song_vocal_spans"))
-    lyr = DG.lyric_reasons(words, ds, quote, sung, check_quote=not bad_plan)
-    if lyr:
-        print("LYRICS GUARD: window", f"{ds:.1f}s", "looks like song lyrics / not the scene's dialogue:", lyr,
-              "| heard:", DG.words_text(words)[:160], flush=True)
-    if len(words) < min_words or lyr:
-        print("too few words / lyrics -> shifting to highest-speech segment (sung parts skipped)", flush=True)
-        win = find_speech_window(src, dur, length=DLG_MAX + 1, min_words=min_words, avoid=sung, quote=quote)
-        if not win:
-            raise CandidateRejected(f"no spoken (non-song) segment with >= {min_words} words")
-        ds, de = win
-        punch_abs = None
-        win_len = de - ds
-        words, lang = transcribe_window(src, ds, win_len)
-        if len(words) < min_words:
-            raise CandidateRejected(f"only {len(words)} words after shift")
-        lyr = DG.lyric_reasons(words, ds, quote, sung, check_quote=False)
-        if lyr:
-            raise CandidateRejected(f"captions would be song lyrics, not dialogue: {lyr}")
 
-    pidx = style.find_punch(words, plan.get("punch_word", ""), (punch_abs - ds) if punch_abs is not None else None)
-    punch_s, punch_e = words[pidx]["s"], words[pidx]["e"]
-    if punch_e + 0.3 < DLG_MIN and ds > lo + 0.5:
-        # pull the start earlier so phase 1 is long enough, then re-transcribe
-        new_ds = max(lo, ds - (DLG_MIN - punch_e + 0.5))
-        shift = ds - new_ds
-        ds = new_ds
-        words, lang = transcribe_window(src, ds, win_len + shift)
-        pidx = style.find_punch(words, plan.get("punch_word", ""), punch_s + shift)
-        punch_s, punch_e = words[pidx]["s"], words[pidx]["e"]
+    # ---- conversations (RIYIO story edit, BiBi's ref1): 2-3 SEPARATE conversations of the film's lead ----
+    lead = str(plan.get("main_character") or "").strip()
+    convs, legacy = story.parse_conversations(plan, "main")
+    print(f"DIRECTOR lead='{lead}': {len(convs)} conversation(s)" + (" (OLD single-window answer -> treated as ONE "
+          "conversation; more conversations are fetched, never the old one-scene edit)" if legacy else ""), flush=True)
+    srcs = {"main": {"path": src, "dur": dur, "lo": lo, "ue": ue, "crop": LETTERBOX["crop"],
+                     "sung": DG.clean_spans(plan.get("song_vocal_spans")), "info": info}}
+    main_ready = [r for r in (prepare_conversation(c, srcs["main"], min_words) for c in convs) if r]
+    extra_ready, extras_used, extra_shots = [], [], {}
+    used_urls = used_urls if used_urls is not None else set()
+    context = {"title": plan.get("title") or info.get("title", ""), "main_character": lead, "genre": genre,
+               "characters": plan.get("characters") or [], "mood": plan.get("mood") or "",
+               "already_chosen_conversations": [{"place": r["place"], "quote": r["quote"][:160]} for r in main_ready]}
 
-    def shift_words(sh):
-        nonlocal ds, words, pidx, punch_s, punch_e
-        ds += sh
-        pw = words[pidx]
-        words = [{**x, "s": x["s"] - sh, "e": x["e"] - sh} for x in words if x["s"] - sh >= 0.0]
-        pidx = next((i for i, x in enumerate(words) if abs(x["s"] - (pw["s"] - sh)) < 1e-6), len(words) - 1)
-        punch_s, punch_e = words[pidx]["s"], words[pidx]["e"]
+    def enough():
+        rs = story.arrange(main_ready, extra_ready)
+        return len(rs) >= 3 or (len(rs) >= 2 and sum(r["natural_len"] for r in rs) >= story.SUM_MIN_S + 3)
+    if not enough():
+        print(f"CONVERSATIONS: {len(main_ready)} usable in the main clip -> fetching more clips of the same lead",
+              flush=True)
+        for k, (xpath, xcrop, xinfo, res) in enumerate(fetch_extra_sources(info, plan, context, used_urls,
+                                                                           mode="dialogue")):
+            sid = f"x{k + 1}"
+            xd = probe_duration(xpath)
+            srcs[sid] = {"path": xpath, "dur": xd, "lo": min_start(xd), "ue": usable_end(xd), "crop": xcrop,
+                         "sung": DG.clean_spans(res.get("song_vocal_spans")), "info": xinfo}
+            xconvs, _ = story.parse_conversations({**res, "main_character": lead, "punch_time": None}, sid)
+            for c in xconvs:
+                c["is_last"] = False
+                c["order"] += 100 * (k + 1)
+            got = [r for r in (prepare_conversation(c, srcs[sid], min_words) for c in xconvs) if r]
+            extra_ready += got
+            extra_shots[sid] = story.weight_lead_shots([x for x in (res.get("montage_shots") or []) if isinstance(x, dict)])
+            extras_used.append({"id": sid, "title": xinfo.get("title", ""), "channel": xinfo.get("channel", ""),
+                                "url": xinfo.get("url", ""), "conversations": len(got), "chunks": 0})
+            context["already_chosen_conversations"] += [{"place": r["place"], "quote": r["quote"][:160]} for r in got]
+            print(f"CONVERSATIONS +{sid}: {len(got)} usable", flush=True)
+            if enough():
+                break
+    order = story.arrange(main_ready, extra_ready)
+    if len(order) < 2:
+        raise CandidateRejected(f"only {len(order)} separate conversation(s) of '{lead or 'the lead'}' found "
+                                f"(main clip + {len(extras_used)} extra clip(s)); the story edit needs 2-3, "
+                                "never one long scene")
+    # final cut of every conversation: openings end after their last word, the last one on its punch word
+    for i, r in enumerate(order):
+        finalize_conversation(r, i == len(order) - 1)
+    budget = story.trim_to_budget([r["len"] for r in order])
+    for r, b in zip(order, budget):
+        if b < r["len"] - 0.05:
+            finalize_conversation(r, False, max_len=b)
+    order = [r for r in order if r["len"] >= story.CONV_MIN_S] if len(order) > 2 else order
+    lens = [r["len"] for r in order]
+    last = order[-1]
+    punch_s, punch_e = last["punch_s"], last["punch_e"]
+    for i, r in enumerate(order):
+        print(f"CONVERSATION {i + 1}/{len(order)} [{r['src']}] {r['place'] or '?'} | {r['ds']:.2f}s +{r['len']:.2f}s | "
+              f"{DG.words_text(r['words'])[:120]}", flush=True)
+    print(f"PUNCH '{last['words'][last['pidx']]['word']}' at {punch_s:.2f}-{punch_e:.2f}s of the last conversation",
+          flush=True)
 
-    if punch_e + 0.1 > DLG_MAX:
-        shift_words(punch_e + 0.1 - DLG_MAX)
-    # intro trim: first spoken word within ~1s (no silent / dead lead-in)
-    if words and words[0]["s"] > MAX_LEAD:
-        shift_words(words[0]["s"] - 0.5)
-    # the phase-1 words end at the punch word: the character goes quiet -> montage
-    words = words[: pidx + 1]
-    print(f"PUNCH '{words[pidx]['word']}' at {punch_s:.2f}-{punch_e:.2f}s (window start {ds:.2f}, "
-          f"first word {words[0]['s']:.2f}s)", flush=True)
-
-    # ---- pro-edit timeline: intro montage -> dialogue (music ducked) -> drop on the punch word -> montage ----
+    # ---- song + story timeline: conv 1 at 0s -> flash -> conv 2 -> hard cut -> conv 3 -> drop -> ~6s montage ----
     mood = plan.get("mood") or "dark_hype"
-    # song by mood (idea 3): scene mood (comedy / dark / epic / emotional / hype) + cached BPM tags
     smood = SM.scene_mood(plan)
     catalog = SM.only_available(SM.load_catalog(), bank_assets())   # only songs really in the songs-bank
     cat_mood = {x.get("file"): x.get("mood") for x in catalog}
@@ -607,12 +687,10 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     pool = SM.rank_songs(smood, catalog, tags, recent=SM.load_used())[:MAX_SONG_TRIES]   # least-used first
     print(f"SONG POOL scene_mood={smood}:", pool, flush=True)
     song = song_name = tl = None
-    snap = (ds, list(words), pidx, punch_s, punch_e)
     for f in pool:
         got = download_bank_song(f, Path("clips/song.mp3"))
         if not got:
             continue
-        ds, words, pidx, punch_s, punch_e = snap[0], list(snap[1]), snap[2], snap[3], snap[4]
         beats = detect_beats(got)
         if not (tags.get(f) or {}).get("bpm"):      # tag once, cached in config/song_tags.json (committed back)
             tags[f] = SM.tag_entry(cat_mood.get(f) or "", _num(beats.get("tempo"), 0), None, beats.get("drop"))
@@ -624,63 +702,75 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         if len(bl) < 16:
             iv = 60.0 / max(60.0, _num(beats.get("tempo"), 120))
             bl = [k * iv for k in range(int(probe_duration(got) / iv))]
-        ibi = style.median_ibi(bl)
-        # nudge the lead-in so the punch word sits a whole number of beats after the dialogue cut
-        # (then the cut into the dialogue, the drop and every montage cut are all on the beat)
-        r = punch_s % ibi
-        if r > 0.02 and words[0]["s"] - r >= 0.12:
-            shift_words(r)
-        elif r > 0.02 and words[0]["s"] + (ibi - r) <= MAX_LEAD + 0.4 and ds - (ibi - r) >= 0:
-            shift_words(-(ibi - r))
-        dlg_len = punch_e + 0.06
         try:
-            tl = style.plan_timeline(bl, _num(beats.get("drop"), 0.0), probe_duration(got), dlg_len, punch_s)
+            tl = style.plan_story_timeline(bl, _num(beats.get("drop"), 0.0), probe_duration(got), lens, punch_s)
         except ValueError as e:
             print("SONG", f, "does not fit:", e, flush=True)
+            if "conversation" in str(e):
+                raise CandidateRejected(f"story timeline: {e}")
             continue
         song, song_name = got, f
         break
     if not tl:
         why = "no songs of an allowed mood in songs-bank" if not pool else f"tried {len(pool)}"
-        raise CandidateRejected(f"no {smood} song fits the timeline (dialogue {punch_e:.1f}s; {why})")
+        raise CandidateRejected(f"no {smood} song fits the timeline (conversations {sum(lens):.1f}s; {why})")
     print("TIMELINE", json.dumps({k: v for k, v in tl.items() if not k.endswith("_cuts")}),
-          f"intro {len(tl['intro_cuts'])} cuts, outro {len(tl['outro_cuts'])} cuts, song {song_name}", flush=True)
+          f"outro {len(tl['outro_cuts'])} cuts, song {song_name}", flush=True)
 
     # global frame grid: every boundary is quantised once so the drop stays exactly on the punch word
-    bounds, acc = [0.0], 0.0
-    for c, _ in tl["intro_cuts"]:
-        acc += c
-        bounds.append(acc)
-    bounds[-1] = tl["dialogue_start_s"]
-    bounds.append(tl["dialogue_end_s"])
-    acc = tl["dialogue_end_s"]
+    conv_from = [int(round(x * FPS)) for x in tl["conversation_starts_s"]]
+    d_end_f = int(round(tl["dialogue_end_s"] * FPS))
+    conv_frames = [b - a for a, b in zip(conv_from, conv_from[1:] + [d_end_f])]
+    bounds, acc = [tl["dialogue_end_s"]], tl["dialogue_end_s"]
     for c, _ in tl["outro_cuts"]:
         acc += c
         bounds.append(acc)
     fb = [int(round(x * FPS)) for x in bounds]
-    n_in = len(tl["intro_cuts"])
-    intro_lens = [fb[i + 1] - fb[i] for i in range(n_in)]
-    intro_frames_total = fb[n_in]
-    dialogue_frames = fb[n_in + 1] - fb[n_in]
-    outro_lens = [fb[i + 1] - fb[i] for i in range(n_in + 1, len(fb) - 1)]
-    kinds = [k for _, k in tl["intro_cuts"]] + [k for _, k in tl["outro_cuts"]]
-    D = dialogue_frames / FPS
-    drop_frame = intro_frames_total + int(round(punch_s * FPS))
+    outro_lens = [fb[i + 1] - fb[i] for i in range(len(fb) - 1)]
+    kinds = [k for _, k in tl["outro_cuts"]]
+    dialogue_frames = d_end_f
+    drop_frame = conv_from[-1] + int(round(punch_s * FPS))
+    flash_frames = [conv_from[1]]
 
     print("[3] FFmpeg graded cuts", flush=True)
-    dlg = Path("clips/dialogue.mp4")
-    prep_cut(src, dlg, ds, D + 0.3, audio=True, preset="medium")
-    if int(math.floor(probe_duration(dlg) * FPS)) < dialogue_frames:
-        raise CandidateRejected("dialogue cut shorter than planned")
+    conv_meta = []
+    for i, r in enumerate(order):
+        sp = srcs[r["src"]]
+        r["clip"] = Path(f"clips/conv_{i}.mp4")
+        prep_cut(sp["path"], r["clip"], r["ds"], conv_frames[i] / FPS + 0.3, audio=True, preset="medium", crop=sp["crop"])
+        if int(math.floor(probe_duration(r["clip"]) * FPS)) < conv_frames[i]:
+            raise CandidateRejected(f"conversation {i + 1} cut shorter than planned")
+        r["inserts"] = []
+        for j, ins in enumerate(story.plan_inserts(r, r["ds"], conv_frames[i] / FPS,
+                                                   punch_s if i == len(order) - 1 else None)):
+            if not (0.0 <= ins["src_t"] <= sp["dur"] - ins["dur"] - 0.2):
+                continue
+            ip = Path(f"clips/ins_{i}_{j}.mp4")
+            try:
+                prep_cut(sp["path"], ip, ins["src_t"], ins["dur"] + 0.15, audio=False, crop=sp["crop"])
+            except RuntimeError as e:
+                print("INSERT skipped:", e, flush=True)
+                continue
+            ins_f = int(round(ins["dur"] * FPS))
+            if int(math.floor(probe_duration(ip) * FPS)) < ins_f:
+                continue
+            r["inserts"].append({**ins, "path": ip, "at_f": int(round(ins["at"] * FPS)), "frames": ins_f})
+        print(f"CONVERSATION {i + 1} inserts:", [(x["kind"], x["at"], x["src_t"]) for x in r["inserts"]], flush=True)
+        conv_meta.append({"src": r["src"], "source_url": sp["info"].get("url", ""), "place": r["place"],
+                          "other": r["other"], "quote": DG.words_text(r["words"]), "window_start": round(r["ds"], 2),
+                          "from_s": round(conv_from[i] / FPS, 3), "len_s": round(conv_frames[i] / FPS, 3),
+                          "inserts": [{k: x[k] for k in ("kind", "at", "dur", "src_t")} for x in r["inserts"]]})
 
-    # ---- montage shots: inventory of distinct camera shots, Gemini relevance, no repeats, multi-source ----
-    need = n_in + len(outro_lens)
-    intro_s = [f / FPS for f in intro_lens]
+    # ---- ending montage: the SAME lead in different situations (no repeats, multi-source) ----
+    need = len(outro_lens)
     outro_s = [f / FPS for f in outro_lens]
-    used_urls = used_urls if used_urls is not None else set()
-    sources = {"main": (src, LETTERBOX["crop"])}
-    src_ids = {"main": (link_queue._vid(info.get("url", "")) if info.get("url") else "", info)}
-    chunks = msel.inventory(src, "main", lo, ue, crop=LETTERBOX["crop"], blocked=[(ds, ds + D)])
+    sources = {sid: (sp["path"], sp["crop"]) for sid, sp in srcs.items()}
+    src_ids = {sid: (link_queue._vid(sp["info"].get("url", "")) if sp["info"].get("url") else "", sp["info"])
+               for sid, sp in srcs.items()}
+
+    def blocked_for(sid):
+        return [(r["ds"] - 0.5, r["ds"] + r["len"] + 0.5) for r in order if r["src"] == sid]
+    chunks = msel.inventory(src, "main", lo, ue, crop=LETTERBOX["crop"], blocked=blocked_for("main"))
     gshots = [x for x in (plan.get("montage_shots") or []) if isinstance(x, dict)]
     if msel.lazy_times([x.get("t") for x in gshots]):
         print("Gemini montage_shots look evenly spaced (not real picks) -> ignored", flush=True)
@@ -688,30 +778,35 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     if not gshots and not msel.lazy_times(plan.get("action_cuts") or []):
         gshots = [{"t": t, "energy": 5, "kind": "action", "reason": "director action cut"}
                   for t in plan.get("action_cuts") or [] if isinstance(t, (int, float))]
-    msel.apply_gemini(chunks, gshots, "main")
+    msel.apply_gemini(chunks, story.weight_lead_shots(gshots), "main")
     main_id = link_queue._vid(info.get("url", "")) if info.get("url") else ""
     lib_main = [x for x in SL.sources_for(SHOT_LIB, title_key(info, plan)) if x["id"] == main_id]
     if lib_main:   # this source was used before: its saved good shots count too
         print(f"SHOT LIBRARY: {msel.apply_gemini(chunks, SL.as_gemini_shots(lib_main[0]['shots']), 'main')} "
               "main chunks boosted from earlier picks", flush=True)
-    min_len = min(intro_s + outro_s)
+    min_len = min(outro_s)
+    for ex in extras_used:   # clips fetched for conversations: their other moments of the lead feed the montage
+        sid = ex["id"]
+        sp = srcs[sid]
+        xc = msel.inventory(sp["path"], sid, min(3.0, sp["dur"] * 0.05), sp["ue"], crop=sp["crop"], blocked=blocked_for(sid))
+        msel.apply_gemini(xc, extra_shots.get(sid) or [], sid)
+        xc = [c for c in xc if c.energy >= 4 or c.motion >= 14]
+        ex["chunks"] = len(xc)
+        chunks += xc
     pool = msel.unique_pool(chunks, min_len)
     strong = [c for c in pool if msel.is_strong(c)]
     want_extra, why_extra = msel.needs_extra(pool, need, plan.get("montage_sufficient"))
-    print(f"MONTAGE main: {len(chunks)} chunks, {len(pool)} unique moving looks, {len(strong)} strong, need {need}; "
+    print(f"MONTAGE: {len(chunks)} chunks, {len(pool)} unique moving looks, {len(strong)} strong, need {need}; "
           f"director says sufficient={plan.get('montage_sufficient')} -> extra sources: {want_extra} ({why_extra})",
           flush=True)
-    extras_used = []
-    if want_extra:
-        context = {"title": plan.get("title") or info.get("title", ""), "scene": plan.get("scene", ""),
-                   "characters": plan.get("characters") or [], "dialogue": " ".join(w["word"] for w in words),
-                   "mood": mood, "hook": plan.get("hook_title", "")}
-        for k, (xpath, xcrop, xinfo, xshots) in enumerate(fetch_extra_sources(info, plan, context, used_urls)):
-            sid = f"x{k + 1}"
+    if want_extra and len(extras_used) < MAX_EXTRA:
+        mctx = {"title": plan.get("title") or info.get("title", ""), "main_character": lead,
+                "characters": plan.get("characters") or [], "mood": mood, "hook": plan.get("hook_title", "")}
+        for k, (xpath, xcrop, xinfo, xshots) in enumerate(fetch_extra_sources(info, plan, mctx, used_urls)):
+            sid = f"m{k + 1}"
             xd = probe_duration(xpath)
             xc = msel.inventory(xpath, sid, min(3.0, xd * 0.05), usable_end(xd), crop=xcrop)
-            msel.apply_gemini(xc, xshots, sid)
-            # an extra source only contributes the shots Gemini judged relevant (or clearly moving)
+            msel.apply_gemini(xc, story.weight_lead_shots(xshots), sid)
             xc = [c for c in xc if c.energy >= 4 or c.motion >= 14]
             chunks += xc
             sources[sid] = (xpath, xcrop)
@@ -719,18 +814,16 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
             extras_used.append({"id": sid, "title": xinfo.get("title", ""), "channel": xinfo.get("channel", ""),
                                 "url": xinfo.get("url", ""), "chunks": len(xc)})
             pool = msel.unique_pool(chunks, min_len)
-            strong = [c for c in pool if msel.is_strong(c)]
             more, why_extra = msel.needs_extra(pool, need)
-            print(f"MONTAGE +{sid}: {len(xc)} relevant chunks -> {len(pool)} unique, {len(strong)} strong ({why_extra})",
-                  flush=True)
+            print(f"MONTAGE +{sid}: {len(xc)} relevant chunks -> {len(pool)} unique ({why_extra})", flush=True)
             if not more:
                 break
     try:
         try:
-            picks = msel.select(chunks, intro_s, outro_s)
+            picks = msel.select(chunks, [], outro_s)
         except msel.NotEnough as e:   # motion floor leaves too few shots: relax it rather than drop the clip
             print(f"MONTAGE motion floor relaxed ({e})", flush=True)
-            picks = msel.select(chunks, intro_s, outro_s, min_motion=0.0)
+            picks = msel.select(chunks, [], outro_s, min_motion=0.0)
     except msel.NotEnough as e:
         raise CandidateRejected(f"not enough distinct montage shots ({e}) even with {len(extras_used)} extra source(s)")
     bad = msel.audit(picks)
@@ -738,27 +831,25 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         raise CandidateRejected("montage audit: " + "; ".join(bad[:3]))
     print("MONTAGE picks:", json.dumps([{k: p[k] for k in ("src", "start", "dur", "role", "energy", "loud", "kind", "hit")}
                                         for p in picks]), flush=True)
-    # shot library (idea 5): save the good shots of every source used, keyed by title (committed back)
     lib_title = title_key(info, plan)
     for sid, (vid, sinfo) in src_ids.items():
         n_saved = SL.add(SHOT_LIB, lib_title, vid, sinfo, [c for c in chunks if c.src == sid])
         if n_saved:
             print(f"SHOT LIBRARY '{SL.key(lib_title)}' {vid}: {n_saved} shots saved", flush=True)
     SL.save(SHOT_LIB)
-    lens = intro_lens + outro_lens
+    lens_f = outro_lens
     paths = []
-    for i, (pk, want) in enumerate(zip(picks, lens)):
+    for i, (pk, want) in enumerate(zip(picks, lens_f)):
         ap = Path(f"clips/action_{i}.mp4")
         xpath, xcrop = sources[pk["src"]]
-        # light colour split only on the hit cuts (drop + hero shots), like ref1/ref2
         prep_cut(xpath, ap, pk["start"], want / FPS + 0.15, audio=False, rgb=bool(pk.get("hit")), crop=xcrop)
         if not ap.exists() or int(math.floor(probe_duration(ap) * FPS)) < want:
             raise CandidateRejected(f"montage cut {i} too short at {pk['src']}@{pk['start']:.1f}s")
         paths.append(ap)
-    if len(paths) != need or need < 12:
+    if len(paths) != need or need < 5:
         raise CandidateRejected(f"only {len(paths)}/{need} montage cuts")
 
-    total = intro_frames_total + dialogue_frames + sum(outro_lens)
+    total = dialogue_frames + sum(outro_lens)
     if not (TOTAL_MIN * FPS <= total <= 60 * FPS):
         raise CandidateRejected(f"length {total / FPS:.1f}s outside 35-60s")
 
@@ -772,21 +863,29 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     banner_h = int(style.H * 0.10)
     band = (max(pic["y"], banner_h + 8) + 6, pic["y"] + pic["h"] - 6)
 
-    # ---- captions: speaker-side styles (pro-edit P01-P15 + R00 glow), word-level timing ----
+    # ---- captions per conversation: speaker-side styles, word-level timing; none after the drop ----
     cap_style = captions_mod.pick_style(mood, info.get("url", "") + query)
-    # last guard: only words a character says inside the dialogue section (no sung part / song title / montage)
     song_meta = next((x for x in catalog if x.get("file") == song_name), None)
-    cap_words, dropped = DG.filter_words(words, dialogue_frames / FPS, ds, sung, song_meta)
-    if dropped:
-        print("CAPTION GUARD dropped:", dropped, flush=True)
-    if len(cap_words) < 3:
-        raise CandidateRejected(f"only {len(cap_words)} caption words left after the lyrics guard")
-    cap_pidx = next((i for i, w in enumerate(cap_words) if w is words[pidx]), len(cap_words) - 1)
-    groups = style.group_captions(cap_words, cap_pidx, dialogue_frames / FPS, max_words=min(4, cap_style["words"] + 1))
-    groups = [{"start": g["start"], "end": g["end"], "words": g["raw"]} for g in groups]
-    cap_events, cap_info = captions_mod.build_events(groups, cap_pidx, cap_style, dlg, style.W, style.H, band, FPS)
-    cap_events = DG.captions_in_window(cap_events, dialogue_frames / FPS)
-    print("CAPTIONS style", cap_style["id"], cap_style["name"], "|", len(cap_events), "events", cap_info, flush=True)
+    all_cap_words, all_dropped, lyric_check, n_events = [], [], [], 0
+    for i, r in enumerate(order):
+        is_last = i == len(order) - 1
+        clen = conv_frames[i] / FPS
+        cw_, dropped = DG.filter_words(r["words"], clen, r["ds"], srcs[r["src"]]["sung"], song_meta)
+        all_dropped += dropped
+        cap_pidx = next((k for k, x in enumerate(cw_) if x is r["words"][r["pidx"]]), len(cw_) - 1) if is_last else -1
+        groups = style.group_captions(cw_, cap_pidx, clen, max_words=min(4, cap_style["words"] + 1))
+        groups = [{"start": g["start"], "end": g["end"], "words": g["raw"]} for g in groups]
+        ev, cinfo = captions_mod.build_events(groups, cap_pidx if is_last else None, cap_style, r["clip"],
+                                              style.W, style.H, band, FPS)
+        r["captions"] = DG.captions_in_window(ev, clen)
+        n_events += len(r["captions"])
+        all_cap_words += cw_
+        lyric_check += DG.lyric_reasons(cw_, r["ds"], r["quote"], srcs[r["src"]]["sung"], check_quote=False)
+        print(f"CAPTIONS conversation {i + 1}:", len(r["captions"]), "events", cinfo, flush=True)
+    if all_dropped:
+        print("CAPTION GUARD dropped:", all_dropped, flush=True)
+    if len(all_cap_words) < 3:
+        raise CandidateRejected(f"only {len(all_cap_words)} caption words left after the lyrics guard")
     hook = (plan.get("hook_title") or plan.get("hook") or "").strip().strip('"')
     if not style.good_hook(hook):
         hook = " ".join((plan.get("scene") or info.get("title") or "The Moment").split()[:3])
@@ -800,37 +899,46 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     assets_dir.mkdir(parents=True, exist_ok=True)
     for f in assets_dir.glob("*"):
         f.unlink(missing_ok=True)
-    shutil.copy(dlg, assets_dir / "dialogue.mp4")
+    scenes = []
+    for i, r in enumerate(order):
+        shutil.copy(r["clip"], assets_dir / f"conv_{i}.mp4")
+        ins = []
+        for j, x in enumerate(r["inserts"]):
+            shutil.copy(x["path"], assets_dir / f"ins_{i}_{j}.mp4")
+            ins.append({"src": f"assets/ins_{i}_{j}.mp4", "at": x["at_f"], "frames": x["frames"], "kind": x["kind"]})
+        scenes.append({"src": f"assets/conv_{i}.mp4", "from": conv_from[i], "frames": conv_frames[i],
+                       "captions": r["captions"], "inserts": ins})
     rel = []
     for i, ap in enumerate(paths):
         shutil.copy(ap, assets_dir / f"action_{i}.mp4")
         rel.append(f"assets/action_{i}.mp4")
-    # one song through the whole video (pro-edit): starts at song_start so its drop beat lands on the punch word;
-    # ducked to BED_GAIN (~-11 dB) under the dialogue in Remotion, full level in both montages
+    # one song through the whole video: starts at song_start so its drop beat lands on the last punch word;
+    # ducked to BED_GAIN (~-11 dB) under the conversations in Remotion, full level in the montage
     run(["ffmpeg", "-y", "-ss", f"{tl['song_start']:.3f}", "-t", f"{total / FPS + 0.5:.3f}", "-i", str(song),
          "-map", "0:a:0", "-vn", "-af", "loudnorm=I=-11:TP=-1.0:LRA=9,afade=t=in:d=0.05", "-ar", "48000", "-ac", "2",
          "-c:a", "aac", "-b:a", "256k", str(assets_dir / "music.m4a")])
     make_sfx(assets_dir)
     wm_size = captions_mod.watermark_size("RIYIO", style.W, style.WM_FRAC)
-    # hit SFX on the strongest cuts (drop + hero shots), whoosh just before each hero cut (self-made SFX)
-    cut_starts = [sum(intro_lens[:i]) for i in range(n_in)] + \
-        [intro_frames_total + dialogue_frames + sum(outro_lens[:j]) for j in range(len(outro_lens))]
-    hit_frames = sorted({drop_frame} | {cut_starts[i] for i, pk in enumerate(picks) if pk.get("hit") and i > n_in})  # slot n_in = drop
-    whoosh_frames = [max(0, f - 6) for f in hit_frames if f != drop_frame]
+    # hit SFX on the drop + hero montage cuts; whoosh into each hero cut and into the first scene change (flash)
+    cut_starts = [dialogue_frames + sum(outro_lens[:j]) for j in range(len(outro_lens))]
+    hit_frames = sorted({drop_frame} | {cut_starts[i] for i, pk in enumerate(picks) if pk.get("hit") and i > 0})
+    whoosh_frames = sorted([max(0, f - 6) for f in hit_frames if f != drop_frame] + [max(0, f - 6) for f in flash_frames])
 
     props = {
         "hook": hook,
-        "introClips": rel[:n_in],
-        "introFrames": intro_lens,
-        "dialogueSrc": "assets/dialogue.mp4",
-        "dialogueFrom": intro_frames_total,
+        "introClips": [],
+        "introFrames": [],
+        "scenes": scenes,
+        "sceneFlashFrames": flash_frames,
+        "dialogueSrc": "",
+        "dialogueFrom": 0,
         "dialogueFrames": dialogue_frames,
         "dropFrame": drop_frame,
-        "actionClips": rel[n_in:],
+        "actionClips": rel,
         "actionFrames": outro_lens,
-        "actionKinds": kinds[n_in:],
+        "actionKinds": kinds,
         "musicSrc": "assets/music.m4a",
-        "captions": cap_events,
+        "captions": [],
         "captionFont": cap_style["font"],
         "captionLook": cap_style["look"],
         "bedSrc": "",
@@ -847,14 +955,17 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         "post_caption": plan.get("post_caption", ""),
     }
     Path("remotion-props.json").write_text(json.dumps(props, indent=2))
+    words = [x for r in order for x in r["words"]]
+    caption_last_end = max([conv_from[i] / FPS + ev["end"] for i, r in enumerate(order) for ev in r["captions"]] or [0])
     meta = {**plan, "genre": genre_of(query), "query": query, "source": info, "source_res": f"{w}x{h}",
-            "letterbox_crop": LETTERBOX["crop"], "picture": pic, "window_start": round(ds, 2),
-            "first_word_s": round(intro_frames_total / FPS + words[0]["s"], 2), "punch": words[pidx]["word"],
-            "punch_s": round(intro_frames_total / FPS + punch_s, 3), "drop_s": round(drop_frame / FPS, 3),
-            "structure": "intro montage -> dialogue (ducked music, captions) -> drop on punch word -> montage",
-            "intro_s": round(intro_frames_total / FPS, 2), "intro_cuts": n_in,
-            "dialogue_start_s": round(intro_frames_total / FPS, 2),
-            "montage_start_s": round((intro_frames_total + dialogue_frames) / FPS, 3),
+            "letterbox_crop": LETTERBOX["crop"], "picture": pic, "window_start": round(order[0]["ds"], 2),
+            "main_character": lead, "legacy_director_answer": legacy,
+            "first_word_s": round(order[0]["words"][0]["s"], 2), "punch": last["words"][last["pidx"]]["word"],
+            "punch_s": round(conv_from[-1] / FPS + punch_s, 3), "drop_s": round(drop_frame / FPS, 3),
+            **story.structure_facts(conv_meta, tl),
+            "conversation_detail": conv_meta,
+            "intro_s": 0.0, "intro_cuts": 0, "dialogue_start_s": 0.0,
+            "montage_start_s": round(dialogue_frames / FPS, 3), "caption_last_end_s": round(caption_last_end, 3),
             "montage_sources": 1 + len(extras_used), "extra_sources": extras_used,
             "montage_picks": [{k: p[k] for k in ("src", "start", "dur", "role", "energy", "loud", "motion", "kind", "hit",
                                                  "reason")} for p in picks],
@@ -862,19 +973,22 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
             "scene_mood": smood, "song_mood": cat_mood.get(song_name), "song_bpm": (tags.get(song_name) or {}).get("bpm"),
             "hit_cuts": len(hit_frames), "intro_caption": "none", "fps_out": 60,
             "song": song_name, "song_start_s": tl["song_start"], "song_drop_beat_s": tl["song_drop_beat"],
-            "beat_s": tl["ibi"], "words": len(words), "language": lang,
+            "beat_s": tl["ibi"], "words": len(words), "language": "en",
             "dialogue_s": round(dialogue_frames / FPS, 2), "montage_s": round(sum(outro_lens) / FPS, 2),
-            "montage_cuts": len(outro_lens), "total_s": round(total / FPS, 2), "captions": len(cap_events),
-            "caption_text": DG.words_text(cap_words), "caption_dropped": dropped,
-            "dialogue_quote": quote, "song_vocal_spans": sung,
-            "lyric_check": DG.lyric_reasons(cap_words, ds, quote, sung, check_quote=False),
-            "caption_style": f"{cap_style['id']} {cap_style['name']}", "caption_zones": cap_info}
+            "montage_cuts": len(outro_lens), "total_s": round(total / FPS, 2), "captions": n_events,
+            "caption_text": DG.words_text(all_cap_words), "caption_dropped": all_dropped,
+            "dialogue_quote": " / ".join(r["quote"] for r in order), "song_vocal_spans": srcs["main"]["sung"],
+            "lyric_check": lyric_check,
+            "caption_style": f"{cap_style['id']} {cap_style['name']}"}
     Path("plan.json").write_text(json.dumps(meta, indent=2, default=str))
-    print("PLAN", json.dumps({k: meta[k] for k in ("genre", "scene", "punch", "punch_s", "drop_s", "intro_s",
+    print("PLAN", json.dumps({k: meta.get(k) for k in ("genre", "scene", "punch", "punch_s", "drop_s", "intro_s",
                                                   "dialogue_start_s", "montage_start_s", "first_word_s", "song",
                                                   "dialogue_s", "montage_s",
                                                   "montage_cuts", "total_s", "words", "captions", "caption_style",
-                                                  "hook_title", "scene_mood", "song_bpm", "hit_cuts")}, default=str), flush=True)
+                                                  "hook_title", "scene_mood", "song_bpm", "hit_cuts", "main_character",
+                                                  "conversations", "conversation_starts_s",
+                                                  "scene_change_flash_s", "scene_change_hard_cut_s", "outro_s")},
+                             default=str), flush=True)
 
     print("[5] Remotion render (draft)", flush=True)
     draft = Path("out_remotion.mp4")
@@ -885,16 +999,22 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         raise RuntimeError("Remotion produced no output")
     print("REMOTION OK", draft.stat().st_size, "dur", probe_duration(draft), "expected", round(total / FPS, 2), flush=True)
     # exposure guard (BiBi Nov 24 "jyada hi dark"): montage picture vs the same source frames + 2 dialogue points
-    starts = [sum(lens[:i]) for i in range(len(lens))]
+    starts = [sum(outro_lens[:i]) for i in range(len(outro_lens))]
     samples = []
     for i in range(1, len(picks), max(1, len(picks) // 8)):
         pk = picks[i]
-        vf = starts[i] + (dialogue_frames if i >= n_in else 0)
+        vf = starts[i] + dialogue_frames
         samples.append({"video_t": vf / FPS + pk["dur"] / 2, "src": sources[pk["src"]][0], "src_t": pk["start"] + pk["dur"] / 2,
                         "crop": sources[pk["src"]][1] or ""})
-    for k in (0.35, 0.7):
-        samples.append({"video_t": intro_frames_total / FPS + D * k, "src": src, "src_t": ds + D * k,
-                        "crop": LETTERBOX["crop"] or ""})
+    for i, r in enumerate(order):
+        clen = conv_frames[i] / FPS
+        for k in (0.35, 0.7):
+            t = clen * k
+            if any(x["at"] - 0.1 <= t <= x["at"] + x["dur"] + 0.1 for x in r["inserts"]):
+                continue
+            sp = srcs[r["src"]]
+            samples.append({"video_t": conv_from[i] / FPS + t, "src": sp["path"], "src_t": r["ds"] + t,
+                            "crop": sp["crop"] or ""})
     try:
         drop_l, pairs = exposure_check(draft, samples, pic)
     except Exception as e:
@@ -950,6 +1070,8 @@ POOL_DOC = None          # clip-pool manifest, loaded once per run (pipeline_lib
 
 def _pool_mark(url, state, note=""):
     """A pool clip is used once: mark it used (video made) or rejected (failed QC) and save the manifest."""
+    if OD.no_push():
+        return
     if POOL_DOC and POOL.set_state(POOL_DOC, url, state, note):
         try:
             POOL.save(POOL_DOC, Path("clips/_pool"))
@@ -1027,6 +1149,9 @@ YT_MATCH_MAX = 4          # YouTube results downloaded + screened for one title 
 
 def _queue_x(cands, via):
     """Queue X links for the box and push the queue right away (the box checks every 3 min)."""
+    if OD.no_push():     # branch demo: the queue cannot reach the box, so never wait for X
+        print("X: skipped (RIYIO_NO_PUSH branch demo)", flush=True)
+        return []
     urls = []
     genre = os.environ.get("GENRE", "").strip().lower() or "trusted"
     for c in cands:
@@ -1351,6 +1476,25 @@ def build_with_candidates(tried, used_urls, demo):
     raise RuntimeError(f"no usable candidate after {downloads} downloads; rejects in rejects.json")
 
 
+def story_checks(pl):
+    """Local structure checks (BiBi's ref1): 2-3 conversations, video starts on dialogue, nothing spoken or
+    captioned after the drop, a short ending montage, no end card."""
+    bad = []
+    n = int(_num(pl.get("conversations"), 0))
+    if not (2 <= n <= 3):
+        bad.append(f"{n} conversation(s): the story edit needs 2-3 separate ones")
+    if _num(pl.get("intro_s"), 0) > 0.01:
+        bad.append("action intro before the first conversation")
+    if _num(pl.get("caption_last_end_s"), 0) > _num(pl.get("montage_start_s"), 0) + 0.05:
+        bad.append("captions continue after the drop")
+    o = _num(pl.get("outro_s"), 0)
+    if not (style.OUTRO_MIN_S - 0.5 <= o <= style.OUTRO_MAX_S + 0.5):
+        bad.append(f"ending montage {o:.1f}s (want ~{style.OUTRO_TARGET_S:.0f}s)")
+    if str(pl.get("end_card") or "none") != "none" or str(pl.get("made_by") or "none") != "none":
+        bad.append("end card / MADE BY present")
+    return bad
+
+
 def trim_video(src, dest, trim_start, trim_end):
     d = probe_duration(src)
     ts = max(0.0, min(trim_start, d / 3))
@@ -1429,7 +1573,14 @@ def main():
                  "intro_caption": "none (no opening question caption)", "scene_mood": pl.get("scene_mood"),
                  "song_mood": pl.get("song_mood"), "hit_cuts": pl.get("hit_cuts"),
                  "luma_vs_source": f"{-_num(pl.get('luma_drop'), 0) * 100:+.1f}%", "black_segments": blacks,
-                 "silent_segments": silences}
+                 "silent_segments": silences,
+                 "main_character": pl.get("main_character"), "structure": pl.get("structure"),
+                 "conversations": pl.get("conversations"), "conversation_starts_s": pl.get("conversation_starts_s"),
+                 "conversation_places": pl.get("conversation_places"),
+                 "scene_change_flash_s": pl.get("scene_change_flash_s"),
+                 "scene_change_hard_cut_s": pl.get("scene_change_hard_cut_s"),
+                 "ending_montage_s": pl.get("outro_s"), "captions_end_s": pl.get("caption_last_end_s"),
+                 "made_by_text": "none"}
         print("QC FACTS", json.dumps(facts), flush=True)
         qc360 = Path("draft360.mp4")
         run(["ffmpeg", "-y", "-i", str(draft), "-vf", "scale=-2:360", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-c:a", "aac", "-b:a", "64k", str(qc360)])
@@ -1447,6 +1598,7 @@ def main():
             local.append(f"picture {pl['luma_drop'] * 100:.0f}% darker than the source (max {style.LUMA_MAX_DROP:.0%})")
         if abs(_num(pl.get("drop_s"), 0) - _num(pl.get("punch_s"), -9)) > 0.05:
             local.append("drop not on the punch word")
+        local += story_checks(pl)
         if pl.get("lyric_check"):
             local.append(f"captions look like song lyrics: {pl['lyric_check']}")
         if verdict.get("captions_lyrics"):

@@ -140,16 +140,17 @@ def montage_cuts(beats_comp: list[float], start: float, length: float) -> list[f
 
 
 
-# ---------------------------------------------------------------- pro-edit (Vice Cartel) timeline
-# Measured from the reference edit https://youtu.be/ieltf77ofiA (pro-edit vicestyle.py, ~128 BPM):
-#   0-12.0s intro montage (music 100%, cuts on 1-2 beats) -> 12-41.7s dialogue (music ducked, speaker-side
-#   captions) -> drop on the last punch word -> 41.7-52s fast montage (1-2 beat cuts) to the end.
-INTRO_TARGET_S = 9.0          # intro montage (beats, music full)
-INTRO_MIN_S, INTRO_MAX_S = 6.0, 12.5
-OUTRO_MIN_S = 9.0             # fast montage after the drop
-TIMELINE_TARGET_S = 42.0
+# ---------------------------------------------------------------- RIYIO story timeline (ref1, BiBi Dec 4)
+# Measured from BiBi's reference edit (ref1.mp4): the video STARTS on a conversation (no action intro),
+#   conv 1 (~0-7s) -> white flash + whoosh, new place/time -> conv 2 (~8-31s) -> hard cut, new place ->
+#   conv 3 (~32-53s, tension, ends on the punch word) -> music drop on the punch -> ~6s fast beat-cut montage of
+#   the SAME main character in different situations, no dialogue, no captions, NO end card / "MADE BY".
+# 2 conversations are as good as 3 (no fixed count); never one long scene with an action intro.
+CONV_MIN, CONV_MAX = 2, 3     # conversations per video
+OUTRO_TARGET_S = 6.0          # post-drop montage (ref: ~6s)
+OUTRO_MIN_S, OUTRO_MAX_S = 5.0, 8.0
+TIMELINE_TARGET_S = 50.0
 TIMELINE_MIN_S, TIMELINE_MAX_S = 35.0, 59.0
-HOOK_PAT = [2, 2, 2, 1, 1, 2]     # vicestyle.py hook_pat (in beat units)
 END_PAT = [1, 1, 2, 1]            # vicestyle.py end_pat
 MIN_CUT_S = 0.35
 
@@ -204,38 +205,36 @@ def beat_cuts(grid: list[float], start: float, end: float, pattern: list[int], u
     return out
 
 
-def plan_timeline(song_beats: list[float], song_drop: float, song_len: float, dlg_len: float,
-                  punch_rel: float, target: float = TIMELINE_TARGET_S) -> dict:
-    """pro-edit timeline: intro montage -> dialogue (punch at punch_rel inside it) -> drop -> montage.
-    song_beats / song_drop / song_len are song seconds; dlg_len = dialogue length (ends after the punch word);
-    punch_rel = punch word start inside the dialogue. The song plays continuously from `song_start`, so the
-    drop beat lands exactly on the punch word. Raises ValueError if it cannot fit 35-59s."""
-    if dlg_len <= punch_rel:
-        raise ValueError("punch must be inside the dialogue")
+def plan_story_timeline(song_beats: list[float], song_drop: float, song_len: float, conv_lens: list[float],
+                        punch_rel: float) -> dict:
+    """ref1 story timeline: conversation 1 starts at video 0 (intro_s = 0), the conversations play back to back
+    (white flash + whoosh into conversation 2, a hard cut into conversation 3), the punch word of the LAST
+    conversation (punch_rel seconds into it) is the music drop, then a ~6s beat-cut montage to the end.
+    song_beats / song_drop / song_len are song seconds. Raises ValueError if it cannot fit 35-59s."""
+    lens = [float(x) for x in conv_lens]
+    if not (CONV_MIN <= len(lens) <= CONV_MAX):
+        raise ValueError(f"{len(lens)} conversation(s): the story edit needs {CONV_MIN}-{CONV_MAX}")
+    if any(x <= 0.5 for x in lens):
+        raise ValueError("empty conversation")
+    if lens[-1] <= punch_rel:
+        raise ValueError("punch must be inside the last conversation")
     sb = sorted(b for b in song_beats if b >= 0)
     sb = subdivide_slow(sb)
     ibi = median_ibi(sb)
     unit = beat_unit(ibi)
-    # intro: video 0 and the punch word (drop) are both on the beat grid -> intro + punch_rel = n beats.
-    # (run_v2 also nudges the dialogue lead so punch_rel ~ whole beats, then the cut into the dialogue is on a beat too)
-    n = max(1, int(round((INTRO_TARGET_S + punch_rel) / ibi)))
-    intro = n * ibi - punch_rel
-    while intro < INTRO_MIN_S:
-        intro += ibi
-    while intro > INTRO_MAX_S and intro - ibi >= INTRO_MIN_S:
-        intro -= ibi
-    # keep the dialogue in the middle and the whole video inside 35-59s
-    outro = max(OUTRO_MIN_S, target - intro - dlg_len)
-    if intro + dlg_len + outro < TIMELINE_MIN_S:
-        outro = TIMELINE_MIN_S + 0.5 - intro - dlg_len
-    if intro + dlg_len + outro > TIMELINE_MAX_S:
-        outro = TIMELINE_MAX_S - 0.3 - intro - dlg_len
-        if outro < OUTRO_MIN_S * 0.6:
-            raise ValueError(f"dialogue {dlg_len:.1f}s too long for {TIMELINE_MAX_S:.0f}s")
-    P = intro + punch_rel                      # punch word (= drop) in video time
-    total = intro + dlg_len + outro
-    # song anchor: a beat >= the detected drop (and >= P so the song starts at >= 0s)
-    # (falls back to any beat >= P when the detected drop sits too late in the song)
+    starts, acc = [], 0.0
+    for x in lens:
+        starts.append(round(acc, 3))
+        acc += x
+    D_end = acc
+    if D_end + OUTRO_MAX_S < TIMELINE_MIN_S:
+        raise ValueError(f"conversations only {D_end:.1f}s: too short for a {TIMELINE_MIN_S:.0f}s video")
+    if D_end + OUTRO_MIN_S > TIMELINE_MAX_S:
+        raise ValueError(f"conversations {D_end:.1f}s too long for {TIMELINE_MAX_S:.0f}s")
+    outro = min(OUTRO_MAX_S, max(OUTRO_TARGET_S, TIMELINE_MIN_S + 0.5 - D_end))
+    outro = min(outro, TIMELINE_MAX_S - 0.3 - D_end)
+    P = starts[-1] + punch_rel                 # punch word of the last line (= drop) in video time
+    total = D_end + outro
     cands = [b for b in sb if b >= max(song_drop - 1e-3, P)] + [b for b in sb if P <= b < song_drop - 1e-3]
     drop_b = None
     for b in cands:
@@ -246,13 +245,15 @@ def plan_timeline(song_beats: list[float], song_drop: float, song_len: float, dl
         raise ValueError("song too short for this timeline")
     S = drop_b - P                             # song second at video 0
     grid = [b - S for b in sb if b - S > -1e-3]
-    intro_cuts = beat_cuts(grid, 0.0, intro, HOOK_PAT, unit)
-    D_end = intro + dlg_len
     outro_cuts = beat_cuts(grid, D_end, total, END_PAT, unit, flurry=4)
-    return {"ibi": round(ibi, 4), "unit": unit, "intro_s": round(intro, 3), "dialogue_start_s": round(intro, 3),
-            "dialogue_end_s": round(D_end, 3), "drop_s": round(P, 3), "total_s": round(total, 3),
-            "song_start": round(S, 3), "song_drop_beat": round(drop_b, 3),
-            "intro_cuts": intro_cuts, "outro_cuts": outro_cuts}
+    return {"ibi": round(ibi, 4), "unit": unit, "intro_s": 0.0, "intro_cuts": [],
+            "conversation_starts_s": starts, "conversation_lens_s": [round(x, 3) for x in lens],
+            # scene changes: into conversation 2 = white flash + whoosh, into conversation 3 = hard cut
+            "flash_s": [starts[1]], "hard_cut_s": starts[2:],
+            "dialogue_start_s": 0.0, "dialogue_end_s": round(D_end, 3), "drop_s": round(P, 3),
+            "outro_s": round(outro, 3), "total_s": round(total, 3),
+            "song_start": round(S, 3), "song_drop_beat": round(drop_b, 3), "outro_cuts": outro_cuts,
+            "end_card": False}
 
 
 def good_hook(h: str) -> bool:

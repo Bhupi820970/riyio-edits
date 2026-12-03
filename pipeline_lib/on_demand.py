@@ -86,9 +86,14 @@ def search(topic: str, n: int = 6) -> tuple[list[dict], list[dict]]:
     return [], []
 
 
+def no_push() -> bool:
+    """RIYIO_NO_PUSH=1 (branch demo runs): never commit / push anything back to the repo."""
+    return os.environ.get("RIYIO_NO_PUSH", "").strip().lower() in ("1", "true", "yes")
+
+
 def push_queue() -> bool:
     """Commit + push inbox/x_requests.json now so the box sees the X links within ~3 min."""
-    if not os.environ.get("GITHUB_ACTIONS"):
+    if not os.environ.get("GITHUB_ACTIONS") or no_push():
         return False
     q = str(XQ.QUEUE.relative_to(ROOT))
     g = ["git", "-c", "user.name=bibi-bot", "-c", "user.email=bot@users.noreply.github.com"]
