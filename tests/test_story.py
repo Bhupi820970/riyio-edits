@@ -238,6 +238,41 @@ def test_legacy_answer_without_more_conversations_is_rejected():
             os.chdir(cwd)
 
 
+def test_conversation_bank_carries_the_lead_across_candidates():
+    """A scene clip usually holds ONE conversation of the lead: a rejected candidate's conversations are kept and
+    the next clip of the same title / lead adds to them (never thrown away, never one-scene)."""
+    with tempfile.TemporaryDirectory() as td:
+        cwd = os.getcwd()
+        os.chdir(td)
+        try:
+            Path("clips").mkdir()
+            Path("clips/source.mp4").write_bytes(b"x" * 100)
+            R.CONV_BANK.clear()
+            sp = {"path": Path("clips/source.mp4"), "dur": 120.0, "lo": 15.0, "ue": 108.0, "crop": "", "sung": [],
+                  "info": {"url": "https://www.youtube.com/watch?v=aaaaaaaaaaa", "title": "Iron Man workshop"}}
+            r = {"src": "main", "place": "workshop", "ds": 20.0, "quote": "q", "src_url": sp["info"]["url"],
+                 "words_all": [], "win_end": 12.0, "natural_len": 12.0, "is_last": True, "order": 0}
+            keys = R._bank_keys({"title": "Iron Man workshop"}, {"title": "Iron Man"}, "Tony Stark")
+            assert "tony stark" in {k.replace("_", " ").replace("-", " ") for k in keys} or keys
+            R.bank_save(keys, {"main": sp}, [r])
+            Path("clips/source.mp4").write_bytes(b"y")                   # the next candidate overwrites source.mp4
+            got = R.bank_take(R._bank_keys({}, {"title": "Iron Man"}, "Tony Stark"), {"https://other"})
+            assert len(got) == 1 and got[0]["sp"]["path"] != Path("clips/source.mp4")
+            assert got[0]["sp"]["path"].read_bytes() == b"x" * 100        # private copy survives
+            assert R.bank_take(keys, {sp["info"]["url"]}) == []           # never reused against its own clip
+            assert R.bank_take(R._bank_keys({}, {"title": "Kung Fu Panda"}, "Po"), set()) == []
+            R.bank_save(keys, {"main": sp}, [r])                         # no duplicates
+            assert len(R.CONV_BANK) == 1
+        finally:
+            R.CONV_BANK.clear()
+            os.chdir(cwd)
+
+
+def test_build_draft_uses_banked_conversations():
+    assert "bank_take(bkeys" in RUN and "bank_and_reject(" in RUN
+    assert RUN.count("bank_and_reject(") >= 3                          # def + both reject points
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -546,6 +546,44 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
             yield xpath, xcrop, xi, [x for x in (sp.get("montage_shots") or []) if isinstance(x, dict)]
 
 
+# Conversations of a lead kept across candidates of THIS run (BiBi Dec 4): a scene clip usually holds ONE
+# conversation, so when a candidate is rejected for having too few, its good conversations (and the extra clips'
+# ones) are kept, and the next clip of the same title / lead adds to them instead of starting from zero.
+CONV_BANK: list[dict] = []      # [{"keys": {...}, "sp": source dict, "conv": prepared conversation}]
+BANK_MAX = 6
+
+
+def _bank_keys(info, plan, lead):
+    ks = {SL.key(title_key(info, plan)), SL.key(str(plan.get("title") or "")), SL.key(lead)}
+    return {k for k in ks if k}
+
+
+def bank_save(keys, srcs, ready):
+    """Keep these prepared conversations (with a private copy of their source file) for later candidates."""
+    for r in ready:
+        if len(CONV_BANK) >= BANK_MAX:
+            CONV_BANK.pop(0)
+        if any(b["conv"]["src_url"] == r.get("src_url") and abs(b["conv"]["ds"] - r["ds"]) < 2 for b in CONV_BANK
+               if r.get("src_url")):
+            continue
+        sp = dict(srcs[r["src"]])
+        keep = Path(f"clips/bank_{abs(hash((str(sp['path']), r['ds']))) % 10**8}.mp4")
+        if not keep.exists():
+            try:
+                shutil.copy(sp["path"], keep)
+            except OSError as e:
+                print("CONV BANK copy failed:", e, flush=True)
+                continue
+        sp["path"] = keep
+        CONV_BANK.append({"keys": set(keys), "sp": sp, "conv": dict(r)})
+        print(f"CONV BANK + {r['place'] or '?'} ({r['ds']:.1f}s) of {sorted(keys)}", flush=True)
+
+
+def bank_take(keys, exclude_urls):
+    """Banked conversations of the same title / lead (not from the clips this candidate already uses)."""
+    return [b for b in CONV_BANK if b["keys"] & set(keys) and b["sp"]["info"].get("url", "") not in exclude_urls]
+
+
 def prepare_conversation(c, sp, min_words):
     """One director conversation in its source (sp = {path, dur, lo, ue, sung, crop}): transcribe it, English +
     lyrics guards, no dead lead-in. Returns the conversation with ds / words_all / win_end, or None (dropped)."""
@@ -574,7 +612,8 @@ def prepare_conversation(c, sp, min_words):
         s += sh
         words = [{**x, "s": x["s"] - sh, "e": x["e"] - sh} for x in words if x["s"] - sh >= 0.0]
     win_end = e - s
-    return {**c, "ds": s, "words_all": words, "win_end": win_end, "natural_len": win_end}
+    return {**c, "ds": s, "words_all": words, "win_end": win_end, "natural_len": win_end,
+            "src_url": sp["info"].get("url", "")}
 
 
 def finalize_conversation(r, is_last, max_len=None):
@@ -635,6 +674,16 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     def enough():
         rs = story.arrange(main_ready, extra_ready)
         return len(rs) >= 3 or (len(rs) >= 2 and sum(r["natural_len"] for r in rs) >= story.SUM_MIN_S + 3)
+    bkeys = _bank_keys(info, plan, lead)
+    for k, b in enumerate(bank_take(bkeys, {info.get("url", "")})):
+        if enough():
+            break
+        sid = f"b{k + 1}"
+        srcs[sid] = b["sp"]
+        extra_ready.append({**b["conv"], "src": sid, "is_last": False, "order": 50 + k})
+        extras_used.append({"id": sid, "title": b["sp"]["info"].get("title", ""), "channel": b["sp"]["info"].get("channel", ""),
+                            "url": b["sp"]["info"].get("url", ""), "conversations": 1, "chunks": 0, "banked": True})
+        print(f"CONVERSATIONS +{sid}: banked '{b['conv']['place']}' from an earlier clip of the same lead", flush=True)
     if not enough():
         print(f"CONVERSATIONS: {len(main_ready)} usable in the main clip -> fetching more clips of the same lead",
               flush=True)
@@ -658,8 +707,12 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
             if enough():
                 break
     order = story.arrange(main_ready, extra_ready)
+
+    def bank_and_reject(why):
+        bank_save(bkeys, srcs, [r for r in main_ready + extra_ready if not str(r["src"]).startswith("b")])
+        raise CandidateRejected(why)
     if len(order) < 2:
-        raise CandidateRejected(f"only {len(order)} separate conversation(s) of '{lead or 'the lead'}' found "
+        bank_and_reject(f"only {len(order)} separate conversation(s) of '{lead or 'the lead'}' found "
                                 f"(main clip + {len(extras_used)} extra clip(s)); the story edit needs 2-3, "
                                 "never one long scene")
     # final cut of every conversation: openings end after their last word, the last one on its punch word
@@ -708,7 +761,7 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         except ValueError as e:
             print("SONG", f, "does not fit:", e, flush=True)
             if "conversation" in str(e):
-                raise CandidateRejected(f"story timeline: {e}")
+                bank_and_reject(f"story timeline: {e}")
             continue
         song, song_name = got, f
         break
@@ -1145,7 +1198,7 @@ def _fallback(why):
 X_WAIT_S = 17 * 60
 X_POLL_S = 60
 X_SEARCH_MAX = 4
-YT_MATCH_MAX = 4          # YouTube results downloaded + screened for one title / name
+YT_MATCH_MAX = 6          # YouTube results downloaded + screened for one title / name
 
 
 def _queue_x(cands, via):
