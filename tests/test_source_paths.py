@@ -337,6 +337,50 @@ class NamePath(unittest.TestCase):
         self.assertEqual(R.short_title("Iron Man (2008) - I Am Iron Man | Movieclips"), "Iron Man (2008) - I Am Iron Man")
 
 
+class FindFallsBack(unittest.TestCase):
+    """`find` never fails the render (BiBi Dec 4): Gemini search failure / 429 / nothing usable -> normal YouTube run."""
+
+    def _run(self, search_effect, accept=(), arrive=()):
+        h = _normal_h(accept_extra=accept, arrive=arrive)
+        h.patches[-1] = mock.patch.object(R.OD, "search", **search_effect)
+        return h, h.run({"FIND": "John Wick fight scene"})
+
+    def test_gemini_429_then_normal_run(self):
+        h, ctx = self._run({"side_effect": RuntimeError("find: Gemini search failed (429 RESOURCE_EXHAUSTED)")})
+        self.assertTrue(_yt(ctx))
+        self.assertEqual(h.waits, [])
+
+    def test_client_closed_then_normal_run(self):
+        h, ctx = self._run({"side_effect": RuntimeError("Cannot send a request, as the client has been closed.")})
+        self.assertTrue(_yt(ctx))
+
+    def test_links_found_but_none_pass_then_normal_run(self):
+        yt = [{"url": "https://www.youtube.com/watch?v=findbad0001", "title": "JW", "channel": "c"}]
+        h, ctx = self._run({"return_value": (yt, [])})
+        self.assertIn("https://www.youtube.com/watch?v=findbad0001", _urls(h))      # it was tried first
+        self.assertTrue(_yt(ctx) and ctx["url"] != yt[0]["url"])                    # then the normal run made the video
+
+    def test_nothing_found_then_normal_run(self):
+        h, ctx = self._run({"return_value": ([], [])})
+        self.assertTrue(_yt(ctx))
+
+    def test_good_find_is_used_exclusively(self):
+        yt = [{"url": "https://www.youtube.com/watch?v=findok00001", "title": "JW", "channel": "c"}]
+        h, ctx = self._run({"return_value": (yt, [])}, accept={yt[0]["url"]})
+        self.assertEqual(ctx["url"], yt[0]["url"])
+
+    def test_x_links_still_queued_and_run_continues(self):
+        xs = [{"url": "https://x.com/a/status/123456", "title": "JW"}]
+        h, ctx = self._run({"return_value": ([], xs)})
+        self.assertEqual(h.x_added, [("https://x.com/a/status/123456", "riyio-find")])
+        self.assertTrue(_yt(ctx))
+
+    def test_find_step_exception_never_escapes(self):
+        h = _normal_h()
+        h.patches.append(mock.patch.object(R, "build_from_find", side_effect=ValueError("boom")))
+        self.assertTrue(_yt(h.run({"FIND": "x"})))
+
+
 class KeylessXSearch(unittest.TestCase):
     PAGE = ('<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fx.com%2FMarvelStudios%2Fstatus%2F2128119133577609523&amp;rut=1">'
             'Iron Man</a> <a href="https://twitter.com/SceneinCinema/status/2029189741619646543?s=20">x</a>'

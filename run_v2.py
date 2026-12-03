@@ -1327,12 +1327,19 @@ def build_from_name(name, tried, used_urls, demo):
 def build_from_find(topic, used_urls, demo):
     """`find` input: Gemini searches YouTube + X for this topic NOW (only when the user asks).
     X links go to the box at once; YouTube links are tried while the box downloads; then the X clips.
-    No fallback to the pool or random clips."""
+    Never raises: a Gemini search failure (429 / client closed / no key) or no usable clip returns None, and the
+    caller continues with the normal automatic YouTube run (same idea as source_url / source_name)."""
     genre = os.environ.get("GENRE", "").strip().lower() or "trusted"
-    yt, xs = OD.search(topic)
+    try:
+        yt, xs = OD.search(topic)
+    except Exception as e:
+        _fallback(f"find '{topic}': Gemini search failed ({repr(e)[:150]})")
+        return None
     taken = RES.taken_ids()
     x_urls = []
     for c in xs:
+        if OD.no_push():
+            break
         XQ.add(c["url"], genre, c["title"], via="riyio-find")
         x_urls.append(c["url"])
     if x_urls:
@@ -1354,8 +1361,9 @@ def build_from_find(topic, used_urls, demo):
         if ctx:
             return ctx
     Path("rejects.json").write_text(json.dumps(REJECTS, indent=2))
-    raise RuntimeError(f"find '{topic}': Gemini found {len(yt)} YouTube + {len(xs)} X links, none passed the "
-                       "checks (rejects in rejects.json). Nothing else was tried.")
+    _fallback(f"find '{topic}': Gemini found {len(yt)} YouTube + {len(xs)} X links, none passed the checks "
+              "(rejects in rejects.json)")
+    return None
 
 
 def _preferred_source(tried, used_urls, demo):
@@ -1409,7 +1417,15 @@ def build_with_candidates(tried, used_urls, demo):
     if not (os.environ.get("SOURCE_URL", "").strip() or os.environ.get("SOURCE_NAME", "").strip()):
         find = re.sub(r"\s+", " ", os.environ.get("FIND", "")).strip()[:100]
         if find:
-            return build_from_find(find, used_urls, demo)
+            try:
+                ctx = build_from_find(find, used_urls, demo)
+            except Exception as e:
+                traceback.print_exc()
+                ctx = None
+                _fallback(f"find '{find}' step failed ({repr(e)[:150]})")
+            if ctx:
+                return ctx
+            _fallback("continuing with the normal automatic YouTube run")
     n = 0
     # 2) links/queue.txt first (each link once; used / rejected logged in links/used.txt)
     for url in link_queue.pending():
