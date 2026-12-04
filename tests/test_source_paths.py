@@ -43,6 +43,7 @@ class Harness:
                  yt_title="", tweet_title="", long_search=None, long_channel=None):
         self.pool, self.accept, self.calls = {"clips": [dict(c) for c in pool]}, set(accept), []
         self.search_queries, self.x_added, self.tried = [], [], set()
+        self.yt_added, self.yt_pending = [], []
         self.pushes, self.waits, self.xsearches = 0, [], []
         self.search, self.xsearch, self.arrive = search or {}, xsearch or [], [dict(a) for a in arrive]
         self.long_search, self.long_channel = list(long_search or []), list(long_channel or [])
@@ -57,7 +58,7 @@ class Harness:
             mock.patch.object(R.RES, "taken_ids", lambda: set()),
             mock.patch.object(R.channel_blocklist, "is_blocked", lambda ch: False),
             mock.patch.object(R.XQ, "add", self._xadd),
-            mock.patch.object(R.XQ, "pending", lambda *a, **k: []),
+            mock.patch.object(R.XQ, "pending", lambda *a, **k: list(self.yt_pending)),
             mock.patch.object(R, "query_plan", lambda tried: ["q movies 1", "q movies 2"]),
             mock.patch.object(R.XS, "search", self._xs),
             mock.patch.object(R.XS, "tweet_info", lambda u: {"title": tweet_title} if tweet_title else None),
@@ -96,7 +97,10 @@ class Harness:
         return [dict(c) for c in self.xsearch if match is None or match(c["title"])][:n]
 
     def _xadd(self, url, genre="trusted", title="", via="ci", path=None):
-        self.x_added.append((url, via))
+        if R.XQ.is_yt(url):                              # YouTube requests for the box (long official videos)
+            self.yt_added.append((url, via, genre))
+        else:
+            self.x_added.append((url, via))
         return True
 
     def _push(self):

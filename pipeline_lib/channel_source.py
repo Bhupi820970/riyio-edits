@@ -59,7 +59,7 @@ def score(v: dict) -> float:
 def candidates(skip_ids: set[str], per_channel: int = 4, long_out: list | None = None) -> list[dict]:
     """Usable RapidAPI-length videos from trusted channels.
 
-    Videos scored out only because they are over MAX_SOURCE_MIN (but at most 30 min,
+    Videos scored out only because they are over MAX_SOURCE_MIN (but at most 40 min,
     and otherwise clean) are appended to long_out. They must not be RapidAPI-downloaded.
     """
     from pipeline_lib import channel_blocklist
@@ -81,7 +81,7 @@ def candidates(skip_ids: set[str], per_channel: int = 4, long_out: list | None =
                 if any(k in v["title"].lower() for k in SKIP):
                     continue
                 item = {**v, "trusted_channel": True}
-                if SRC.is_x_bridge_candidate(item):
+                if SRC.is_yt_queue_candidate(item):       # 12-40 min; the X bridge keeps (12, 30] of these
                     long_out.append(item)
         good = [v for v in vids if v["id"] not in skip_ids and score(v) > 0]
         good.sort(key=score, reverse=True)

@@ -259,6 +259,9 @@ def skip_reason(it: dict) -> str:
 # Otherwise-good official YouTube videos in (12, 30] min are not RapidAPI-downloaded; the normal run
 # searches X for the same title/scene and queues matches for the box downloader.
 X_BRIDGE_MAX_MIN = 30
+# The YouTube video itself is also requested for the box downloader (inbox/x_requests.json via x_queue.add)
+# up to 40 min; those long ones come back to the pool as 3-4 parts of one video (box/POOL_PARTS.md).
+YT_QUEUE_MAX_MIN = 40
 
 
 def is_official_looking(it: dict) -> bool:
@@ -274,12 +277,21 @@ def is_official_looking(it: dict) -> bool:
     return "official" in t or "cutscene" in t
 
 
-def is_x_bridge_candidate(it: dict) -> bool:
-    """Otherwise-good official YT video that RapidAPI cannot download: over 12 min, at most 30 min."""
+def _is_long_official(it: dict, max_min: int) -> bool:
     dur = it.get("duration") or 0
-    if not (MAX_SOURCE_MIN * 60 < dur <= X_BRIDGE_MAX_MIN * 60):
+    if not (MAX_SOURCE_MIN * 60 < dur <= max_min * 60):
         return False
     return not skip_content_reason(it) and is_official_looking(it)
+
+
+def is_x_bridge_candidate(it: dict) -> bool:
+    """Otherwise-good official YT video that RapidAPI cannot download: over 12 min, at most 30 min."""
+    return _is_long_official(it, X_BRIDGE_MAX_MIN)
+
+
+def is_yt_queue_candidate(it: dict) -> bool:
+    """Same, up to 40 min: the YouTube URL itself is requested for the box downloader (never RapidAPI)."""
+    return _is_long_official(it, YT_QUEUE_MAX_MIN)
 
 
 def pick_x_bridge(items: list[dict], limit: int = 3, query: str = "") -> list[dict]:
@@ -298,12 +310,28 @@ def pick_x_bridge(items: list[dict], limit: int = 3, query: str = "") -> list[di
     return out
 
 
+def pick_yt_queue(items: list[dict], limit: int = 3, query: str = "") -> list[dict]:
+    """Best official-looking 12-40 min YT items to request for the box downloader, unique by URL, at most `limit`."""
+    seen, out = set(), []
+    good = [it for it in items if is_yt_queue_candidate(it)]
+    good.sort(key=lambda it: -_rank(it, query or it.get("title") or ""))
+    for it in good:
+        u = it.get("url") or ""
+        if u and u not in seen:
+            seen.add(u)
+            out.append(it)
+            if len(out) >= max(0, limit):
+                break
+    return out
+
+
 def search_candidates(query: str, exclude: set | None = None, long_out: list | None = None) -> list[dict]:
     """Ranked, pre-filtered search results (no download).
 
     Results over MAX_SOURCE_MIN are never returned (so they are not RapidAPI-downloaded).
-    Otherwise-good official videos in (12, 30] min are appended to long_out for an X search
-    + box-downloader queue; the caller must not wait on those links.
+    Otherwise-good official videos in (12, 40] min are appended to long_out: pick_x_bridge keeps the (12, 30] min
+    ones for an X search + box-downloader queue, pick_yt_queue the (12, 40] min ones for a YouTube request to the
+    box downloader; the caller must not wait on any of them.
     """
     print("RapidAPI search:", query[:70], flush=True)
     try:
@@ -316,7 +344,7 @@ def search_candidates(query: str, exclude: set | None = None, long_out: list | N
         why = "used before" if exclude and it["url"] in exclude else skip_reason(it)
         if why:
             print("  skip:", it["title"][:50], "|", it["channel"], "->", why)
-            if long_out is not None and why != "used before" and is_x_bridge_candidate(it):
+            if long_out is not None and why != "used before" and is_yt_queue_candidate(it):
                 long_out.append(it)
             continue
         out.append(it)

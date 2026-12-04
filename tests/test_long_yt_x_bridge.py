@@ -27,6 +27,7 @@ SHORT_YT = {"id": "shortclip01", "url": "https://www.youtube.com/watch?v=shortcl
             "title": "Arthur talks in camp", "channel": "Rockstar Games", "duration": 8 * 60}
 OVER_30 = {"id": "tloufull001", "url": "https://www.youtube.com/watch?v=tloufull001",
            "title": "The Last of Us official cutscene", "channel": "Naughty Dog", "duration": 40 * 60}
+OVER_40 = {**OVER_30, "id": "tlouhuge001", "url": "https://www.youtube.com/watch?v=tlouhuge001", "duration": 55 * 60}
 JUNK_LONG = {"id": "fancomp0001", "url": "https://www.youtube.com/watch?v=fancomp0001",
              "title": "RDR2 compilation all cutscenes", "channel": "Fan Edits", "duration": 20 * 60}
 BLOCKED_LONG = {"id": "blocked0001", "url": "https://www.youtube.com/watch?v=blocked0001",
@@ -44,8 +45,12 @@ def test_x_bridge_candidate_filters():
     assert not SRC.is_x_bridge_candidate({**LONG_YT, "duration": 12 * 60})   # RapidAPI path
     assert not SRC.is_x_bridge_candidate({**LONG_YT, "duration": 5 * 60})
     assert not SRC.is_x_bridge_candidate(SHORT_YT)
-    assert not SRC.is_x_bridge_candidate(OVER_30)                           # over box max
+    assert not SRC.is_x_bridge_candidate(OVER_30)                           # over the X downloader's 30 min
     assert not SRC.is_x_bridge_candidate({**OVER_30, "duration": 30 * 60 + 1})
+    assert SRC.is_yt_queue_candidate(OVER_30) and SRC.is_yt_queue_candidate({**LONG_YT, "duration": 12 * 60 + 1})
+    assert not SRC.is_yt_queue_candidate({**OVER_30, "duration": 40 * 60 + 1}) and not SRC.is_yt_queue_candidate(OVER_40)
+    assert not SRC.is_yt_queue_candidate(SHORT_YT) and not SRC.is_yt_queue_candidate({**LONG_YT, "duration": 12 * 60})
+    assert not SRC.is_yt_queue_candidate(JUNK_LONG)
     assert not SRC.is_x_bridge_candidate(JUNK_LONG)                         # skip-title junk
     assert not SRC.is_x_bridge_candidate({**LONG_YT, "title": "Netflix RDR2 cutscene"})
     with mock.patch.object(channel_blocklist, "is_blocked", return_value=True):
@@ -57,7 +62,7 @@ def test_x_bridge_candidate_filters():
 
 
 def test_search_candidates_sends_12_to_30_to_long_out_not_usable():
-    results = [LONG_YT, SHORT_YT, OVER_30, JUNK_LONG]
+    results = [LONG_YT, SHORT_YT, OVER_30, JUNK_LONG, OVER_40]
     long_out, downloads = [], []
 
     def no_download(*_a, **_k):
@@ -69,8 +74,9 @@ def test_search_candidates_sends_12_to_30_to_long_out_not_usable():
             mock.patch.object(SRC, "download_url", side_effect=no_download):
         usable = SRC.search_candidates("RDR2 cutscene", long_out=long_out)
     assert [u["url"] for u in usable] == [SHORT_YT["url"]]
-    assert [u["url"] for u in long_out] == [LONG_YT["url"]]
-    assert OVER_30["url"] not in [u["url"] for u in long_out]
+    assert sorted(u["url"] for u in long_out) == sorted([LONG_YT["url"], OVER_30["url"]])   # 12-40 min
+    assert [u["url"] for u in SRC.pick_x_bridge(long_out)] == [LONG_YT["url"]]              # X bridge: 12-30 min
+    assert OVER_40["url"] not in [u["url"] for u in long_out]
     assert JUNK_LONG["url"] not in [u["url"] for u in long_out]
     assert downloads == []
     # without long_out, long videos are only skipped (same RapidAPI cap)
@@ -90,13 +96,14 @@ def test_channel_score_keeps_rapidapi_cap_long_goes_to_long_out():
     long_out = []
     with mock.patch.object(channel_source, "channel_urls", return_value=["https://www.youtube.com/@rockstar"]), \
             mock.patch.object(channel_source, "list_videos",
-                              return_value=("Rockstar Games", [long_v, short_v, trailer, OVER_30])):
+                              return_value=("Rockstar Games", [long_v, short_v, trailer, OVER_30, OVER_40])):
         short = channel_source.candidates(set(), long_out=long_out)
     assert [s["url"] for s in short] == [short_v["url"]]
-    assert [x["url"] for x in long_out] == [LONG_YT["url"]]
+    assert sorted(x["url"] for x in long_out) == sorted([LONG_YT["url"], OVER_30["url"]])
+    assert [x["url"] for x in SRC.pick_x_bridge(long_out)] == [LONG_YT["url"]]
     assert all(x.get("trusted_channel") for x in long_out)
     assert trailer["url"] not in [x["url"] for x in long_out]
-    assert OVER_30["url"] not in [x["url"] for x in long_out]
+    assert OVER_40["url"] not in [x["url"] for x in long_out]
 
 
 def _normal_long(**kw):
@@ -112,7 +119,8 @@ def test_long_official_yt_is_x_queued_not_rapidapi_downloaded_and_run_does_not_w
     assert X_MATCH["url"] not in _urls(h)
     assert h.xsearches == [LONG_YT["title"]]
     assert h.x_added == [(X_MATCH["url"], "riyio-v2-long-yt")]
-    assert h.pushes == 1
+    assert [u for u, _, _ in h.yt_added] == [LONG_YT["url"]]                  # plus the YouTube request (never RapidAPI)
+    assert h.pushes == 2                                                      # one push per queue, nothing waited for
     assert h.waits == []
 
 
@@ -134,12 +142,13 @@ def test_short_candidate_is_unchanged():
     assert (h.xsearches, h.x_added, h.pushes, h.waits) == ([], [], 0, [])
 
 
-def test_over_30_min_is_not_queued_for_the_box():
-    h = _normal_long(long_search=[OVER_30, JUNK_LONG], xsearch=[X_MATCH])
+def test_over_30_min_is_not_x_queued_and_over_40_is_not_requested_at_all():
+    h = _normal_long(long_search=[OVER_30, JUNK_LONG, OVER_40], xsearch=[X_MATCH])
     ctx = h.run({"RIYIO_REQUEST_MODES": ""})
     assert ctx["url"] == YT_SEARCH
-    assert OVER_30["url"] not in _urls(h)
-    assert (h.xsearches, h.x_added, h.waits) == ([], [], [])
+    assert OVER_30["url"] not in _urls(h) and OVER_40["url"] not in _urls(h)
+    assert (h.xsearches, h.x_added, h.waits) == ([], [], [])                 # X downloader max is 30 min
+    assert [u for u, _, _ in h.yt_added] == [OVER_30["url"]]                  # 40 min: YouTube request only
 
 
 def test_cap_queues_only_a_few_best_titles():

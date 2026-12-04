@@ -16,6 +16,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from pipeline_lib import clip_pool as P
 from pipeline_lib import x_queue as XQ
 
 YT_RX = XQ.YT_RX
@@ -118,7 +119,7 @@ def wait_for_x(urls: list[str], load_pool, max_wait: int = 1500, every: int = 60
     done, t0 = set(), time.time()
     while want.keys() - done and time.time() - t0 < max_wait:
         doc = load_pool() or {}
-        for c in doc.get("clips") or []:
+        for c in P.entries(doc):                    # whole files + complete multi-part videos
             cid = c.get("id")
             if cid in want and cid not in done and c.get("state") in ("ready", "rejected", "used"):
                 done.add(cid)

@@ -360,6 +360,10 @@ def fetch_and_screen(url, info_hint, used_urls):
     if pe and pe.get("state") == "ready" and pe.get("file") and POOL.download(pe, src):
         info = {"title": pe.get("title") or "", "channel": pe.get("channel") or "", "url": url}
         print("POOL CLIP", pe.get("id"), flush=True)     # pre-fetched: no RapidAPI call
+    elif pe and pe.get("is_group"):
+        # parts of one long video that are not all in the pool (yet): never used as the full video, never marked
+        raise CandidateRejected("long video parts not usable yet: " + (
+            pe.get("note") or ("a part could not be downloaded or joined" if pe.get("state") == "ready" else pe.get("state"))))
     elif XQ.is_x(url):
         # CI cannot download from X: queue it, the box downloads it into the clip pool for a later run
         XQ.add(url, os.environ.get("GENRE", "").strip().lower() or "trusted", (info_hint or {}).get("title", ""), via="riyio-v2")
@@ -1426,7 +1430,7 @@ def _load_pool():
 
 def _x_pool_entry(url):
     pid = XQ.pool_id(url)
-    for c in (POOL_DOC or {}).get("clips") or []:
+    for c in POOL.entries(POOL_DOC or {}):        # whole files + multi-part videos (parts are never entries)
         if (pid and c.get("id") == pid) or XQ.safe_x_url(c.get("url")) == url:
             return c
     return None
@@ -1451,6 +1455,40 @@ POOL_X_MAX = 3            # box (newgrokbot) X clips tried by the normal run aft
 LONG_YT_X_TITLES_MAX = 3
 X_BRIDGE_PER_TITLE = 2
 _long_yt_x_queued = 0
+# The same long official YouTube videos (over 12, at most 40 min) are ALSO requested as YouTube URLs in the same inbox
+# (inbox/x_requests.json, x_queue.add): the box downloader (yt-dlp, same checks as X, via box-yt) puts them into the
+# clip pool, as one file or as 3-4 parts of ONE video (inbox/README.md), and a later run uses them as MAIN through the
+# box clips (x_entries). Never RapidAPI, never waited for. The box script rejects a whole file over 30 min, so
+# 30-40 min videos only arrive as parts.
+LONG_YT_REQUESTS_MAX = 3
+_long_yt_requested = 0
+
+
+def _queue_long_official_on_yt(items, skip_ids=(), genre=""):
+    """Request otherwise-good official 12-40 min YouTube videos for the box downloader (a few per run, new ones
+    only). Returns the URLs newly requested. Does not wait and does not RapidAPI-download."""
+    global _long_yt_requested
+    if OD.no_push():
+        print("YT request: skipped (RIYIO_NO_PUSH branch demo)", flush=True)
+        return []
+    room = LONG_YT_REQUESTS_MAX - _long_yt_requested
+    if room <= 0 or not items:
+        return []
+    skip = set(skip_ids) | {XQ.pool_id(r["url"]) for r in XQ.pending()}
+    genre = genre or os.environ.get("GENRE", "").strip().lower() or "trusted"
+    added = []
+    for it in SRC.pick_yt_queue([x for x in items if XQ.pool_id(x.get("url") or "") not in skip], limit=room):
+        u = XQ.safe_yt_url(it.get("url"))
+        if u and XQ.add(u, genre, it.get("title") or "", via="riyio-v2-long-yt"):
+            added.append(u)
+            _long_yt_requested += 1
+            print(f"LONG YT ({int((it.get('duration') or 0) // 60)} min, over RapidAPI {SRC.MAX_SOURCE_MIN} min): "
+                  f"requested for the box downloader: {(it.get('title') or '')[:80]!r}", flush=True)
+    if added:
+        pushed = OD.push_queue()
+        print(f"YT: requested {len(added)} long video(s) for the box downloader" + (" (pushed)" if pushed else ""),
+              flush=True)
+    return added
 
 
 def _queue_long_official_on_x(items, via="riyio-v2-long-yt"):
@@ -1768,8 +1806,8 @@ def _preferred_source(tried, used_urls, demo):
 
 
 def build_with_candidates(tried, used_urls, demo):
-    global _long_yt_x_queued
-    _long_yt_x_queued = 0
+    global _long_yt_x_queued, _long_yt_requested
+    _long_yt_x_queued = _long_yt_requested = 0
     # 1) workflow_dispatch source_url (YouTube or X), else source_name: tried first. If it cannot be used the
     #    run continues with the normal path below instead of failing.
     ctx = _preferred_source(tried, used_urls, demo)
@@ -1806,13 +1844,13 @@ def build_with_candidates(tried, used_urls, demo):
     _load_pool()
     forced_genre = os.environ.get("GENRE", "").strip().lower()
     taken = RES.taken_ids()
-    # X clips (box-x) stay in the pool for explicit X links only; the default run uses YouTube pool clips
+    # pre-fetched YouTube pool clips first; box-downloaded clips (X, and long YouTube videos) come after them below
     pool_entries = [e for e in POOL.youtube_usable(POOL_DOC or {}) if CR.base_id(e.get("url")) not in taken]
     if forced_genre:
         pool_entries = [e for e in pool_entries if e.get("genre") in (forced_genre, "trusted")]
     random.shuffle(pool_entries)
-    # clean X clips the box (newgrokbot) downloaded into the pool are used by the normal run too (after 6 YouTube
-    # pool clips), not only for their exact link
+    # clean clips the box (newgrokbot) downloaded into the pool (X clips, long YouTube videos, whole or joined parts)
+    # are used by the normal run too (after 6 YouTube pool clips), not only for their exact link
     x_entries = [e for e in POOL.usable(POOL_DOC or {}) if POOL.is_x_clip(e) and e.get("file")
                  and CR.base_id(e.get("url")) not in taken]
     if forced_genre:
@@ -1831,8 +1869,10 @@ def build_with_candidates(tried, used_urls, demo):
         {k[3:] for k in taken if k.startswith("yt:")}
     ch_rejects = {}
     long_official = []
+    long_skip = {k[3:] for k in taken if k.startswith("yt:")} | POOL.known_ids(POOL_DOC or {})
     channel_cands = channel_source.candidates(skip_ids, long_out=long_official)
     _queue_long_official_on_x(long_official)
+    _queue_long_official_on_yt(long_official, long_skip)
     for v in channel_cands:
         if ch_rejects.get(v["channel"], 0) >= 2 or channel_blocklist.is_blocked(v["channel"]):
             continue
@@ -1857,6 +1897,7 @@ def build_with_candidates(tried, used_urls, demo):
         short = [c for c in search_candidates(search_terms(q), exclude=used_urls, long_out=long_official)
                  if CR.base_id(c.get("url")) not in taken][:PER_QUERY]
         _queue_long_official_on_x(long_official)
+        _queue_long_official_on_yt(long_official, long_skip, genre_of(q))
         for it in short:
             if downloads >= MAX_DOWNLOADS:
                 break

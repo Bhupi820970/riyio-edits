@@ -14,3 +14,5 @@ python3 -m pytest -q                         # unit tests
 ```
 
 See `box/setup_local.sh`.
+
+Long videos as several parts in the clip pool: see `box/POOL_PARTS.md`.
