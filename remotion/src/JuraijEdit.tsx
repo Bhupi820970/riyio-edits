@@ -14,6 +14,9 @@ type Rect = {x: number; y: number; w: number; h: number};
 // whose own audio keeps playing. Caption times are relative to the scene start.
 type Insert = {src: string; at: number; frames: number; kind?: string};
 type Scene = {src: string; from: number; frames: number; captions: CapEvent[]; inserts?: Insert[]};
+// white hook banner height (10% of the 1350px frame)
+const BANNER_H = 135;
+
 export type JuraijProps = {
   hook: string;            // white top banner title (whole video). No opening question caption (removed Nov 24).
   // pro-edit timeline: intro montage -> dialogue (music ducked) -> drop on the punch word -> montage
@@ -121,6 +124,7 @@ export const JuraijEdit: React.FC<JuraijProps> = (p) => {
   const D = p.dialogueFrames;
   const font = FONT[p.captionFont] || FONT.anton;
   const pic = p.picture || {x: 0, y: 0, w: 1080, h: 1350};
+  const bannerTop = Math.max(0, Math.round(pic.y) - BANNER_H);
 
   // intro montage from frame 0, dialogue at DF, post-drop montage right after the dialogue (no end card)
   let icur = 0;
@@ -197,8 +201,10 @@ export const JuraijEdit: React.FC<JuraijProps> = (p) => {
           opacity: interpolate(frame - flashAt, [0, SCENE_FLASH_FRAMES], [SCENE_FLASH_OPACITY, 0])}} />
       )}
 
-      {/* White top hook banner, black bold title — whole video */}
-      <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: '10%', background: '#FFFFFF',
+      {/* White top hook banner, black bold title — whole video. It sits directly ON TOP of the movie picture
+          (bottom edge = top edge of the picture, no blurred gap between them; BiBi Dec 4). A picture that starts
+          higher than the banner height keeps the banner at the very top, as before. */}
+      <div style={{position: 'absolute', top: bannerTop, left: 0, right: 0, height: BANNER_H, background: '#FFFFFF',
         display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20}}>
         <span style={{color: '#000', fontSize: 54, fontWeight: 800, fontFamily: FONT.playfair, padding: '0 30px', textAlign: 'center'}}>
           “{p.hook}”

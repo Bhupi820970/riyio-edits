@@ -29,8 +29,8 @@ Watch this source clip (360p preview, timestamps in seconds) and return ONLY val
      "quote": "<the exact words spoken inside start..end, verbatim>",
      "characters": ["<who talks: ALWAYS includes main_character>"], "other_character": "<who the lead talks to>",
      "lead_present": <bool, the lead is on screen and talks in it>,
-     "separate_from_others": <bool, a DIFFERENT exchange (other place / time / person), not a piece of another one>,
-     "place": "<short place + time, e.g. night cafe, day street, dim lounge>", "time_of_day": "<day|night|...>",
+     "separate_from_others": <bool, true ONLY if this is a DIFFERENT sitting in a DIFFERENT physical place than every other entry>,
+     "place": "<the physical PLACE only, no time of day, e.g. cafe, street, lounge, train station bench>", "time_of_day": "<day|night|sunset|...>",
      "object": {"name": "<a visible thing they talk about, e.g. the car>", "mention_t": <second it is named>,
                 "shot_t": <a second in this clip where that thing is clearly on screen>} or null,
      "list_items": [<second each item is spoken when a character lists things>],
@@ -44,12 +44,12 @@ Watch this source clip (360p preview, timestamps in seconds) and return ONLY val
   "title": "<movie / show / game name only, e.g. Meet the Parents>",
   "characters": ["<main characters in the dialogue>"],
   "montage_shots": [{"t": <seconds>, "energy": <1-10>, "kind": "<action|reaction|wide|close|hero|reveal>",
-                     "lead": <bool>, "situation": "<what the lead is doing>",
+                     "lead": <bool>, "fits_mood": <bool>, "situation": "<what the lead is doing>",
                      "reason": "<why this shot fits the lead / mood>"}],
   "montage_sufficient": <bool>,
   "related_queries": ["<YouTube search for more footage of the SAME title/characters>", "<another>"],
   "mood": "<dark_hype|epic_cinematic|emotional_romance|cold_sigma>",
-  "scene_mood": "<comedy|dark|epic|emotional|hype>",
+  "scene_mood": "<romance|emotional|action|comedy|dark|epic|hype>",
   "hook_title": "<original 2-4 word title>",
   "post_caption": "<caption with credit: show name | channel | Edited under Fair Use>"
 }
@@ -73,7 +73,9 @@ Rules:
   line, no fixed wording, no required question). Order them as they should play: a short strong opening exchange
   first, the tension / reveal one LAST (it ends on the punch word). 2 is fine; give 3 only if there are 3 good
   SEPARATE ones. NEVER split one long continuous conversation into two entries (same place + same exchange =
-  ONE conversation); if this clip has only one conversation return just that one with is_last=true (more clips of
+  ONE conversation). The SAME SITTING is ONE conversation even if the light changes (day -> sunset), the camera
+  angle changes, or there is a pause / time jump inside the talk: two entries need two DIFFERENT physical places
+  (a cab and a library, a bar and a street), never the same bench / room / car twice. If this clip has only one conversation return just that one with is_last=true (more clips of
   the same lead are fetched for the others). Every conversation must feature the lead talking; never pick scenes
   of other characters without the lead. Each conversation: start about 0.5 second before its first word, end right
   after its last word; opening ones 4-25s, the last one 6-30s; all together about 28-50 seconds. Never start
@@ -91,17 +93,20 @@ Rules:
   second that word is spoken. The music drop will hit on it.
 - montage_shots: 15-30 DIFFERENT camera shots OUTSIDE the conversations for the ending montage: the SAME lead
   (main_character) in DIFFERENT situations (suit / walking / driving / at a table / action / hero moments),
-  never other characters alone, never random action without the lead. Set "lead": true when the lead is clearly
-  on screen. Each entry is a DIFFERENT shot (a new camera angle or moment, never consecutive seconds
+  never other characters alone, never random action without the lead, never the conversations' own sitting
+  again. "lead": true ONLY when the lead is clearly the subject of that shot (false for groups where the lead is
+  not clear, other characters, scenery, vehicles); ONLY "lead": true shots are used. "fits_mood": false when the
+  shot breaks the video's one scene_mood (a gunfight in a sad goodbye, a sad face in a comedy). Each entry is a DIFFERENT shot (a new camera angle or moment, never consecutive seconds
   of the same shot, never the same framing twice). energy = how strong the moment is. reason = one short line.
   Avoid static talking heads, title cards, text, logos and black frames. NEVER return evenly spaced timestamps.
 - montage_sufficient = false if this clip alone does not have ~12 different strong shots of the lead in
   different situations; the pipeline then downloads 1-2 more clips of the same title.
 - related_queries: YouTube searches for OTHER famous scenes of the SAME lead in this title (other conversations,
   other places), e.g. "<title> <lead> scene", never a trailer-only query.
-- scene_mood = the feel of the conversations: comedy (funny / banter), dark (threat, villain, tension),
-  epic (heroic, grand, war), emotional (sad, love, goodbye), hype (swagger, sports, fast action). The song is
-  picked from it, so a comedy scene never gets a sad song.
+- scene_mood = the ONE genre / feel of the whole video (one video = one mood, never mixed): romance (love,
+  attraction, couples), emotional (sad, goodbye, regret, loss), action (fights, chases, violence), comedy (funny,
+  banter), dark (villain, threat, cold tension), epic (heroic, grand, war), hype (swagger, sports, flex). Pick the
+  conversations and montage shots that all share it. The song list is picked from it.
 - hook_title: an ORIGINAL 2-4 word title-style quote about the lead / these conversations (top banner only).
   Never reuse wording from these instructions; no cliches such as "Built different", "Full throttle",
   "She read him cold". There is NO opening question / hook caption: never write one.
@@ -186,6 +191,38 @@ def _ask(video: Path, prompt: str, models: list[str], tag: str) -> tuple[dict, s
     return _generate(make, prompt, models, tag)
 
 
+SONG_PROMPT = """You choose the song for ONE RIYIO story edit (YouTube Shorts / Instagram Reels movie edit).
+The video: {video}
+It plays the conversations with the music low under them; the music DROPS exactly on the punch word of the last
+line, then ~6s of beat-cut montage of the lead with the song loud (no dialogue). Genre / mood of the whole video:
+{mood}. What edits of this genre on YouTube / Instagram typically use: {what}.
+Candidate songs (all from this genre's list, least-used first): {songs}
+Pick the song that fits THIS video best: the feeling of these conversations, the last line and what the lead goes
+through (e.g. a sad goodbye -> a slow aching track; a couple's slow-burn -> a dreamy longing track; a fight -> a
+hard phonk / rock drop; a punchline -> a drop or bouncy hit that lands as the joke lands). Prefer songs whose
+title / lyrics theme fits the moment. Do not pick a song whose mood fights the scene. "style" tells you phonk /
+instrumental / vocal: phonk and instrumental tracks (film scores, piano, ambient) are used a lot in these edits and
+an instrumental never fights the dialogue - pick one when it suits THIS video, but nothing is forced.
+Return ONLY JSON: {{"order": ["<file of your best pick>", "<2nd>", "<3rd>", ...up to 6 files from the candidates],
+"why": "<one short line>"}}"""
+
+
+def pick_song(video_ctx: dict, mood: str, what: str, songs: list[dict]) -> dict:
+    """Gemini picks the track for this video from the genre list shortlist. Returns {order, why, model} or {}."""
+    if not available() or not songs:
+        return {}
+    prompt = SONG_PROMPT.format(video=json.dumps(video_ctx, ensure_ascii=False)[:1800], mood=mood, what=what,
+                                songs=json.dumps(songs, ensure_ascii=False)[:5000])
+    try:
+        data, model = _generate(lambda client: ([], lambda: None), prompt, MODELS, "SONG")
+    except Exception as e:
+        print("SONG pick: Gemini unavailable -> list order", repr(e)[:160], flush=True)
+        return {}
+    files = {x["file"] for x in songs}
+    order = [f for f in (data.get("order") or []) if isinstance(f, str) and f in files] if isinstance(data, dict) else []
+    return {"order": list(dict.fromkeys(order)), "why": str((data or {}).get("why") or "")[:200], "model": model}
+
+
 PRESCREEN_PROMPT = """These are {n} still frames sampled across one YouTube upload. Check ONLY for overlays.
 Return ONLY JSON: {{"clean": true, "logo": false, "subtitles": false, "fan_edit": false, "reason": ""}}
 - logo = ANY channel/network/studio logo, bug or watermark anywhere (even small, in a corner).
@@ -221,8 +258,8 @@ def analyze(video_360p: Path, genre: str = "movies") -> dict:
 QC_PROMPT = """You are a strict QC inspector for a RIYIO 4:5 cinematic short (RIYIO story edit):
 1) The video STARTS on a conversation (no action intro montage). It has 2 or 3 SEPARATE conversations of the SAME
    main / famous character (the lead, see facts main_character; any genre: movie / web series / anime dub /
-   cartoon / game cutscene / sports team radio or interview), each in a different place / time (another
-   setting, light or other person): a white flash + whoosh marks the change into conversation 2, a hard cut the
+   cartoon / game cutscene / sports team radio or interview), each in a DIFFERENT PHYSICAL PLACE (the same bench /
+   room / car with other light or another camera angle is the SAME sitting, not a new conversation): a white flash + whoosh marks the change into conversation 2, a hard cut the
    change into conversation 3. 2 conversations are fully OK. Inside a conversation the film cuts between speaker
    and listener; short cutaways of a thing they talk about or of the listener's reaction are fine.
    Framed without crop (blurred darkened fill above/below), 1-4 word captions (centred around the speaking
@@ -232,13 +269,19 @@ QC_PROMPT = """You are a strict QC inspector for a RIYIO 4:5 cinematic short (RI
    captions: a fast (~5-8 s) beat-synced montage of the SAME lead in DIFFERENT situations (not other characters,
    not the same conversation continuing, not talking heads), music at full level, to the end. NO shot twice.
    There is NO end card and NO "MADE BY" text. A small, faint, glass-like "RIYIO" watermark sits inside the movie
-   picture, bottom-center. White top banner with black title text. Light film grain.
+   picture, bottom-center. White top banner with black title text, sitting directly on top of the movie picture (no blurred gap between
+the banner and the picture). Light film grain.
 Measured facts from the pipeline: {facts}
 Fail if ANY: YouTube intro / "Subscribe" / "Available in 4K" card; an action / montage intro before the first
 conversation; only ONE continuous conversation (or one conversation split into parts in the same place) instead
-of 2-3 separate ones; conversations that do not feature the lead; dead air / no spoken word within ~1.2s after a
+of 2-3 separate ones; two "conversations" that are the SAME sitting (same place and same people, even if the light
+changes from day to sunset or the angle changes); a picture under a caption that does not belong to that spoken line
+(a shot from another scene / place while the line is said); conversations that do not feature the lead; dead air / no spoken word within ~1.2s after a
 conversation starts; audible speech / dialogue or ANY caption after the drop; the ending montage is the same
-conversation / talking heads / other characters instead of the lead in different situations;
+conversation / talking heads / other characters instead of the lead in different situations; ANY montage shot
+that does not clearly show the lead (other characters, a group without the lead, scenery) or that goes back to a
+conversation's place; the video mixing moods / genres (e.g. a sad goodbye with a gunfight montage, a comedy with a
+sad song);
 spoken language not English; caption text that is song lyrics / sung words or does not match what the
 on-screen character says (compare with caption_text in the facts and the audio); any question / hook caption;
 captions missing, covering a face, or clearly out of sync with the speech; black frames; music not audible at some
@@ -263,22 +306,26 @@ Watch this extra clip (360p WITH audio, timestamps in seconds) of the same title
 {{"same_story": <bool>, "reject": <bool>, "reject_reason": "<string>", "language": "<ISO code>",
   "conversations": [{{"start": <s>, "end": <s>, "quote": "<verbatim words>", "characters": ["<who talks>"],
      "other_character": "<who the lead talks to>", "lead_present": <bool>, "separate_from_others": <bool>,
-     "place": "<short place + time>", "time_of_day": "<day|night>",
+     "place": "<the physical place only, no time of day>", "time_of_day": "<day|night|sunset>",
      "object": {{"name": "<thing>", "mention_t": <s>, "shot_t": <s>}} or null,
      "list_items": [<s>], "reaction_shots": [<s>], "is_last": false}}],
   "song_vocal_spans": [[<s>, <s>]],
   "montage_shots": [{{"t": <s>, "energy": <1-10>, "kind": "<action|reaction|wide|close|hero|reveal>",
-                      "lead": <bool>, "situation": "<what the lead does>", "reason": "<why>"}}]}}
+                      "lead": <bool>, "fits_mood": <bool>, "situation": "<what the lead does>", "reason": "<why>"}}]}}
 - same_story = true only if this is the SAME title (movie, web series, anime, cartoon, game, sports event /
   team) AND the lead (main_character) is in it. Genre in the context: anime = English dub only; games = official
   cutscenes; sports = the lead's team radio / interview / commentary exchanges count as conversations.
 - reject = true if a channel / network logo or watermark, burned-in subtitles, split screen, reaction cam, fan-edit
   text, trailer voice-over or non-English speech is what you would use.
 - conversations: 0-2 good SPOKEN English exchanges where the LEAD talks (any strong lines, your judgement), in a
-  DIFFERENT place / time than the conversations listed in the context (never the same exchange again), 4-25s each,
+  DIFFERENT PHYSICAL PLACE than the conversations listed in the context (never the same exchange or the same
+  sitting again; another light or angle of the same place does not count), with the same feel as the context's
+  edit_mood (one mood per video), 4-25s each,
   start ~0.5s before the first word, end right after the last word; skip the first 15s if the clip is longer than
   60s; never singing / lyrics / narration. [] if none.
-- montage_shots: 8-20 DIFFERENT camera shots of the lead in different situations (no talking heads, no title cards)."""
+- montage_shots: 8-20 DIFFERENT camera shots of the lead in different situations (no talking heads, no title cards).
+  "lead": true ONLY when the lead is clearly the subject (only those are used); "fits_mood": false when the shot
+  breaks the context's edit_mood."""
 
 
 def find_conversations(video_360p: Path, context: dict) -> dict:
@@ -296,13 +343,16 @@ SHOTS_PROMPT = """You pick montage shots for a RIYIO fan edit. Main scene contex
 Watch this extra clip (360p, timestamps in seconds) and return ONLY JSON:
 {{"same_story": <bool>, "reject": <bool>, "reject_reason": "<string>",
   "montage_shots": [{{"t": <seconds>, "energy": <1-10>, "kind": "<action|reaction|wide|close|hero|reveal>",
-                     "lead": <bool>, "situation": "<what the lead does>", "reason": "<why it fits>"}}]}}
+                     "lead": <bool>, "fits_mood": <bool>, "situation": "<what the lead does>", "reason": "<why it fits>"}}]}}
 - same_story = true only if this is the SAME movie / show / game (same characters or story world).
 - reject = true if a channel / network logo or watermark, burned-in subtitles, split screen, reaction cam or
   fan-edit text is visible in the shots you would use.
 - montage_shots: 10-25 DIFFERENT camera shots (no consecutive seconds of one shot) of the SAME lead
   (main_character in the context) in DIFFERENT situations (walking, driving, suit, at a table, action, hero
-  moments); lead=true when the lead is clearly on screen. Never other characters alone.
+  moments); lead=true ONLY when the lead is clearly the subject of the shot (false for other characters, groups
+  where the lead is not clear, scenery, vehicles) - only lead=true shots are used. Never other characters alone.
+  fits_mood=false when the shot breaks the context's edit_mood (one mood per video: no gunfight in a sad
+  goodbye edit, no crying in a comedy).
   Skip title cards, rating cards, studio logos, release-date text, black frames and talking heads."""
 
 

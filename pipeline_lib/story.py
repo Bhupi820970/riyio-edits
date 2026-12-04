@@ -13,6 +13,8 @@ LAST_MIN_S = 5.0
 LAST_MAX_S = 30.0         # the last conversation builds the tension, it may be longer
 SUM_MIN_S, SUM_MAX_S = 27.0, 52.0   # all conversations together (+ ~6s montage = 35-59s)
 OBJECT_INSERT_S = 1.2     # cutaway of the thing they talk about (ref1: the green car)
+OBJECT_NEAR_S = 20.0      # the object shot must come from the same scene (within this of the conversation)
+REACTION_NEAR_S = 2.0     # a listener reaction must come from INSIDE the same conversation (same sitting)
 LIST_INSERT_S = 0.45      # listener reaction after each spoken list item (ref1: hair, nails, watch, too perfect)
 MAX_LIST_INSERTS = 6
 
@@ -89,20 +91,60 @@ def _place(c: dict) -> str:
     return " ".join(str(c.get("place") or "").lower().split())
 
 
+# words that describe WHEN or HOW, not WHERE: "train station bench day" and "train station bench sunset" are the
+# same place (run 4: one sitting with a nun was labelled day vs sunset and played as two "scenes").
+_NOT_PLACE = {
+    "day", "daytime", "night", "nighttime", "sunset", "sunrise", "dusk", "dawn", "morning", "evening", "afternoon",
+    "noon", "midday", "midnight", "twilight", "later", "earlier", "again", "continued", "continues", "cont",
+    "same", "scene", "moment", "time", "golden", "hour", "light", "dark", "rain", "rainy", "snow", "snowy",
+    "int", "ext", "interior", "exterior", "inside", "outside", "the", "a", "an", "at", "in", "on", "of", "by",
+    "near", "and", "with", "to", "from", "his", "her", "their", "its", "part", "first", "second", "third", "1",
+    "2", "3", "i", "ii", "iii", "-", "/", "&"}
+
+
+def place_core(place: str) -> set[str]:
+    """The WHERE of a place label: lower-case words minus time-of-day / weather / filler words."""
+    words = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in str(place or "").lower()).split()
+    return {w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+            for w in words if w not in _NOT_PLACE}
+
+
+def same_place(a: dict, b: dict) -> bool:
+    """Same physical place (time of day ignored). Unknown place on either side counts as the same place: a place
+    change has to be REAL and visible in the labels, otherwise it is not a separate conversation."""
+    pa, pb = place_core(a.get("place")), place_core(b.get("place"))
+    if not pa or not pb:
+        return True
+    if pa == pb or pa <= pb or pb <= pa:
+        return True
+    return len(pa & pb) / len(pa | pb) >= 0.5
+
+
+def _others(c: dict) -> set[str]:
+    names = {" ".join(str(x).lower().split()) for x in (c.get("characters") or [])}
+    if c.get("other"):
+        names.add(" ".join(str(c["other"]).lower().split()))
+    return {n for n in names if n}
+
+
 def same_conversation(a: dict, b: dict, gap: float = 0.3) -> bool:
-    """True when b is not a SEPARATE conversation from a (BiBi Dec 4: never split one long conversation into two
-    "scenes"). Same source: overlapping / touching windows, or no clear place change (place unknown or equal).
-    Any source: the same place AND overlapping quote text."""
-    if a["src"] == b["src"]:
-        if b["start"] < a["end"] + gap and a["start"] < b["end"] + gap:
-            return True
-        if not _place(a) or not _place(b) or _place(a) == _place(b) or a.get("separate") is False \
-                or b.get("separate") is False:
-            return True
+    """True when b is NOT a separate conversation from a (BiBi Dec 4: never split one conversation, or one sitting,
+    into two "scenes"; two scenes = two different PLACES with the lead in a different situation).
+    - overlapping / touching windows in the same clip;
+    - Gemini says it is not separate;
+    - the same place (time-of-day words ignored: day / sunset / later is still the same sitting), from ANY clip,
+      whatever the time gap - a real place change is required;
+    - the same place label missing on either side (no proof of a place change)."""
+    if a["src"] == b["src"] and b["start"] < a["end"] + gap and a["start"] < b["end"] + gap:
+        return True
+    if a.get("separate") is False or b.get("separate") is False:
+        return True
+    if same_place(a, b):
+        return True
     qa = set(str(a.get("quote") or "").lower().split())
     qb = set(str(b.get("quote") or "").lower().split())
-    if _place(a) and _place(a) == _place(b) and qa and qb and len(qa & qb) >= 0.5 * min(len(qa), len(qb)):
-        return True
+    if qa and qb and len(qa & qb) >= 0.6 * min(len(qa), len(qb)) and min(len(qa), len(qb)) >= 6:
+        return True                          # the same lines = the same conversation, whatever the labels say
     return False
 
 
@@ -177,8 +219,7 @@ def arrange(main: list[dict], extra: list[dict], max_n: int = 3) -> list[dict]:
         if len(picked) >= max_n - 1:
             break
         prev = picked[-1] if picked else None
-        if prev and prev["place"] and c["place"] and prev["place"].lower() == c["place"].lower() \
-                and any(x not in picked and x["place"].lower() != prev["place"].lower() for x in rest if x is not c):
+        if prev and same_place(prev, c) and any(x not in picked and not same_place(x, prev) for x in rest if x is not c):
             continue
         picked.append(c)
     order = picked + [last]
@@ -216,10 +257,12 @@ def plan_inserts(conv: dict, ds: float, length: float, punch_rel: float | None =
     if obj and obj.get("mention_t") is not None and obj.get("shot_t") is not None:
         at = obj["mention_t"] - ds + 0.3
         st = obj["shot_t"]
-        if free(at, OBJECT_INSERT_S) and not (ds - 0.5 <= st <= ds + length + 0.5 and abs(st - (ds + at)) < 1.0):
+        near = ds - OBJECT_NEAR_S <= st <= ds + length + OBJECT_NEAR_S     # a picture that belongs to this line
+        if near and free(at, OBJECT_INSERT_S) and not (ds - 0.5 <= st <= ds + length + 0.5 and abs(st - (ds + at)) < 1.0):
             out.append({"kind": "object", "at": round(at, 3), "dur": OBJECT_INSERT_S, "src_t": round(st, 3),
                         "name": obj.get("name", "")})
-    reacts = [t for t in conv.get("reaction_shots") or []]
+    # picture must belong to the spoken line: only reactions from this same conversation, never another scene
+    reacts = [t for t in conv.get("reaction_shots") or [] if ds - REACTION_NEAR_S <= t <= ds + length + REACTION_NEAR_S]
     items = [t for t in conv.get("list_items") or [] if ds <= t <= ds + length]
     if len(items) >= 2 and reacts:
         k = 0

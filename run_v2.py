@@ -6,7 +6,7 @@ import traceback
 import json, os, re, subprocess, shutil, random, math
 from pathlib import Path
 
-from pipeline_lib.gemini_brain import analyze, qc_inspect, prescreen, pick_shots, find_conversations, available as gemini_ok
+from pipeline_lib.gemini_brain import analyze, qc_inspect, prescreen, pick_shots, find_conversations, pick_song as gemini_pick_song, available as gemini_ok
 from pipeline_lib.audio_sync import detect_beats, whisper_words, detect_language
 from pipeline_lib.sourcing import search_candidates, download_url, download_bank_song, bank_assets, rapid_available
 from pipeline_lib.postprocess import upscale_hdr, buffer_post
@@ -668,12 +668,80 @@ def extend_to_fit(order, srcs, min_words, target=None):
             continue
         c = {**r, "start": r["ds"] - add, "end": r["ds"] + r["win_end"], "quote": ""}
         new = _prepare_conversation(c, srcs[r["src"]], min_words)
-        if new and new["natural_len"] > r["natural_len"] + 0.5:
+        if new and new["natural_len"] > r["natural_len"] + 0.5 and not other_scene(srcs[r["src"]], new["ds"], r):
             print(f"CONVERSATION extended: {r['place'] or '?'} {r['natural_len']:.1f}s -> {new['natural_len']:.1f}s "
                   f"(earlier lines of the same scene)", flush=True)
             r.update({k: new[k] for k in ("ds", "words_all", "win_end", "natural_len")})
             grew = True
     return grew
+
+
+EXTEND_SAME_SCENE_SIM = 0.45   # colour match of the new first second vs the conversation (run 4: same bench with
+                               # other light 0.68; other scenes 0.13-0.47)
+
+
+def other_scene(sp, new_ds, r):
+    """Picture must belong to the line (BiBi Dec 4): earlier lines are only added when their picture is still the
+    same scene, never a shot of another place that happens to sit before the conversation in the clip."""
+    if new_ds >= r["ds"] - 0.5:
+        return False
+    try:
+        a = msel.color_hist(sp["path"], new_ds + 0.5, sp.get("crop") or "")
+        b = msel.color_hist(sp["path"], r["ds"] + min(2.0, r["win_end"] / 2), sp.get("crop") or "")
+    except Exception:
+        return False
+    sim = msel.hist_sim(a, b)
+    if a.sum() and b.sum() and sim < EXTEND_SAME_SCENE_SIM:
+        print(f"CONVERSATION not extended: earlier picture is another scene (colour match {sim:.2f})", flush=True)
+        return True
+    return False
+
+
+MIN_MONTAGE_CUTS = 5
+SONG_SHORTLIST = 20
+
+
+def choose_song_pool(smood, catalog, tags, plan, info, lead, genre, order):
+    """Songs to try, best first. The video's ONE genre picks its song list (config/genre_song_lists.json, built from
+    what YouTube / Instagram edits of that genre use); Gemini then picks the track for THIS video from that list
+    (the conversations, the last line, the drop on it). Gemini's order is tried first, then the rest of the list
+    (least-used first) in case a song does not fit the timeline. No Gemini -> list order."""
+    lists = SM.load_genre_lists()
+    gl = SM.genre_list(smood, lists)
+    ranked = SM.rank_songs(smood, catalog, tags, recent=SM.load_used(), lists=lists)
+    styles = lists.get("styles") or {}
+    short = SM.mixed_shortlist(ranked, styles, SONG_SHORTLIST)
+    by_file = {x.get("file"): x for x in catalog}
+    cands = [{"file": f, "title": by_file.get(f, {}).get("title", ""), "artist": by_file.get(f, {}).get("artist", ""),
+              "style": styles.get(f, "vocal"), "bpm": (tags.get(f) or {}).get("bpm")} for f in short]
+    last = order[-1] if order else {}
+    video = {"title": plan.get("title") or info.get("title", ""), "lead": lead, "genre": genre,
+             "scene": plan.get("scene", ""), "hook_title": plan.get("hook_title", ""),
+             "conversations": [{"place": r.get("place", ""), "line": DG.words_text(r.get("words") or [])[:220]}
+                               for r in order],
+             "last_line": DG.words_text(last.get("words") or [])[-200:], "punch_word": last.get("punch_word", "")}
+    got = gemini_pick_song(video, smood, gl.get("what_edits_use", smood), cands) if cands else {}
+    first = [f for f in got.get("order") or [] if f in short]
+    pool = (first + [f for f in ranked if f not in first])[:MAX_SONG_TRIES]
+    info_pick = {"list": gl.get("name") or f"mood:{smood}", "gemini_order": first, "why": got.get("why", ""),
+                 "model": got.get("model", "")}
+    print("SONG PICK", json.dumps(info_pick, ensure_ascii=False), flush=True)
+    return pool, info_pick
+
+
+def conversation_hists(order, srcs):
+    """Colour fingerprints of every conversation (3 frames each) - a montage shot that looks like one of them is the
+    same sitting again, not the lead in a different situation."""
+    out = []
+    for r in order:
+        sp = srcs[r["src"]]
+        L = r.get("len") or r.get("win_end") or 3.0
+        for f in (0.2, 0.5, 0.8):
+            try:
+                out.append(msel.color_hist(sp["path"], r["ds"] + L * f, sp.get("crop") or ""))
+            except Exception as e:
+                print("conversation fingerprint skipped:", repr(e)[:100], flush=True)
+    return out
 
 
 def finalize_conversation(r, is_last, max_len=None):
@@ -728,6 +796,7 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     extra_ready, extras_used, extra_shots = [], [], {}
     used_urls = used_urls if used_urls is not None else set()
     context = {"title": plan.get("title") or info.get("title", ""), "main_character": lead, "genre": genre,
+               "edit_mood": SM.scene_mood(plan),
                "characters": plan.get("characters") or [], "mood": plan.get("mood") or "",
                "already_chosen_conversations": [{"place": r["place"], "quote": r["quote"][:160]} for r in main_ready]}
 
@@ -803,8 +872,8 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     catalog = SM.only_available(SM.load_catalog(), bank_assets())   # only songs really in the songs-bank
     cat_mood = {x.get("file"): x.get("mood") for x in catalog}
     tags = SM.load_tags()
-    pool = SM.rank_songs(smood, catalog, tags, recent=SM.load_used())[:MAX_SONG_TRIES]   # least-used first
-    print(f"SONG POOL scene_mood={smood}:", pool, flush=True)
+    pool, song_pick = choose_song_pool(smood, catalog, tags, plan, info, lead, genre, order)
+    print(f"SONG POOL scene_mood={smood} list={song_pick.get('list')}:", pool, flush=True)
     song = song_name = tl = None
     for f in pool:
         got = download_bank_song(f, Path("clips/song.mp3"))
@@ -912,7 +981,17 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         xc = [c for c in xc if c.energy >= 4 or c.motion >= 14]
         ex["chunks"] = len(xc)
         chunks += xc
-    pool = msel.unique_pool(chunks, min_len)
+    conv_hists = conversation_hists(order, srcs)
+
+    def lead_pool_of(chs):
+        """Only the named lead, in the video's one mood, and not the conversations' own sitting again."""
+        fresh = [c for c in chs if c.extra.get("lead") is True and "conversation_look" not in c.extra]
+        for c in fresh:
+            c.extra["conversation_look"] = False
+        msel.mark_conversation_looks(fresh, conv_hists,
+                                     lambda c: msel.color_hist(sources[c.src][0], (c.s + c.e) / 2, sources[c.src][1]))
+        return msel.lead_chunks(chs)
+    pool = msel.unique_pool(lead_pool_of(chunks), min_len)
     strong = [c for c in pool if msel.is_strong(c)]
     want_extra, why_extra = msel.needs_extra(pool, need, plan.get("montage_sufficient"))
     print(f"MONTAGE: {len(chunks)} chunks, {len(pool)} unique moving looks, {len(strong)} strong, need {need}; "
@@ -920,7 +999,8 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
           flush=True)
     if want_extra and len(extras_used) < MAX_EXTRA:
         mctx = {"title": plan.get("title") or info.get("title", ""), "main_character": lead,
-                "characters": plan.get("characters") or [], "mood": mood, "hook": plan.get("hook_title", "")}
+                "characters": plan.get("characters") or [], "mood": smood, "edit_mood": smood,
+                "hook": plan.get("hook_title", "")}
         for k, (xpath, xcrop, xinfo, xshots) in enumerate(fetch_extra_sources(info, plan, mctx, used_urls)):
             sid = f"m{k + 1}"
             xd = probe_duration(xpath)
@@ -932,19 +1012,39 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
             src_ids[sid] = (link_queue._vid(xinfo.get("url", "")), xinfo)
             extras_used.append({"id": sid, "title": xinfo.get("title", ""), "channel": xinfo.get("channel", ""),
                                 "url": xinfo.get("url", ""), "chunks": len(xc)})
-            pool = msel.unique_pool(chunks, min_len)
+            pool = msel.unique_pool(lead_pool_of(chunks), min_len)
             more, why_extra = msel.needs_extra(pool, need)
             print(f"MONTAGE +{sid}: {len(xc)} relevant chunks -> {len(pool)} unique ({why_extra})", flush=True)
             if not more:
                 break
+    # ending montage = ONLY shots Gemini confirmed show the named lead (never other characters, never the
+    # conversation's own sitting again, never a shot outside the video's one mood). Fewer lead shots than beat
+    # cuts -> fewer, longer cuts (still on the beat, same ~6s), never a filler shot of someone else.
+    mchunks = lead_pool_of(chunks)
+    n_lead = len(msel.unique_pool(mchunks, min_len, min_motion=0.0))
+    print(f"MONTAGE lead check: {len(mchunks)} chunks of '{lead or 'the lead'}' "
+          f"({sum(1 for c in chunks if c.extra.get('lead') is False)} not the lead, "
+          f"{sum(1 for c in chunks if c.extra.get('conversation_look'))} same sitting as a conversation, "
+          f"{sum(1 for c in chunks if c.extra.get('off_mood'))} off-mood) -> {n_lead} distinct", flush=True)
+    if n_lead < need:
+        if n_lead < MIN_MONTAGE_CUTS:
+            raise CandidateRejected(f"only {n_lead} distinct montage shots of '{lead or 'the lead'}' "
+                                    f"(need {MIN_MONTAGE_CUTS}) even with {len(extras_used)} extra source(s)")
+        merged = msel.merge_cuts(outro_lens, n_lead)
+        print(f"MONTAGE {need} beat cuts -> {len(merged)} longer cuts (only {n_lead} lead shots)", flush=True)
+        outro_lens = merged
+        kinds = kinds[:len(outro_lens)]
+        outro_s = [f / FPS for f in outro_lens]
+        need = len(outro_lens)
     try:
         try:
-            picks = msel.select(chunks, [], outro_s)
+            picks = msel.select(mchunks, [], outro_s)
         except msel.NotEnough as e:   # motion floor leaves too few shots: relax it rather than drop the clip
             print(f"MONTAGE motion floor relaxed ({e})", flush=True)
-            picks = msel.select(chunks, [], outro_s, min_motion=0.0)
+            picks = msel.select(mchunks, [], outro_s, min_motion=0.0)
     except msel.NotEnough as e:
-        raise CandidateRejected(f"not enough distinct montage shots ({e}) even with {len(extras_used)} extra source(s)")
+        raise CandidateRejected(f"not enough distinct montage shots of the lead ({e}) "
+                                f"even with {len(extras_used)} extra source(s)")
     bad = msel.audit(picks)
     if bad:
         raise CandidateRejected("montage audit: " + "; ".join(bad[:3]))
@@ -965,7 +1065,7 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         if not ap.exists() or int(math.floor(probe_duration(ap) * FPS)) < want:
             raise CandidateRejected(f"montage cut {i} too short at {pk['src']}@{pk['start']:.1f}s")
         paths.append(ap)
-    if len(paths) != need or need < 5:
+    if len(paths) != need or need < MIN_MONTAGE_CUTS:
         raise CandidateRejected(f"only {len(paths)}/{need} montage cuts")
 
     total = dialogue_frames + sum(outro_lens)
@@ -1091,7 +1191,7 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
             "montage_repeats": len(msel.audit(picks)),
             "scene_mood": smood, "song_mood": cat_mood.get(song_name), "song_bpm": (tags.get(song_name) or {}).get("bpm"),
             "hit_cuts": len(hit_frames), "intro_caption": "none", "fps_out": 60,
-            "song": song_name, "song_start_s": tl["song_start"], "song_drop_beat_s": tl["song_drop_beat"],
+            "song": song_name, "song_pick": song_pick, "song_start_s": tl["song_start"], "song_drop_beat_s": tl["song_drop_beat"],
             "beat_s": tl["ibi"], "words": len(words), "language": "en",
             "dialogue_s": round(dialogue_frames / FPS, 2), "montage_s": round(sum(outro_lens) / FPS, 2),
             "montage_cuts": len(outro_lens), "total_s": round(total / FPS, 2), "captions": n_events,

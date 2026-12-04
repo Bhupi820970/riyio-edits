@@ -205,7 +205,10 @@ def inventory(path, src: str, lo: float, hi: float, crop: str = "",
 
 
 def apply_gemini(chunks: list[Chunk], shots: list[dict], src: str) -> int:
-    """Attach Gemini montage picks ({t, energy, kind, reason}) to the chunk that contains t."""
+    """Attach Gemini montage picks ({t, energy, kind, reason, lead, fits_mood}) to the chunk that contains t.
+    lead / fits_mood are also copied to the other chunks of the same camera shot (one camera shot = one subject):
+    extra["lead"] True = Gemini saw the named lead in it, False = someone / something else; extra["off_mood"] =
+    Gemini says the shot does not fit the video's one mood (a gunfight in a sad goodbye edit)."""
     hit = 0
     for sh in shots or []:
         try:
@@ -218,8 +221,68 @@ def apply_gemini(chunks: list[Chunk], shots: list[dict], src: str) -> int:
                 if en > c.energy:
                     c.energy, c.kind, c.reason = en, str(sh.get("kind") or ""), str(sh.get("reason") or "")[:140]
                     hit += 1
+                lead = sh.get("lead") if isinstance(sh.get("lead"), bool) else None
+                off = sh.get("fits_mood") is False
+                for o in chunks:
+                    if o.src == src and (o is c or (o.shot == c.shot and abs(o.s - c.s) < 6.0)):
+                        if lead is False or (o is c and lead is not None):
+                            o.extra["lead"] = lead
+                        elif lead is True and o.extra.get("lead") is None:
+                            o.extra["lead"] = True
+                        if off:
+                            o.extra["off_mood"] = True
                 break
     return hit
+
+
+def lead_chunks(chunks: list[Chunk]) -> list[Chunk]:
+    """Ending montage = the SAME named lead in different situations (BiBi Dec 4): only chunks Gemini confirmed show
+    the lead and that fit the video's mood. Unrated chunks (nobody checked who is in them) are never used."""
+    return [c for c in chunks if c.extra.get("lead") is True and not c.extra.get("off_mood")
+            and not c.extra.get("conversation_look")]
+
+
+def merge_cuts(lens: list[float], n: int) -> list[float]:
+    """Pure: fewer, longer beat cuts with the same total (adjacent cuts merged, so every boundary is still a beat;
+    the drop cut, slot 0, stays as it is). Used when there are fewer lead shots than beat cuts."""
+    out = list(lens)
+    while len(out) > max(1, n) and len(out) > 2:
+        i = min(range(1, len(out) - 1), key=lambda k: out[k] + out[k + 1])
+        out[i:i + 2] = [out[i] + out[i + 1]]
+    return out
+
+
+def color_hist(path, t: float, crop: str = "") -> np.ndarray:
+    """4x4x4 RGB histogram of one small frame (for 'is this the same sitting as a conversation?')."""
+    pre = f"crop={crop}," if crop else ""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, t):.2f}", "-i", str(path), "-frames:v", "1",
+                          "-vf", f"{pre}scale=64:36", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout
+    a = np.frombuffer(raw[: len(raw) // 3 * 3], np.uint8).reshape(-1, 3) // 64
+    if not len(a):
+        return np.zeros(64)
+    h = np.bincount(a[:, 0] * 16 + a[:, 1] * 4 + a[:, 2], minlength=64).astype(float)
+    return h / h.sum()
+
+
+def hist_sim(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.minimum(a, b).sum()) if a.sum() and b.sum() else 0.0
+
+
+SAME_SITTING_SIM = 0.85    # run 4: the montage's "back to the nun bench" shot scored 0.91 vs conversation 1; real
+                           # other situations of the lead scored 0.13-0.74
+
+
+def mark_conversation_looks(chunks: list[Chunk], conv_hists: list[np.ndarray], hist_of) -> int:
+    """Flag montage chunks that look like one of the conversations (the same sitting again, not a different
+    situation). hist_of(chunk) -> histogram. Returns how many were flagged."""
+    n = 0
+    for c in chunks:
+        h = hist_of(c)
+        if any(hist_sim(h, ch) >= SAME_SITTING_SIM for ch in conv_hists):
+            c.extra["conversation_look"] = True
+            n += 1
+    return n
 
 
 def lazy_times(ts: list[float]) -> bool:

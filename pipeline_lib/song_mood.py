@@ -12,7 +12,9 @@ import json
 import random
 from pathlib import Path
 
-SCENE_MOODS = ("comedy", "dark", "epic", "emotional", "hype")
+# ONE genre / mood per video (BiBi Dec 4): love/romance, sad/emotional, action, comedy, dark (villain), epic, hype.
+# romance and action map to catalog moods that already exist (romance songs, aggressive songs).
+SCENE_MOODS = ("comedy", "dark", "epic", "emotional", "hype", "romance", "action")
 # allowed song moods per scene mood, best first
 ALLOWED = {
     "comedy": ["hype", "aggressive", "epic"],      # epic only as the last resort (never emotional/romance)
@@ -20,6 +22,8 @@ ALLOWED = {
     "epic": ["epic", "aggressive", "dark", "hype"],
     "emotional": ["emotional", "romance", "epic"],
     "hype": ["hype", "aggressive", "epic"],
+    "romance": ["romance", "emotional"],
+    "action": ["aggressive", "hype", "epic"],
 }
 # preferred BPM range per scene mood (tempo folded into 70-180 first)
 BPM_RANGE = {
@@ -28,11 +32,30 @@ BPM_RANGE = {
     "epic": (70, 140),
     "emotional": (60, 110),
     "hype": (115, 175),
+    "romance": (60, 125),
+    "action": (100, 180),
 }
 # old director mood names -> scene mood (fallback when Gemini gives no scene_mood)
 LEGACY = {"dark_hype": "dark", "epic_cinematic": "epic", "emotional_romance": "emotional", "cold_sigma": "dark"}
 
 CATALOG = Path("config/songs_catalog.json")
+GENRE_LISTS = Path("config/genre_song_lists.json")
+
+
+def load_genre_lists(path: Path = GENRE_LISTS) -> dict:
+    """{"scene_to_list": {...}, "lists": {name: {what_edits_use, bpm, sources, songs}}} or {} when missing."""
+    try:
+        d = json.loads(Path(path).read_text())
+        return d if isinstance(d, dict) and isinstance(d.get("lists"), dict) else {}
+    except Exception:
+        return {}
+
+
+def genre_list(scene: str, lists: dict | None = None) -> dict:
+    """The song list of this video's one genre ({} when there is none -> mood fallback)."""
+    lists = load_genre_lists() if lists is None else lists
+    name = (lists.get("scene_to_list") or {}).get(scene)
+    return dict((lists.get("lists") or {}).get(name) or {}, name=name) if name else {}
 TAGS = Path("config/song_tags.json")
 
 
@@ -49,8 +72,14 @@ def scene_mood(plan: dict) -> str:
                 return m
         if v in ("funny", "humor", "humour", "comedic", "light"):
             return "comedy"
-        if v in ("sad", "romance", "romantic", "tragic"):
+        if v in ("love", "romantic", "love_romance", "couple"):
+            return "romance"
+        if v in ("fight", "fighting", "combat", "battle"):
+            return "action"
+        if v in ("sad", "tragic", "sad_emotional", "goodbye", "grief"):
             return "emotional"
+        if v in ("villain", "dark_villain", "thriller", "horror"):
+            return "dark"
     return "dark"
 
 
@@ -80,23 +109,44 @@ def allowed(scene: str, song_mood: str) -> bool:
 
 
 def rank_songs(scene: str, songs: list[dict], tags: dict, rng: random.Random | None = None,
-               recent: list[str] | None = None) -> list[str]:
-    """Files allowed for this scene mood: by mood preference, then least-recently-used (never-used first, so no
-    song repeats until its whole mood has been used), then tempo fit, shuffled inside ties."""
+               recent: list[str] | None = None, lists: dict | None = None) -> list[str]:
+    """Files for this video's ONE genre: the genre's song list (config/genre_song_lists.json) when there is one,
+    else the allowed catalog moods. Then least-recently-used (never-used first), tempo fit, shuffled inside ties.
+    This is only the shortlist: Gemini picks the actual track for the video from it (gemini_brain.pick_song)."""
     rng = rng or random.Random()
     last = {f: i for i, f in enumerate(recent or [])}     # higher index = used more recently
     prefs = ALLOWED.get(scene, ALLOWED["dark"])
+    in_list = set(genre_list(scene, lists).get("songs") or [])
     cands = []
     for s in songs:
         f, m = s.get("file") or "", s.get("mood") or ""
-        if not f or m not in prefs:
+        if not f or (f not in in_list if in_list else m not in prefs):
             continue
+        if in_list and m not in prefs:
+            m = prefs[0]
         t = tags.get(f) or {}
         fit = tempo_fit(t.get("bpm") or 0, scene)
         if t.get("bpm") and fit > 30:          # far off-tempo (e.g. a 60 BPM ballad on a hype scene): skip
             continue
         cands.append((prefs.index(m), last.get(f, -1), min(fit, 20.0) // 10, rng.random(), f))
+    if not cands and in_list:     # the genre's list songs are not in the bank right now: allowed moods instead
+        return rank_songs(scene, songs, tags, rng, recent, lists={})
     return [f for *_, f in sorted(cands)]
+
+
+def mixed_shortlist(ranked: list[str], styles: dict, n: int = 20, per_style: int = 4) -> list[str]:
+    """First n songs of the ranked list, but always offering Gemini up to per_style phonk and instrumental tracks
+    of this genre's list too when it has them (edits use them a lot; Gemini decides, nothing is forced)."""
+    out = list(ranked[:n])
+    for st in ("phonk", "instrumental"):
+        have = sum(1 for f in out if styles.get(f) == st)
+        extra = [f for f in ranked[n:] if styles.get(f) == st][:max(0, per_style - have)]
+        for f in extra:
+            drop = next((i for i in range(len(out) - 1, -1, -1) if styles.get(out[i], "vocal") == "vocal"), None)
+            if drop is None:
+                break
+            out[drop] = f
+    return out
 
 
 def only_available(songs: list[dict], bank: set[str] | None) -> list[dict]:
