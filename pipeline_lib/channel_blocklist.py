@@ -8,6 +8,8 @@ PATH = Path(__file__).resolve().parent.parent / "config" / "rejected_channels.js
 LEARN = re.compile(r"logo|watermark|subtitle|caption text|burned|burnt|overlay|fan edit|fan-edit|compilation|"
                    r"splic|mashup|reaction|multiple languages|multi-language", re.I)
 
+NOT_CHANNEL_FAULT = re.compile(r"trailer|teaser|tv spot|promo|not actual gameplay|esrb|review quotes", re.I)
+
 
 def _norm(ch: str) -> str:
     return re.sub(r"\s+", " ", (ch or "").strip().lower())
@@ -30,6 +32,8 @@ def learn(channel: str, reason: str, title: str = "") -> bool:
     c = _norm(channel)
     if not c or not LEARN.search(reason or ""):
         return False
+    if NOT_CHANNEL_FAULT.search(reason or "") or NOT_CHANNEL_FAULT.search(title or ""):
+        return False       # a trailer's ratings / "not actual gameplay" text is not the channel's watermark
     data = load()
     ent = data.get(c, {"count": 0})
     ent.update({"channel": channel, "reason": (reason or "")[:200], "example": (title or "")[:120],

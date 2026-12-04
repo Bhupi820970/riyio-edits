@@ -6,6 +6,7 @@ import traceback
 import json, os, re, subprocess, shutil, random, math
 from pathlib import Path
 
+from pipeline_lib.gemini_brain import GeminiBillingError
 from pipeline_lib.gemini_brain import analyze, qc_inspect, prescreen, pick_shots, find_conversations, pick_song as gemini_pick_song, available as gemini_ok
 from pipeline_lib.audio_sync import detect_beats, whisper_words, detect_language
 from pipeline_lib.sourcing import search_candidates, download_url, download_bank_song, bank_assets, rapid_available
@@ -1471,7 +1472,23 @@ def _pool_mark(url, state, note=""):
             print("pool manifest save failed (next run retries):", repr(e)[:120], flush=True)
 
 
+NO_DL_REASONS = ("no download", "source too low-res")   # never counted against MAX_DOWNLOADS (BiBi Dec 4)
+MAX_DL_FAILS = 24          # but a dead downloader still ends the run instead of looping forever
+
+
+def _no_download(before: int) -> bool:
+    """True if the last _attempt never got a usable >=1080p file (download failed / too low-res)."""
+    return len(REJECTS) > before and str(REJECTS[-1].get("reason", "")).startswith(NO_DL_REASONS)
+
+
 def _attempt(url, hint, query, used_urls, demo, n, link=False, track=None):
+    from pipeline_lib.sourcing import is_trailer_title
+    if is_trailer_title((hint or {}).get("title", "")):
+        used_urls.add(url)
+        REJECTS.append({"n": n, "query": query, "title": (hint or {}).get("title", ""),
+                        "reason": "trailer / teaser / promo title (never a source, skipped before download)"})
+        print("SKIP trailer/teaser/promo title:", (hint or {}).get("title", "")[:90], flush=True)
+        return None
     if not _claim(url):
         used_urls.add(url)
         REJECTS.append({"n": n, "query": query, "title": (hint or {}).get("title", "") or url,
@@ -1497,6 +1514,10 @@ def _attempt(url, hint, query, used_urls, demo, n, link=False, track=None):
         _pool_mark(url, "rejected", str(e))
         if link or track:
             link_queue.mark(url, "rejected", str(e))
+    except GeminiBillingError as e:   # every Gemini key refused: stop clearly, no point trying more clips
+        RES.release([url])
+        print("STOP:", e, flush=True)
+        raise
     except Exception as e:  # one bad source/tool step must not kill the whole run
         REJECTS.append({"n": n, "query": query, "title": (hint or {}).get("title", "") or url, "reason": "error: " + repr(e)[:180]})
         traceback.print_exc()
@@ -1978,6 +1999,7 @@ def build_with_candidates(tried, used_urls, demo):
                 channel_blocklist.learn(v["channel"], REJECTS[-1]["reason"], v["title"])
     # 4) auto search across genres with ranked, pre-filtered results
     downloads = 0
+    dl_fails = 0
     for qi, q in enumerate(query_plan(tried)):
         if qi >= MAX_QUERIES:
             break
@@ -1991,12 +2013,19 @@ def build_with_candidates(tried, used_urls, demo):
         for it in short:
             if downloads >= MAX_DOWNLOADS:
                 break
+            if dl_fails >= MAX_DL_FAILS:
+                break
             downloads += 1
             n += 1
+            before = len(REJECTS)
             ctx = _attempt(it["url"], it, q, used_urls, demo, n)
             if ctx:
                 return ctx
-        if downloads >= MAX_DOWNLOADS:
+            if _no_download(before) or (len(REJECTS) > before and
+                                        str(REJECTS[-1].get("reason", "")).startswith("trailer")):
+                downloads -= 1     # nothing real was screened: this does not use up a try
+                dl_fails += 1
+        if downloads >= MAX_DOWNLOADS or dl_fails >= MAX_DL_FAILS:
             break
     Path("rejects.json").write_text(json.dumps(REJECTS, indent=2))
     raise RuntimeError(f"no usable candidate after {downloads} downloads; rejects in rejects.json")

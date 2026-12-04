@@ -149,24 +149,56 @@ def _upload(client, path: Path):
 BUSY = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "overloaded", "high demand")
 
 
+DENIED = ("PERMISSION_DENIED", "free tier is not available", "billing")
+GONE = ("404", "NOT_FOUND")
+# Per-run memory (BiBi Dec 4, run 47302709939): a key whose project answered 403 "free tier is not available / set up
+# billing" - or a key+model that answered 404 - is never called again in this run. Busy (503/429) is retried.
+_DEAD_KEYS: set[int] = set()
+_DEAD_MODELS: set[tuple[int, str]] = set()
+
+
+class GeminiBillingError(RuntimeError):
+    """Every Gemini key is refused (403 free tier / billing). Code cannot fix this."""
+
+
+def _denied(e) -> bool:
+    t = str(e)
+    return "403" in t and any(d in t for d in DENIED)
+
+
+def _all_keys_dead() -> bool:
+    return bool(KEYS) and all(i in _DEAD_KEYS for i in range(len(KEYS)))
+
+
 def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[dict, str]:
-    """Try every key x model. Busy / quota errors (503 / 429) move to the next model at once;
-    only after a whole round fails do we back off (10s, then 25s) and go round again."""
+    """Try every live key x model. Busy / quota errors (503 / 429) move to the next model at once;
+    only after a whole round fails do we back off (10s, then 25s) and go round again. A key refused with 403
+    (free tier / billing) or a model that is 404 for a key is skipped for the rest of the run."""
     last = None
     for rnd, wait in enumerate((0, 10, 25)):
+        if _all_keys_dead():
+            break
         if wait:
             print(f"{tag}: all models busy, backing off {wait}s", flush=True)
             time.sleep(wait)
-        for key in KEYS:
+        for ki, key in enumerate(KEYS):
+            if ki in _DEAD_KEYS:
+                continue
+            live = [m for m in models if (ki, m) not in _DEAD_MODELS]
+            if not live:
+                continue
             client = genai.Client(api_key=key)
             try:
                 contents, cleanup = make_contents(client)
             except Exception as e:
                 last = e
                 print(f"{tag} prepare error", repr(e)[:200], flush=True)
+                if _denied(e):
+                    _DEAD_KEYS.add(ki)
+                    print(f"{tag}: Gemini key {ki + 1} refused (403 free tier / billing) - not used again this run", flush=True)
                 continue
             try:
-                for model in models:
+                for model in live:
                     try:
                         resp = client.models.generate_content(
                             model=model, contents=contents + [prompt],
@@ -178,9 +210,19 @@ def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[
                         last = e
                         busy = any(b in str(e) for b in BUSY)
                         print(f"{tag} {model} {'busy' if busy else 'error'}:", repr(e)[:140], flush=True)
+                        if _denied(e):
+                            _DEAD_KEYS.add(ki)
+                            print(f"{tag}: Gemini key {ki + 1} refused (403 free tier / billing) - not used again this run",
+                                  flush=True)
+                            break
+                        if not busy and any(g in str(e) for g in GONE):
+                            _DEAD_MODELS.add((ki, model))
                         continue
             finally:
                 cleanup()
+    if _all_keys_dead():
+        raise GeminiBillingError(f"{tag}: every Gemini key answered 403 free tier / billing - "
+                                 "Gemini project pe billing lagani hogi (code cannot fix this)")
     raise RuntimeError(f"{tag} failed: {str(last)[:300]}")
 
 

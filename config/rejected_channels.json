@@ -161,13 +161,6 @@
       "last": "2026-11-22",
       "count": 1
     },
-    "playstation": {
-      "count": 1,
-      "channel": "PlayStation",
-      "reason": "Gemini Pass 1 rejected: Video is a game trailer with ESRB rating logo and 'Not Actual Gameplay' text overlays.",
-      "example": "Marvel's Spider-Man 2 - Be Greater. Together. Trailer I PS5 Games",
-      "last": "2026-12-04"
-    },
     "playvade": {
       "count": 1,
       "channel": "PLAYVADE",

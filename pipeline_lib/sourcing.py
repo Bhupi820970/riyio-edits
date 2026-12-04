@@ -31,7 +31,21 @@ def rapid_available() -> bool:
 _DEAD = set()
 _CUR = 0
 
+TRANSIENT = (500, 502, 503, 504, 520, 522, 524)
+RETRY_WAITS = (3, 8)          # per key: try, wait 3s, try, wait 8s, try - then the next key
+
+
+class RapidTransient(RapidAPIError):
+    """RapidAPI answered 5xx / timed out on every key and retry: a server hiccup, not 'no results'."""
+
+
+def _sleep(s: float) -> None:
+    time.sleep(s)
+
+
 def _rapid_get(path: str, params: dict, timeout: int = 60) -> dict:
+    """GET on the RapidAPI host. 401/403/429 = key dead for this run -> next key. 5xx / timeout / network error =
+    wait and retry, then the next key (BiBi Dec 4, run 47302709939: one 500 used to empty the whole query)."""
     global _CUR
     keys = _keys()
     if not keys:
@@ -39,29 +53,50 @@ def _rapid_get(path: str, params: dict, timeout: int = 60) -> dict:
     qs = urllib.parse.urlencode(params)
     url = f"{RAPID_BASE}{path}?{qs}"
     n = len(keys)
+    transient = None
     for step in range(n):
         slot, key = keys[(_CUR + step) % n]
         if slot in _DEAD:
             continue
         req = urllib.request.Request(url, headers={
             "x-rapidapi-host": RAPID_HOST, "x-rapidapi-key": key, "User-Agent": UA})
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                data = json.loads(r.read().decode("utf-8", errors="ignore") or "{}")
-            _CUR = (_CUR + step) % n
-            return data
-        except urllib.error.HTTPError as e:
-            body = ""
+        for attempt in range(len(RETRY_WAITS) + 1):
             try:
-                body = e.read().decode("utf-8", errors="ignore")[:300]
-            except Exception:
-                pass
-            print(f"HTTP {e.code} body: {body}")
-            if e.code in (401, 403, 429):
-                _DEAD.add(slot)
-                continue
-            raise RapidAPIError(f"http {e.code} {body}") from e
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    data = json.loads(r.read().decode("utf-8", errors="ignore") or "{}")
+                _CUR = (_CUR + step) % n
+                return data
+            except urllib.error.HTTPError as e:
+                body = ""
+                try:
+                    body = e.read().decode("utf-8", errors="ignore")[:300]
+                except Exception:
+                    pass
+                print(f"HTTP {e.code} body: {body}")
+                if e.code in (401, 403, 429):
+                    _DEAD.add(slot)
+                    break
+                if e.code in TRANSIENT:
+                    transient = f"http {e.code} {body}"
+                else:
+                    raise RapidAPIError(f"http {e.code} {body}") from e
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+                transient = f"network {type(e).__name__}: {str(e)[:120]}"
+                print("RapidAPI", transient)
+            if attempt < len(RETRY_WAITS):
+                _sleep(RETRY_WAITS[attempt])
+    if transient:
+        raise RapidTransient(f"all keys failed after retries: {transient}")
     raise AllKeysExhausted("all keys exhausted")
+
+
+def _rotate_key() -> None:
+    """Next call starts on the next RapidAPI key (a conversion on this key timed out / failed)."""
+    global _CUR
+    n = len(_keys())
+    if n > 1:
+        _CUR = (_CUR + 1) % n
+
 
 def is_blacklisted(title: str, channel: str) -> bool:
     t = (title + " " + channel).lower()
@@ -232,10 +267,22 @@ def download_bank_song(fname: str, out: Path) -> Path | None:
     return None
 
 
+# trailers / teasers / TV spots / promos are never sources: dropped by title before any download or Gemini call,
+# and the channel is NOT blocklisted for it (BiBi Dec 4: Spider-Man 2 + Oppenheimer trailers ate the tries)
+TRAILER_RE = re.compile(r"\btrailers?\b|\bteasers?\b|\btv[ -]?spots?\b|\bpromos?\b|\bnot actual gameplay\b|"
+                        r"\bofficial (?:launch|reveal|announcement)\b|\bsneak peek\b|\bfirst look\b", re.I)
+
+
+def is_trailer_title(title: str) -> bool:
+    return bool(TRAILER_RE.search(title or ""))
+
+
 def skip_content_reason(it: dict) -> str:
     """Why this result is not a candidate, ignoring the RapidAPI duration cap."""
     from pipeline_lib import channel_blocklist
     t = (it.get("title") or "").lower()
+    if is_trailer_title(t):
+        return "trailer / teaser / promo (never a source)"
     if is_blacklisted(it.get("title") or "", it.get("channel") or ""):
         return "blacklisted brand"
     if channel_blocklist.is_blocked(it.get("channel") or ""):
@@ -334,10 +381,24 @@ def search_candidates(query: str, exclude: set | None = None, long_out: list | N
     box downloader; the caller must not wait on any of them.
     """
     print("RapidAPI search:", query[:70], flush=True)
-    try:
-        results = rapid_search(query)
-    except Exception as e:
-        print("search fail", e)
+    results = None
+    for attempt in range(2):
+        try:
+            results = rapid_search(query)
+            break
+        except AllKeysExhausted as e:
+            print("search fail", e)
+            return []
+        except RapidTransient as e:      # server hiccup on every key: wait once more, then give up this query only
+            print("search fail (temporary)", e)
+            if attempt == 0:
+                _sleep(15)
+                continue
+            return []
+        except Exception as e:
+            print("search fail", e)
+            return []
+    if results is None:
         return []
     out = []
     for it in sorted(results[:15], key=lambda it: -_rank(it, query)):
@@ -352,20 +413,33 @@ def search_candidates(query: str, exclude: set | None = None, long_out: list | N
     return out
 
 
+DL_RETRY = ("conversion timeout", "file fetch failed", "http 5", "network", "all keys failed after retries",
+            "no progress_url")
+
+
 def download_url(url: str, out: Path) -> dict | None:
-    """Same RapidAPI downloader, 1080 then 720 ('mp4' / 'best' always answer 422 Unknown format)."""
+    """Same RapidAPI downloader, 1080 then 720 ('mp4' / 'best' always answer 422 Unknown format). A conversion
+    timeout / 5xx / failed fetch is retried once on the next RapidAPI key before stepping down."""
     for fmt in ("1080", "720"):
-        try:
-            info = rapid_download(url, out, fmt=fmt)
-            info["url"] = url
-            print("DOWNLOADED", fmt, out.stat().st_size, flush=True)
-            return info
-        except AllKeysExhausted:
-            raise
-        except Exception as e:
-            print(f"dl fail {fmt}", e)
-            if "duration" in str(e).lower() and "exceed" in str(e).lower():
-                break          # too long for the plan: 720 fails the same way
+        for attempt in range(2):
+            try:
+                info = rapid_download(url, out, fmt=fmt)
+                info["url"] = url
+                print("DOWNLOADED", fmt, out.stat().st_size, flush=True)
+                return info
+            except AllKeysExhausted:
+                raise
+            except Exception as e:
+                print(f"dl fail {fmt}", e)
+                msg = str(e).lower()
+                if "duration" in msg and "exceed" in msg:
+                    return None    # too long for the plan: 720 fails the same way
+                if attempt == 0 and any(k in msg for k in DL_RETRY):
+                    _rotate_key()
+                    print(f"dl retry {fmt} on the next RapidAPI key", flush=True)
+                    _sleep(3)
+                    continue
+                break
     return None
 
 
