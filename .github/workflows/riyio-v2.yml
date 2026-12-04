@@ -112,6 +112,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY_2: ${{ secrets.OPENROUTER_API_KEY_2 }}
           RAPIDAPI_KEY_1: ${{ secrets.RAPIDAPI_KEY_1 }}
           RAPIDAPI_KEY_2: ${{ secrets.RAPIDAPI_KEY_2 }}
           RAPIDAPI_KEY_3: ${{ secrets.RAPIDAPI_KEY_3 }}
