@@ -357,13 +357,17 @@
   "mood": "aggressive",
   "bpm": 129.2,
   "rms": 0.3352,
-  "drop_s": 104.65
+  "drop_s": 104.65,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "dark_1.mp3": {
   "mood": "dark",
   "bpm": 161.5,
   "rms": 0.2793,
-  "drop_s": 105.58
+  "drop_s": 105.58,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "dark_10.mp3": {
   "mood": "dark",
@@ -723,7 +727,9 @@
   "mood": "emotional",
   "bpm": 92.3,
   "rms": 0.0823,
-  "drop_s": 108.0
+  "drop_s": 108.0,
+  "ringtone": false,
+  "ringtone_score": 0.05
  },
  "emotional_10.mp3": {
   "mood": "emotional",
@@ -1173,7 +1179,9 @@
   "mood": "epic",
   "bpm": 143.6,
   "rms": 0.1956,
-  "drop_s": 309.27
+  "drop_s": 309.27,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "epic_24.mp3": {
   "mood": "epic",
@@ -1749,7 +1757,9 @@
   "mood": "hype",
   "bpm": 99.4,
   "rms": 0.2785,
-  "drop_s": 201.39
+  "drop_s": 201.39,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "hype_57.mp3": {
   "mood": "hype",
@@ -1781,17 +1791,33 @@
   "rms": 0.1948,
   "drop_s": 91.53
  },
+ "hype_66.mp3": {
+  "ringtone": false,
+  "ringtone_score": 0.0
+ },
  "hype_7.mp3": {
   "mood": "hype",
   "bpm": 129.2,
   "rms": 0.312,
   "drop_s": 106.79
  },
+ "hype_73.mp3": {
+  "ringtone": false,
+  "ringtone_score": 0.0
+ },
+ "hype_75.mp3": {
+  "ringtone": false,
+  "ringtone_score": 0.017
+ },
  "hype_8.mp3": {
   "mood": "hype",
   "bpm": 112.3,
   "rms": 0.2879,
   "drop_s": 157.15
+ },
+ "hype_83.mp3": {
+  "ringtone": true,
+  "ringtone_score": 0.45
  },
  "hype_9.mp3": {
   "mood": "hype",

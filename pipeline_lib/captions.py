@@ -44,18 +44,70 @@ BY_MOOD = {
 }
 
 
-REF_LOOK_DEFAULT = True   # BiBi Nov 24: captions like ref1/ref2 (serif, coloured glow, centred on the speaker)
+# Caption style rotation (BiBi Dec 4 14:08: "captions k 12 style h na vo rept na hone chaye har video m alg").
+# The real list is 16 styles, not 12: the 15 pro-edit patterns P01-P15 (caption_patterns.py, the same file in
+# pro-edit / skywalker-shorts / riyio) + riyio's R00 reference glow. Every video gets a style that has not been used
+# since the last full cycle; only after ALL 16 were used does the cycle start again (and never the same style twice
+# in a row across the cycle boundary). The mood's preferred styles are tried first among the unused ones, so a mood
+# never forces a repeat. History: config/used_caption_styles.json (committed back by the workflow, like songs).
+# CAPTION_STYLE=<id> still forces one style (debug only).
+ROTATION = ["R00"] + [p["id"] for p in CP.PATTERNS]
+USED_STYLES = Path("config/used_caption_styles.json")
+USED_STYLES_KEEP = 200
 
 
-def pick_style(mood: str, seed: str = "") -> dict:
+def load_style_state(path: Path = USED_STYLES) -> dict:
+    """{"cycle": [styles used in the running cycle, oldest first], "history": [every style used, capped]}."""
+    import json
+    try:
+        d = json.loads(Path(path).read_text())
+    except Exception:
+        d = {}
+    if not isinstance(d, dict):
+        d = {}
+    cyc = [x for x in d.get("cycle") or [] if isinstance(x, str) and x in STYLES]
+    hist = [x for x in d.get("history") or [] if isinstance(x, str) and x in STYLES]
+    return {"cycle": list(dict.fromkeys(cyc)), "history": hist}
+
+
+def next_style_id(mood: str, state: dict, seed: str = "", rotation: list[str] | None = None) -> str:
+    """A style not used in the running cycle (mood-preferred first). A full cycle starts again, never with the
+    style used last."""
+    rot = rotation or ROTATION
+    cyc = [x for x in state.get("cycle") or [] if x in rot]
+    hist = state.get("history") or []
+    unused = [s for s in rot if s not in cyc]
+    if not unused:
+        unused = [s for s in rot if not hist or s != hist[-1]]
+    pref = [s for s in BY_MOOD.get(mood or "", []) if s in unused]
+    if pref:
+        return pref[0]
+    return unused[zlib.crc32(seed.encode()) % len(unused)]
+
+
+def advance(state: dict, sid: str, rotation: list[str] | None = None) -> dict:
+    rot = rotation or ROTATION
+    cyc = [x for x in state.get("cycle") or [] if x in rot]
+    if sid in cyc or len(cyc) >= len(rot):
+        cyc = []                                   # the cycle is complete: this style opens the next one
+    return {"cycle": cyc + [sid], "history": ((state.get("history") or []) + [sid])[-USED_STYLES_KEEP:]}
+
+
+def pick_style(mood: str, seed: str = "", state: dict | None = None) -> dict:
     forced = os.environ.get("CAPTION_STYLE", "").strip().upper()
     if forced in STYLES:
         return STYLES[forced]
-    if REF_LOOK_DEFAULT:
-        return R00
-    pool = BY_MOOD.get(mood or "", BY_MOOD["dark_hype"])
-    n = int(os.environ.get("GITHUB_RUN_NUMBER") or 0) + zlib.crc32(seed.encode())
-    return STYLES[pool[n % len(pool)]]
+    return STYLES[next_style_id(mood, load_style_state() if state is None else state, seed)]
+
+
+def mark_style_used(sid: str, path: Path = USED_STYLES) -> dict:
+    """Record the style of a finished edit (committed back by the workflow, like config/used_songs.json)."""
+    import json
+    if sid not in STYLES:
+        return load_style_state(path)
+    st = advance(load_style_state(path), sid)
+    Path(path).write_text(json.dumps(st, indent=1) + "\n")
+    return st
 
 
 def clean_word(w: str) -> str:
@@ -263,7 +315,7 @@ def place_center(bw, bh, pat, faces, main, W, H, band):
         fx = (main[0] + main[2]) / 2 * W
         fh = (main[3] - main[1]) * H
         cx = min(max(fx, margin + bw / 2), W - margin - bw / 2)
-        cands.append((int(cx - bw / 2), int(main[3] * H + 0.15 * fh), "center-chin"))
+        cands.append((int(cx - bw / 2), int(main[3] * H + 0.3 * fh), "center-chin"))   # clear of the padded face box
         cands.append((int(W / 2 - bw / 2), int(top + (bot - top) * pat["no_face_y"] - bh / 2), "center-mid"))
         cands.append((int(cx - bw / 2), int(main[1] * H - 0.1 * fh - bh), "center-above"))
     else:
@@ -273,12 +325,36 @@ def place_center(bw, bh, pat, faces, main, W, H, band):
         y = max(top, min(y, bot - bh))
         x = max(margin // 2, min(x, W - bw - margin // 2))
         box = (x + 12, y + 12, x + bw - 12, y + bh - 12)
-        ov = int(sum(_inter(box, (f[0] * W, f[1] * H, f[2] * W, f[3] * H)) for f in faces))
+        ov = int(sum(_inter(box, pb) for pb in person_boxes(faces, W, H)))
         if best is None or ov < best[3]:
             best = (x, y, "center", ov, zone)
         if ov == 0:
             break
     return best
+
+
+def face_free_spot(bw, bh, faces, W, H, band):
+    """Never on a face (BiBi Dec 4 14:19): when the style's own spots all touch a face, scan the picture for a spot
+    that touches none (both sides, top to bottom), then the strip just under the picture (outside the movie
+    picture, so it can never cover a face). (x, y, align, overlap, zone) or None."""
+    margin = int(W * 0.05)
+    top, bot = band
+    boxes = person_boxes(faces, W, H)
+    xs = [margin // 2, int(W / 2 - bw / 2), W - bw - margin // 2]
+    step = max(12, int(bh / 3))
+    ys = list(range(int(top), int(max(top, bot - bh)) + 1, step)) or [int(top)]
+    for y in ys:
+        for x, align in zip(xs, ("left", "center", "right")):
+            box = (x + 12, y + 12, x + bw - 12, y + bh - 12)
+            if not any(_inter(box, pb) for pb in boxes):
+                return (x, y, align, 0, "facefree-scan")
+    y = int(max([bot + 8] + [pb[3] + 4 for pb in boxes]))
+    if y + bh <= H - 8:
+        x = int(W / 2 - bw / 2)
+        box = (x + 12, y + 12, x + bw - 12, y + bh - 12)
+        ov = int(sum(_inter(box, pb) for pb in boxes))
+        return (x, y, "center", ov, "under-picture")
+    return None
 
 
 def build_events(groups: list[dict], punch_i: int | None, pat: dict, dialogue_video: Path,
@@ -321,6 +397,21 @@ def build_events(groups: list[dict], punch_i: int | None, pat: dict, dialogue_vi
             x, y, align, ov, zone = place_center(bw, bh, pat, fset, main, W, H, band)
         else:
             x, y, align, ov, zone = place_beside(bw, bh, pat, n, fset, main, W, H, band, alt)
+        kk = k
+        while ov > 0:       # the style's spots touch a face: a face-free spot, smaller if needed - never on a face
+            spot = face_free_spot(bw, bh, fset, W, H, band)
+            if spot and spot[3] == 0:
+                x, y, align, ov, zone = spot
+                break
+            if kk < 0.6:
+                break
+            kk *= 0.88
+            items, color_i = style_items(g["words"], pat, size_h * kk, ci0, punch_i)
+            lines, bw, bh, pad = layout_block(items, pat["font"], pat["look"])
+            if pat.get("place") == "center":
+                x, y, align, ov, zone = place_center(bw, bh, pat, fset, main, W, H, band)
+            else:
+                x, y, align, ov, zone = place_beside(bw, bh, pat, n, fset, main, W, H, band, alt)
         if not main:
             alt += 1
         zones[zone.split("-")[0]] = zones.get(zone.split("-")[0], 0) + 1

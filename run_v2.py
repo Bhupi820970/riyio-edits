@@ -24,6 +24,7 @@ from pipeline_lib import dialogue_guard as DG
 from pipeline_lib import clip_reserve as CR
 from pipeline_lib import story
 from pipeline_lib import sourcing as SRC
+from pipeline_lib import song_quality as SQ
 
 # No-repeat clip ledger (pipeline_lib/clip_reserve.py, branch clip-state): every source video is reserved
 # the moment this run picks it (main clip and montage extras), used for good once the video renders,
@@ -674,6 +675,25 @@ def _prepare_conversation(c, sp, min_words):
             return moved
         print(f"CONVERSATION kept: quote not heard (overlap {ov:.0%}) but Whisper hears real speech of the "
               f"scene -> using Gemini's window: {tag}", flush=True)
+    # BiBi Dec 4 14:08: a conversation is ONE continuous run of real spoken lines. Speech split by long pauses
+    # (creature noises / music / silence between single words) is cut down to its real run of lines, or dropped
+    # when there are only fragments. Never a one-word scene with random sounds in between.
+    pt_rel = (c["punch_time"] - s) if (c["is_last"] and c.get("punch_time") is not None) else None
+    run_w, why = DG.pick_speech_run(words, max(DG.MIN_RUN_WORDS, min_words), keep_end=bool(c.get("_extend")),
+                                    punch_rel=pt_rel)
+    if run_w is None:
+        print("CONVERSATION dropped (not real spoken lines):", tag, why, flush=True)
+        return None
+    if run_w[0] is not words[0] or run_w[-1] is not words[-1]:
+        a = max(0.0, run_w[0]["s"] - 0.4)
+        b = min(run_w[-1]["e"] + (1.0 if c["is_last"] else 0.6), (e - s) + 1.0)
+        if b - a < story.CONV_MIN_S:
+            print("CONVERSATION dropped (spoken run shorter than a conversation):", tag, flush=True)
+            return None
+        print(f"CONVERSATION trimmed to its continuous spoken lines: {s:.1f}-{e:.1f}s -> {s + a:.1f}-{s + b:.1f}s "
+              f"({len(run_w)}/{len(words)} words)", flush=True)
+        words = [{**x, "s": x["s"] - a, "e": x["e"] - a} for x in run_w]
+        s, e = s + a, s + b
     if words[0]["s"] > MAX_LEAD:     # first spoken word within ~1s (no silent lead-in)
         sh = words[0]["s"] - 0.5
         s += sh
@@ -745,7 +765,7 @@ def extend_to_fit(order, srcs, min_words, target=None):
         add = min(cap, room, max(need + 1.0, 3.0))
         if add < 0.8:
             continue
-        c = {**r, "start": r["ds"] - add, "end": r["ds"] + r["win_end"], "quote": ""}
+        c = {**r, "start": r["ds"] - add, "end": r["ds"] + r["win_end"], "quote": "", "_extend": True}
         new = _prepare_conversation(c, srcs[r["src"]], min_words)
         if new and new["natural_len"] > r["natural_len"] + 0.5 and not other_scene(srcs[r["src"]], new["ds"], r):
             print(f"CONVERSATION extended: {r['place'] or '?'} {r['natural_len']:.1f}s -> {new['natural_len']:.1f}s "
@@ -777,6 +797,34 @@ def other_scene(sp, new_ds, r):
 
 
 MIN_MONTAGE_CUTS = 5
+def song_candidates(catalog, tags):
+    """Songs that may be offered at all: not a meme / ringtone / sound-effect title, not already measured as
+    ringtone-like (config/song_tags.json "ringtone"). Nothing is deleted - the file stays in the bank and the list."""
+    out = [x for x in catalog if not SQ.meme_title(x) and not (tags.get(x.get("file")) or {}).get("ringtone")]
+    skipped = sorted({x.get("file") for x in catalog} - {x.get("file") for x in out})
+    if skipped:
+        print("SONG skipped (meme / ringtone-like, file kept):", skipped, flush=True)
+    return out
+
+
+def song_sounds_ok(f, path, tags):
+    """Listen to the downloaded track once: a repeating high pure beep (phone ringtone / notification sound) never
+    ships. Verdict cached in config/song_tags.json (committed back), so the file is measured only once."""
+    t = tags.setdefault(f, {})
+    if "ringtone" not in t:
+        try:
+            bad, score = SQ.ringtone_like(path)
+        except Exception as e:
+            print("SONG ringtone check failed (song skipped):", f, repr(e)[:120], flush=True)
+            return False
+        t.update({"ringtone": bool(bad), "ringtone_score": score})
+        SM.save_tags(tags)
+    if t.get("ringtone"):
+        print("SONG", f, f"sounds like a ringtone (score {t.get('ringtone_score')}) -> next", flush=True)
+        return False
+    return True
+
+
 SONG_SHORTLIST = 20
 
 
@@ -841,6 +889,35 @@ def finalize_conversation(r, is_last, max_len=None):
         end = min(end, max(keep[-1]["e"] + 0.05, ws[len(keep)]["s"] - 0.03))
     r.update({"words": keep, "pidx": len(keep) - 1, "punch_s": None, "punch_e": None, "len": end})
     return r
+
+
+WHOOSH_LEAD_F = 6       # whoosh starts this many frames before the scene-change flash ...
+WHOOSH_FRAMES = 14      # ... and lasts this long (Remotion JuraijEdit)
+
+
+def sfx_frames(drop_frame, flash_frames, conv_from, order):
+    """(hit_frames, whoosh_frames). Exactly one hit, on the drop. One whoosh per scene-change flash (ref1 has one,
+    into conversation 2), starting after the previous conversation's last spoken word, never before it."""
+    whoosh = []
+    for f in flash_frames:
+        i = conv_from.index(f) if f in conv_from else -1
+        prev_end = 0
+        if i > 0 and order[i - 1].get("words"):
+            prev_end = conv_from[i - 1] + int(math.ceil(order[i - 1]["words"][-1]["e"] * FPS))
+        whoosh.append(min(f, max(f - WHOOSH_LEAD_F, prev_end)))
+    return [drop_frame], sorted(whoosh)
+
+
+def sfx_inside_speech(frames, length_f, conv_from, order):
+    """SFX frames whose sound overlaps a spoken word of any conversation (must be empty)."""
+    bad = []
+    for f in frames:
+        for i, r in enumerate(order):
+            for wd in r.get("words") or []:
+                a, b = conv_from[i] + wd["s"] * FPS, conv_from[i] + wd["e"] * FPS
+                if f < b - 0.5 and f + length_f > a + 0.5:
+                    bad.append((f, wd.get("word")))
+    return bad
 
 
 def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
@@ -953,8 +1030,9 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     mood = plan.get("mood") or "dark_hype"
     smood = SM.scene_mood(plan)
     catalog = SM.only_available(SM.load_catalog(), bank_assets())   # only songs really in the songs-bank
-    cat_mood = {x.get("file"): x.get("mood") for x in catalog}
     tags = SM.load_tags()
+    catalog = song_candidates(catalog, tags)        # no meme / ringtone-like tracks (files and lists untouched)
+    cat_mood = {x.get("file"): x.get("mood") for x in catalog}
     pool, song_pick = choose_song_pool(smood, catalog, tags, plan, info, lead, genre, order)
     print(f"SONG POOL scene_mood={smood} list={song_pick.get('list')}:", pool, flush=True)
     song = song_name = tl = None
@@ -962,9 +1040,11 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
         got = download_bank_song(f, Path("clips/song.mp3"))
         if not got:
             continue
+        if not song_sounds_ok(f, got, tags):
+            continue
         beats = detect_beats(got)
         if not (tags.get(f) or {}).get("bpm"):      # tag once, cached in config/song_tags.json (committed back)
-            tags[f] = SM.tag_entry(cat_mood.get(f) or "", _num(beats.get("tempo"), 0), None, beats.get("drop"))
+            tags[f] = {**(tags.get(f) or {}), **SM.tag_entry(cat_mood.get(f) or "", _num(beats.get("tempo"), 0), None, beats.get("drop"))}
             SM.save_tags(tags)
         if SM.tempo_fit(tags[f].get("bpm") or 0, smood) > 30:
             print("SONG", f, "tempo", tags[f].get("bpm"), f"off for {smood} -> next", flush=True)
@@ -1221,10 +1301,15 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
          "-c:a", "aac", "-b:a", "256k", str(assets_dir / "music.m4a")])
     make_sfx(assets_dir)
     wm_size = captions_mod.watermark_size("RIYIO", style.W, style.WM_FRAC)
-    # hit SFX on the drop + hero montage cuts; whoosh into each hero cut and into the first scene change (flash)
-    cut_starts = [dialogue_frames + sum(outro_lens[:j]) for j in range(len(outro_lens))]
-    hit_frames = sorted({drop_frame} | {cut_starts[i] for i, pk in enumerate(picks) if pk.get("hit") and i > 0})
-    whoosh_frames = sorted([max(0, f - 6) for f in hit_frames if f != drop_frame] + [max(0, f - 6) for f in flash_frames])
+    # SFX (BiBi Dec 4 14:08: "bich m alg alg sound", "koi chutiya sound n aani chaye"): ONE hit on the drop (the
+    # last punch word) and ONE whoosh into the first scene change, after conversation 1's last word. Nothing else:
+    # no hit / whoosh on montage cuts, never inside a spoken line.
+    hit_frames, whoosh_frames = sfx_frames(drop_frame, flash_frames, conv_from, order)
+    clash = sfx_inside_speech(whoosh_frames, WHOOSH_FRAMES, conv_from, order)
+    if clash:
+        print("SFX whoosh dropped (would sound over a spoken word):", clash, flush=True)
+        whoosh_frames = [f for f in whoosh_frames if f not in {c[0] for c in clash}]
+        clash = sfx_inside_speech(whoosh_frames, WHOOSH_FRAMES, conv_from, order)
 
     props = {
         "hook": hook,
@@ -1281,7 +1366,12 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
             "caption_text": DG.words_text(all_cap_words), "caption_dropped": all_dropped,
             "dialogue_quote": " / ".join(r["quote"] for r in order), "song_vocal_spans": srcs["main"]["sung"],
             "lyric_check": lyric_check,
-            "caption_style": f"{cap_style['id']} {cap_style['name']}"}
+            "caption_style": f"{cap_style['id']} {cap_style['name']}", "caption_style_id": cap_style["id"],
+            "conversation_speech": [{"words": len(r["words"]), "max_gap_s": round(DG.max_inner_gap(r["words"]), 2)}
+                                    for r in order],
+            "whoosh_s": [round(f / FPS, 3) for f in whoosh_frames], "sfx_in_speech": clash,
+            "caption_face_overlap": sum(int(ev.get("overlap") or 0) for r in order for ev in r["captions"]),
+            "song_meme": SQ.meme_title(song_meta), "song_ringtone": bool((tags.get(song_name) or {}).get("ringtone"))}
     Path("plan.json").write_text(json.dumps(meta, indent=2, default=str))
     print("PLAN", json.dumps({k: meta.get(k) for k in ("genre", "scene", "punch", "punch_s", "drop_s", "intro_s",
                                                   "dialogue_start_s", "montage_start_s", "first_word_s", "song",
@@ -1931,6 +2021,30 @@ def story_checks(pl):
     return bad
 
 
+def quality_checks(pl):
+    """Local checks for the How to Train Your Dragon mistake (run 47290970787, BiBi Dec 4 14:08). Any hit fails QC:
+    a conversation that is not one continuous run of real spoken lines (one-word fragments with noise between
+    them), more than the one drop hit, a whoosh that is not a scene change or sounds over a spoken word, a
+    meme / ringtone-like song."""
+    bad = []
+    for i, cs in enumerate(pl.get("conversation_speech") or []):
+        if int(_num(cs.get("words"), 0)) < DG.MIN_RUN_WORDS:
+            bad.append(f"conversation {i + 1} has only {cs.get('words')} spoken word(s) (not a real line)")
+        if _num(cs.get("max_gap_s"), 0) > DG.MAX_SPEECH_GAP_S + 0.25:
+            bad.append(f"conversation {i + 1} has {cs.get('max_gap_s')}s without speech between its words")
+    if int(_num(pl.get("hit_cuts"), 0)) > 1:
+        bad.append(f"{pl.get('hit_cuts')} hit SFX (only the drop may have one)")
+    if len(pl.get("whoosh_s") or []) > len(pl.get("scene_change_flash_s") or []):
+        bad.append("whoosh SFX outside the scene change")
+    if pl.get("sfx_in_speech"):
+        bad.append(f"SFX over spoken words: {pl['sfx_in_speech']}")
+    if int(_num(pl.get("caption_face_overlap"), 0)) > 0:
+        bad.append(f"a caption covers a face ({pl.get('caption_face_overlap')} px)")
+    if pl.get("song_meme") or pl.get("song_ringtone"):
+        bad.append(f"song {pl.get('song')} is a meme / ringtone-like track")
+    return bad
+
+
 def trim_video(src, dest, trim_start, trim_end):
     d = probe_duration(src)
     ts = max(0.0, min(trim_start, d / 3))
@@ -1986,6 +2100,8 @@ def main():
     ctx = build_with_candidates(tried, used_urls, demo)
     if (ctx.get("plan") or {}).get("song"):
         SM.mark_used(ctx["plan"]["song"])          # no-repeat song rotation (config/used_songs.json)
+    if (ctx.get("plan") or {}).get("caption_style_id") and not os.environ.get("CAPTION_STYLE", "").strip():
+        captions_mod.mark_style_used(ctx["plan"]["caption_style_id"])   # 16-style no-repeat cycle
     draft = ctx["draft"]
 
     verdict = None
@@ -2035,6 +2151,14 @@ def main():
         if abs(_num(pl.get("drop_s"), 0) - _num(pl.get("punch_s"), -9)) > 0.05:
             local.append("drop not on the punch word")
         local += story_checks(pl)
+        local += quality_checks(pl)
+        try:
+            tone, tone_sc = SQ.ringtone_like(draft, max(0.0, _num(pl.get("drop_s"), 0) - 0.5))
+        except Exception as e:
+            tone, tone_sc = False, None
+            print("QC ringtone check error:", repr(e)[:120], flush=True)
+        if tone:
+            local.append(f"ending sounds like a ringtone (high repeating beep, score {tone_sc})")
         if pl.get("lyric_check"):
             local.append(f"captions look like song lyrics: {pl['lyric_check']}")
         if verdict.get("captions_lyrics"):

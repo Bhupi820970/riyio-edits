@@ -183,7 +183,7 @@ def test_run_wires_story_props():
     for k in ('"scenes": scenes', '"sceneFlashFrames": flash_frames', '"introClips": []',
               "plan_story_timeline(", 'mode="dialogue"', "story.arrange(", "whoosh_frames"):
         assert k in RUN, k
-    assert "flash_frames]" in RUN          # a whoosh leads into the scene change flash
+    assert "sfx_frames(drop_frame, flash_frames" in RUN    # a whoosh leads into the scene change flash only
     assert "plan_timeline(" not in RUN.replace("plan_story_timeline(", "")
 
 

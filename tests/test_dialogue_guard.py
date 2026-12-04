@@ -103,7 +103,7 @@ def test_qc_fails_on_lyric_captions(monkeypatch):
 
 def test_reference_caption_look_and_placement(monkeypatch):
     monkeypatch.delenv("CAPTION_STYLE", raising=False)
-    st = C.pick_style("dark_hype", "x")
+    st = C.STYLES["R00"]                               # R00 is one of the 16 rotating styles now
     assert st["id"] == "R00" and st["font"] == "playfair" and st["look"] == "glow" and st["place"] == "center"
     face = (0.40, 0.30, 0.60, 0.45)                   # speaker centred, like ref1/ref2 close-ups
     band = (140, 1290)

@@ -82,6 +82,10 @@ Rules:
   after its last word; opening ones 4-25s, the last one 6-30s; all together about 28-50 seconds (a single real
   conversation may be shorter, 8-30s: never pad it with another scene). Never start
   before 15.0s if the clip is longer than 60s (skip YouTube intros / "Subscribe" / "Available in 4K" cards).
+- A conversation is CONTINUOUS speech: real full lines going back and forth, never single words separated by
+  long stretches of animal / creature noises, action sounds, music or silence (no pause over ~3s inside it).
+  A scene where the lead says one word, then nothing for many seconds, then one word is NOT a conversation:
+  leave it out (reject=true if the clip has no such continuous spoken exchange).
 - object: only when they talk about a visible thing (a car, a watch, a gun) and it is clearly shown somewhere;
   list_items: only when a character lists things one by one (the edit cuts to the listener's reaction on each);
   reaction_shots: 2-6 moments where the listener's face is on screen.
@@ -205,6 +209,8 @@ hard phonk / rock drop; a punchline -> a drop or bouncy hit that lands as the jo
 title / lyrics theme fits the moment. Do not pick a song whose mood fights the scene. "style" tells you phonk /
 instrumental / vocal: phonk and instrumental tracks (film scores, piano, ambient) are used a lot in these edits and
 an instrumental never fights the dialogue - pick one when it suits THIS video, but nothing is forced.
+Pick the BEST, most famous, most fitting track - a real song people know from top edits. Never a meme / joke beat,
+a "goofy" sound, a ringtone-like or notification-like beep melody, a sound effect or a toy / cartoon jingle.
 Return ONLY JSON: {{"order": ["<file of your best pick>", "<2nd>", "<3rd>", ...up to 6 files from the candidates],
 "why": "<one short line>"}}"""
 

@@ -111,6 +111,53 @@ def speech_reasons(words: list[dict], window_len: float, min_words: int = 4) -> 
     return []
 
 
+# BiBi Dec 4 14:08 (run 47290970787, How to Train Your Dragon): a 29.7s "conversation" had only 7 words -
+# "Chief" ... 4.5s ... "I don't have any more" ... 21.7s of dragon noises ... "Thanks". It passed the old density
+# floor (7 words / 31s = 0.23 > 0.2) and looked like one word, random sounds, one word. A scene must be REAL spoken
+# lines: speech is cut into runs at every pause longer than MAX_SPEECH_GAP_S, and a conversation is only the one
+# run that carries real lines (enough words); one-word fragments with noise / music between them are never a scene.
+MAX_SPEECH_GAP_S = 3.0       # longer silence / non-speech inside a conversation = not one continuous exchange
+MIN_RUN_WORDS = 5            # a usable conversation run has at least this many spoken words
+
+
+def speech_runs(words: list[dict], max_gap: float = MAX_SPEECH_GAP_S) -> list[list[dict]]:
+    """Words split into continuous speech runs (a new run after every pause > max_gap seconds)."""
+    runs: list[list[dict]] = []
+    for w in words:
+        if runs and w["s"] - runs[-1][-1]["e"] <= max_gap:
+            runs[-1].append(w)
+        else:
+            runs.append([w])
+    return runs
+
+
+def pick_speech_run(words: list[dict], min_words: int = MIN_RUN_WORDS, keep_end: bool = False,
+                    punch_rel: float | None = None, max_gap: float = MAX_SPEECH_GAP_S):
+    """(run, reason). The continuous spoken run to use as the conversation, or (None, why) when there is only
+    fragments. keep_end: the run that ends the window (an extension keeps its own last lines). Otherwise the run
+    holding the punch moment when it is a real run, else the run with the most words (later wins a tie)."""
+    runs = speech_runs(words, max_gap)
+    if not runs:
+        return None, "no speech"
+    sizes = [len(r) for r in runs]
+    if keep_end:
+        r = runs[-1]
+        return (r, "") if len(r) >= min_words else (None, f"last lines are a fragment ({sizes} words per run)")
+    good = [r for r in runs if len(r) >= min_words]
+    if not good:
+        return None, f"only fragments of speech ({sizes} words per run, pauses > {max_gap:.0f}s between them)"
+    if punch_rel is not None:
+        hit = [r for r in good if r[0]["s"] - 0.5 <= punch_rel <= r[-1]["e"] + 1.0]
+        if hit:
+            return hit[-1], ""
+    best = max(len(r) for r in good)
+    return [r for r in good if len(r) == best][-1], ""
+
+
+def max_inner_gap(words: list[dict]) -> float:
+    return max((b["s"] - a["e"] for a, b in zip(words, words[1:])), default=0.0)
+
+
 def locate_quote(words: list[dict], quote: str, length: float) -> tuple[float, float] | None:
     """Where in a longer transcription Gemini's quoted line really is: (start s relative to the words, overlap)
     of the `length`-second stretch whose words cover most of the quote's content words. None = no usable quote."""

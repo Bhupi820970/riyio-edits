@@ -177,12 +177,16 @@ jobs:
       - name: Save learned blocklist + used links
         if: always() && github.ref == 'refs/heads/main'
         run: |
-          touch config/used_songs.json && touch inbox/x_requests.json && git add inbox/x_requests.json config/rejected_channels.json links/used.txt config/song_tags.json config/shot_library.json config/used_songs.json
+          # identity for the commit AND the rebase in the retry loop (run 47290970787: the rebase had no identity,
+          # so used songs / tags were never saved and the no-repeat rotations did not persist)
+          git config user.name bibi-bot && git config user.email bot@users.noreply.github.com
+          touch config/used_songs.json config/used_caption_styles.json && touch inbox/x_requests.json && git add inbox/x_requests.json config/rejected_channels.json links/used.txt config/song_tags.json config/shot_library.json config/used_songs.json config/used_caption_styles.json
           if ! git diff --cached --quiet; then
             git -c user.name=bibi-bot -c user.email=bot@users.noreply.github.com commit -m "chore: riyio run ${{ github.run_number }} learned channels / used links / song tags / shot library"
             for i in 1 2 3; do
               git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && break
               echo "push retry $i failed, waiting"
+              git rebase --abort 2>/dev/null || git cherry-pick --abort 2>/dev/null || true
               sleep 5
             done
           fi
