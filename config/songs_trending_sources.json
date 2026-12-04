@@ -1,0 +1,1010 @@
+{
+ "note": "Songs added Dec 4 2026 because trending YouTube Shorts actually use them. Evidence: the clipmusic.ai song page lists the YouTube Shorts it matched to the track (vertical 9:16, youtube.com/shorts/<id> resolves). 'list' = the genre list it was added for.",
+ "songs": [
+  {
+   "file": "emotional_61.mp3",
+   "list": "emotional",
+   "title": "Камин",
+   "artist": "EMIN & JONY",
+   "shorts": [
+    "https://www.youtube.com/shorts/brgvXhFzMrY",
+    "https://www.youtube.com/shorts/j_zhNL3fSoc",
+    "https://www.youtube.com/shorts/4YwHjjuh_XY"
+   ],
+   "source": "https://clipmusic.ai/song/kamin-emin-jony-2s9wrlk",
+   "used_in": [
+    "Sad & emotional",
+    "Edits & montages",
+    "Movie & TV clips",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "453.9M"
+  },
+  {
+   "file": "emotional_62.mp3",
+   "list": "emotional",
+   "title": "Golden Brown",
+   "artist": "The Stranglers",
+   "shorts": [
+    "https://www.youtube.com/shorts/ksDcSW7ymNg",
+    "https://www.youtube.com/shorts/2CJBDDH19tE",
+    "https://www.youtube.com/shorts/D-Q4Ev5BKcQ"
+   ],
+   "source": "https://clipmusic.ai/song/golden-brown-the-stranglers-ppzrrmp",
+   "used_in": [
+    "Edits & montages",
+    "Sad & emotional",
+    "Anime",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "239.6M"
+  },
+  {
+   "file": "emotional_63.mp3",
+   "list": "emotional",
+   "title": "On The Nature Of Daylight",
+   "artist": "Max Richter",
+   "shorts": [
+    "https://www.youtube.com/shorts/3VR-ElCXbdM",
+    "https://www.youtube.com/shorts/40zjFXi_v9A"
+   ],
+   "source": "https://clipmusic.ai/song/on-the-nature-of-daylight-max-richter-louisa-fuller-natalia-bonner-john-metcalfe-philip-sheppard-chris-worsey-cn8d9l9",
+   "used_in": [
+    "Movie & TV clips",
+    "Anime",
+    "Gaming",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "151.5M"
+  },
+  {
+   "file": "emotional_64.mp3",
+   "list": "emotional",
+   "title": "I Can't Handle Change",
+   "artist": "Roar",
+   "shorts": [
+    "https://www.youtube.com/shorts/Y1WcAohZLRI",
+    "https://www.youtube.com/shorts/han1PirvBzA"
+   ],
+   "source": "https://clipmusic.ai/song/i-cant-handle-change-roar-otcmi4c",
+   "used_in": [
+    "Edits & montages",
+    "Gaming",
+    "Sad & emotional",
+    "Anime"
+   ],
+   "plays_of_matched_clips": "103.4M"
+  },
+  {
+   "file": "emotional_65.mp3",
+   "list": "emotional",
+   "title": "Cowpoke",
+   "artist": "Isaiah Sheffield",
+   "shorts": [
+    "https://www.youtube.com/shorts/4yspSBL471c"
+   ],
+   "source": "https://clipmusic.ai/song/cowpoke-isaiah-sheffield-cvqcra7",
+   "used_in": [
+    "Edits & montages",
+    "Sad & emotional",
+    "Anime",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "67.7M"
+  },
+  {
+   "file": "emotional_66.mp3",
+   "list": "emotional",
+   "title": "Kalam Eneih",
+   "artist": "Sherine",
+   "shorts": [
+    "https://www.youtube.com/shorts/M7TBuvwTK9c",
+    "https://www.youtube.com/shorts/lBqu6XbdmYM"
+   ],
+   "source": "https://clipmusic.ai/song/kalam-eneih-sherine-lgxjr3r",
+   "used_in": [
+    "Edits & montages",
+    "Sad & emotional",
+    "Anime"
+   ],
+   "plays_of_matched_clips": "45.8M"
+  },
+  {
+   "file": "emotional_67.mp3",
+   "list": "emotional",
+   "title": "Jacob and the Stone",
+   "artist": "Emile Mosseri",
+   "shorts": [
+    "https://www.youtube.com/shorts/DRsxt12pAv8",
+    "https://www.youtube.com/shorts/FkngrBvupyc",
+    "https://www.youtube.com/shorts/c7oxD4zbx9E"
+   ],
+   "source": "https://clipmusic.ai/song/jacob-and-the-stone-emile-mosseri-t8gsxjb",
+   "used_in": [],
+   "plays_of_matched_clips": "64.6M"
+  },
+  {
+   "file": "emotional_68.mp3",
+   "list": "emotional",
+   "title": "One More Light",
+   "artist": "LINKIN PARK",
+   "shorts": [
+    "https://www.youtube.com/shorts/aiU_tk8DcVo"
+   ],
+   "source": "https://clipmusic.ai/song/one-more-light-linkin-park-pdj9eab",
+   "used_in": [],
+   "plays_of_matched_clips": "53.0M"
+  },
+  {
+   "file": "romance_61.mp3",
+   "list": "romance",
+   "title": "Love Me Not",
+   "artist": "Ravyn Lenae",
+   "shorts": [
+    "https://www.youtube.com/shorts/Qq1Z14c_RyQ",
+    "https://www.youtube.com/shorts/Vs7Xn2VZeVw",
+    "https://www.youtube.com/shorts/MCBoNOmeSjM"
+   ],
+   "source": "https://clipmusic.ai/song/love-me-not-ravyn-lenae-a4sfibo",
+   "used_in": [
+    "Edits & montages",
+    "Sports",
+    "Anime",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "114.2M"
+  },
+  {
+   "file": "romance_62.mp3",
+   "list": "romance",
+   "title": "Washing Machine Heart",
+   "artist": "Mitski",
+   "shorts": [
+    "https://www.youtube.com/shorts/TfTTp3OxzL8",
+    "https://www.youtube.com/shorts/Mfc0syPTjJI"
+   ],
+   "source": "https://clipmusic.ai/song/washing-machine-heart-mitski-5uyoyf6",
+   "used_in": [
+    "Anime",
+    "Edits & montages",
+    "Gaming",
+    "Movie & TV clips"
+   ],
+   "plays_of_matched_clips": "223.0M"
+  },
+  {
+   "file": "romance_63.mp3",
+   "list": "romance",
+   "title": "back to friends",
+   "artist": "sombr",
+   "shorts": [
+    "https://www.youtube.com/shorts/PCn0y8cy9xI",
+    "https://www.youtube.com/shorts/bKDfpiAI6mg",
+    "https://www.youtube.com/shorts/593FNY7RN50"
+   ],
+   "source": "https://clipmusic.ai/song/back-to-friends-sombr-3j8svd7",
+   "used_in": [
+    "Cars & bikes"
+   ],
+   "plays_of_matched_clips": "99.6M"
+  },
+  {
+   "file": "romance_64.mp3",
+   "list": "romance",
+   "title": "Cinnamon Girl",
+   "artist": "Lana Del Rey",
+   "shorts": [
+    "https://www.youtube.com/shorts/ZW1nnfWTjYU",
+    "https://www.youtube.com/shorts/g8hKhOa3b0k"
+   ],
+   "source": "https://clipmusic.ai/song/cinnamon-girl-lana-del-rey-o1hk0le",
+   "used_in": [
+    "Sports",
+    "Edits & montages",
+    "Gaming",
+    "Travel & aesthetic"
+   ],
+   "plays_of_matched_clips": "56.3M"
+  },
+  {
+   "file": "romance_65.mp3",
+   "list": "romance",
+   "title": "Stereo Love",
+   "artist": "Edward Maya & Vika Jigulina",
+   "shorts": [
+    "https://www.youtube.com/shorts/7nNC2WR_ZTo",
+    "https://www.youtube.com/shorts/tSn6OPVbvCY"
+   ],
+   "source": "https://clipmusic.ai/song/stereo-love-edward-maya-vika-jigulina-ax1ux6p",
+   "used_in": [
+    "Edits & montages",
+    "Anime",
+    "Comedy & memes",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "109.9M"
+  },
+  {
+   "file": "romance_66.mp3",
+   "list": "romance",
+   "title": "Est-ce que tu m'aimes ? (Pilule Bleue)",
+   "artist": "GIMS",
+   "shorts": [
+    "https://www.youtube.com/shorts/frayMM4kxkE",
+    "https://www.youtube.com/shorts/6FPV7cJPpas"
+   ],
+   "source": "https://clipmusic.ai/song/est-ce-que-tu-maimes-pilule-bleue-gims-vk4s4p5",
+   "used_in": [
+    "Edits & montages",
+    "Anime"
+   ],
+   "plays_of_matched_clips": "41.2M"
+  },
+  {
+   "file": "romance_67.mp3",
+   "list": "romance",
+   "title": "Let Go (feat. Veronika Redd)",
+   "artist": "Ark Patrol",
+   "shorts": [
+    "https://www.youtube.com/shorts/h822c3fp6Ok",
+    "https://www.youtube.com/shorts/lSSFA958gPU"
+   ],
+   "source": "https://clipmusic.ai/song/let-go-feat-veronika-redd-ark-patrol-g9wg6lf",
+   "used_in": [
+    "Travel & aesthetic",
+    "Edits & montages",
+    "Anime",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "131.5M"
+  },
+  {
+   "file": "dark_61.mp3",
+   "list": "dark",
+   "title": "Me and the Devil",
+   "artist": "Soap&Skin",
+   "shorts": [
+    "https://www.youtube.com/shorts/yukKoFJr_4w",
+    "https://www.youtube.com/shorts/bQNiz1Dxkik",
+    "https://www.youtube.com/shorts/f0HOCmenJAk"
+   ],
+   "source": "https://clipmusic.ai/song/me-and-the-devil-soap-skin-azh1mcv",
+   "used_in": [
+    "Anime",
+    "Sports",
+    "Edits & montages",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "223.7M"
+  },
+  {
+   "file": "dark_62.mp3",
+   "list": "dark",
+   "title": "I'm God",
+   "artist": "Clams Casino & Imogen Heap",
+   "shorts": [
+    "https://www.youtube.com/shorts/4-qeYMGkOgQ",
+    "https://www.youtube.com/shorts/Vy6JRbpu-zI",
+    "https://www.youtube.com/shorts/q5kYnlPwR3E"
+   ],
+   "source": "https://clipmusic.ai/song/im-god-clams-casino-imogen-heap-n0zgqb3",
+   "used_in": [
+    "Movie & TV clips",
+    "Edits & montages",
+    "Comedy & memes",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "768.6M"
+  },
+  {
+   "file": "dark_63.mp3",
+   "list": "dark",
+   "title": "In This Shirt",
+   "artist": "The Irrepressibles",
+   "shorts": [
+    "https://www.youtube.com/shorts/oBku5KwOSsQ",
+    "https://www.youtube.com/shorts/1Myc3WxaLns",
+    "https://www.youtube.com/shorts/lzGWbkcXdbI"
+   ],
+   "source": "https://clipmusic.ai/song/in-this-shirt-the-irrepressibles-02psjtw",
+   "used_in": [
+    "Edits & montages",
+    "Movie & TV clips",
+    "Gaming",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "225.7M"
+  },
+  {
+   "file": "dark_64.mp3",
+   "list": "dark",
+   "title": "Six Days",
+   "artist": "DJ Shadow",
+   "shorts": [
+    "https://www.youtube.com/shorts/emAcdiDd5Zc",
+    "https://www.youtube.com/shorts/H9A2IZoePA0",
+    "https://www.youtube.com/shorts/4BT5xrZhjqA"
+   ],
+   "source": "https://clipmusic.ai/song/six-days-dj-shadow-i8s4mgx",
+   "used_in": [
+    "Cars & bikes"
+   ],
+   "plays_of_matched_clips": "188.4M"
+  },
+  {
+   "file": "dark_65.mp3",
+   "list": "dark",
+   "title": "Everything In Its Right Place",
+   "artist": "Radiohead",
+   "shorts": [
+    "https://www.youtube.com/shorts/96c3bfXT1-8",
+    "https://www.youtube.com/shorts/ofaRiR_ERKI",
+    "https://www.youtube.com/shorts/Ef6oRc-evjQ"
+   ],
+   "source": "https://clipmusic.ai/song/everything-in-its-right-place-radiohead-slwaq29",
+   "used_in": [
+    "Gaming",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "197.6M"
+  },
+  {
+   "file": "dark_66.mp3",
+   "list": "dark",
+   "title": "Moonlight",
+   "artist": "XXXTENTACION",
+   "shorts": [
+    "https://www.youtube.com/shorts/JvKligmKf6Y"
+   ],
+   "source": "https://clipmusic.ai/song/moonlight-xxxtentacion-ucv5yl6",
+   "used_in": [
+    "Edits & montages",
+    "Gaming",
+    "Sports",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "51.0M"
+  },
+  {
+   "file": "dark_67.mp3",
+   "list": "dark",
+   "title": "Ride Or Die, Pt. 2 (feat. Villano Antillano & Tokischa)",
+   "artist": "Sevdaliza",
+   "shorts": [
+    "https://www.youtube.com/shorts/D1u720BXgek",
+    "https://www.youtube.com/shorts/IOkF4wQByJ4",
+    "https://www.youtube.com/shorts/MxBCdT7UN-M"
+   ],
+   "source": "https://clipmusic.ai/song/ride-or-die-pt-2-feat-villano-antillano-tokischa-sevdaliza-j3tvxtk",
+   "used_in": [
+    "Edits & montages",
+    "Movie & TV clips",
+    "Anime",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "87.8M"
+  },
+  {
+   "file": "epic_61.mp3",
+   "list": "epic",
+   "title": "Purpose Is Glorious",
+   "artist": "Natalie Holt",
+   "shorts": [
+    "https://www.youtube.com/shorts/2T3TDmJQ4HQ"
+   ],
+   "source": "https://clipmusic.ai/song/purpose-is-glorious-natalie-holt-3ntxsxd",
+   "used_in": [
+    "Edits & montages",
+    "Movie & TV clips",
+    "Gaming",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "31.0M"
+  },
+  {
+   "file": "epic_62.mp3",
+   "list": "epic",
+   "title": "Mortals (feat. Laura Brehm)",
+   "artist": "Warriyo",
+   "shorts": [
+    "https://www.youtube.com/shorts/1YlZ6UdRm8U",
+    "https://www.youtube.com/shorts/Df8CsoeQQ6k",
+    "https://www.youtube.com/shorts/l_U_DI7CTjE"
+   ],
+   "source": "https://clipmusic.ai/song/mortals-feat-laura-brehm-warriyo-0m8zse3",
+   "used_in": [
+    "Gaming",
+    "Sports",
+    "Gym & fitness"
+   ],
+   "plays_of_matched_clips": "107.9M"
+  },
+  {
+   "file": "epic_63.mp3",
+   "list": "epic",
+   "title": "Dernière Danse",
+   "artist": "Indila",
+   "shorts": [
+    "https://www.youtube.com/shorts/XfTfkbfvUoM",
+    "https://www.youtube.com/shorts/p9bKPZlnuoc",
+    "https://www.youtube.com/shorts/xjHZ6TUSCGU"
+   ],
+   "source": "https://clipmusic.ai/song/derniere-danse-indila-r0i944i",
+   "used_in": [
+    "Anime",
+    "Edits & montages",
+    "Gaming",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "40.3M"
+  },
+  {
+   "file": "epic_64.mp3",
+   "list": "epic",
+   "title": "Ainsi Bas La Vida",
+   "artist": "Indila",
+   "shorts": [
+    "https://www.youtube.com/shorts/HKFUxDB6kdM",
+    "https://www.youtube.com/shorts/zZ9UP70bsAs"
+   ],
+   "source": "https://clipmusic.ai/song/ainsi-bas-la-vida-indila-rn6hlbl",
+   "used_in": [
+    "Edits & montages",
+    "Gaming",
+    "Anime",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "61.4M"
+  },
+  {
+   "file": "epic_65.mp3",
+   "list": "epic",
+   "title": "Sixième Mouvement",
+   "artist": "Yves Nord",
+   "shorts": [
+    "https://www.youtube.com/shorts/w9tqdnPcYF8"
+   ],
+   "source": "https://clipmusic.ai/song/sixieme-mouvement-yves-nord-gn09xa0",
+   "used_in": [
+    "Sports",
+    "Edits & montages",
+    "Anime"
+   ],
+   "plays_of_matched_clips": "58.2M"
+  },
+  {
+   "file": "epic_66.mp3",
+   "list": "epic",
+   "title": "Disposal Unit (Imperium Mix)",
+   "artist": "Jesper Kyd",
+   "shorts": [
+    "https://www.youtube.com/shorts/qTxCet0gaZg",
+    "https://www.youtube.com/shorts/eTKOqTxoEYQ",
+    "https://www.youtube.com/shorts/XtrSDXYscF4"
+   ],
+   "source": "https://clipmusic.ai/song/disposal-unit-imperium-mix-jesper-kyd-3tjpjyq",
+   "used_in": [
+    "Gaming",
+    "Edits & montages",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "102.6M"
+  },
+  {
+   "file": "hype_61.mp3",
+   "list": "hype",
+   "title": "WE ON GO",
+   "artist": "BIA",
+   "shorts": [
+    "https://www.youtube.com/shorts/HoOb0JottE8",
+    "https://www.youtube.com/shorts/onkUEWEflEQ",
+    "https://www.youtube.com/shorts/Wh3zjpW9XTc"
+   ],
+   "source": "https://clipmusic.ai/song/we-on-go-bia-5x7sgib",
+   "used_in": [
+    "Edits & montages",
+    "Gaming",
+    "Sports",
+    "Anime"
+   ],
+   "plays_of_matched_clips": "166.1M"
+  },
+  {
+   "file": "hype_62.mp3",
+   "list": "hype",
+   "title": "Gata Only",
+   "artist": "FloyyMenor & Cris MJ",
+   "shorts": [
+    "https://www.youtube.com/shorts/EeMOPSeC4X4",
+    "https://www.youtube.com/shorts/lq-RR3Jf584",
+    "https://www.youtube.com/shorts/g-zemFHserA"
+   ],
+   "source": "https://clipmusic.ai/song/gata-only-floyymenor-cris-mj-ne8wm71",
+   "used_in": [
+    "Cars & bikes",
+    "Edits & montages",
+    "Gaming",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "147.0M"
+  },
+  {
+   "file": "hype_63.mp3",
+   "list": "hype",
+   "title": "Freed From Desire",
+   "artist": "Gala",
+   "shorts": [
+    "https://www.youtube.com/shorts/7J_T-gPX4G0",
+    "https://www.youtube.com/shorts/zrxfrYLnzpQ",
+    "https://www.youtube.com/shorts/WXLuA-GUhyo"
+   ],
+   "source": "https://clipmusic.ai/song/freed-from-desire-gala-mi8wmpv",
+   "used_in": [
+    "Sports",
+    "Edits & montages",
+    "Gaming",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "49.7M"
+  },
+  {
+   "file": "hype_64.mp3",
+   "list": "hype",
+   "title": "Royalty",
+   "artist": "Egzod, Maestro Chives & Neoni",
+   "shorts": [
+    "https://www.youtube.com/shorts/E6pXemDtzsc",
+    "https://www.youtube.com/shorts/JlWcUksz2pM",
+    "https://www.youtube.com/shorts/6Tyfzzzv-0s"
+   ],
+   "source": "https://clipmusic.ai/song/royalty-egzod-maestro-chives-neoni-picx592",
+   "used_in": [
+    "Sports",
+    "Gaming",
+    "Edits & montages",
+    "Gym & fitness"
+   ],
+   "plays_of_matched_clips": "189.5M"
+  },
+  {
+   "file": "hype_65.mp3",
+   "list": "hype",
+   "title": "God Mode",
+   "artist": "Asap Vision",
+   "shorts": [
+    "https://www.youtube.com/shorts/GPr3abTpp28",
+    "https://www.youtube.com/shorts/9LBT74fHs3g",
+    "https://www.youtube.com/shorts/Y9dX3gs1opQ"
+   ],
+   "source": "https://clipmusic.ai/song/god-mode-asap-vision-fsvnwks",
+   "used_in": [
+    "Movie & TV clips",
+    "Edits & montages",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "165.5M"
+  },
+  {
+   "file": "hype_66.mp3",
+   "list": "hype",
+   "title": "NO BATIDÃO",
+   "artist": "ZXKAI & slxughter",
+   "shorts": [
+    "https://www.youtube.com/shorts/BVCcoT1oewk",
+    "https://www.youtube.com/shorts/rCHgmmFA2tw",
+    "https://www.youtube.com/shorts/Jia1tLYHz6o"
+   ],
+   "source": "https://clipmusic.ai/song/no-batidao-zxkai-slxughter-kjdipcv",
+   "used_in": [
+    "Comedy & memes",
+    "Edits & montages",
+    "Dance",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "27.7M"
+  },
+  {
+   "file": "hype_67.mp3",
+   "list": "hype",
+   "title": "AURA",
+   "artist": "Ogryzek",
+   "shorts": [
+    "https://www.youtube.com/shorts/oB6KAQKDLsY",
+    "https://www.youtube.com/shorts/V7YcgkQxBG4",
+    "https://www.youtube.com/shorts/iRl209ojBr8"
+   ],
+   "source": "https://clipmusic.ai/song/aura-ogryzek-tv2xqzz",
+   "used_in": [
+    "Comedy & memes",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "53.4M"
+  },
+  {
+   "file": "hype_68.mp3",
+   "list": "hype",
+   "title": "Better Off Alone",
+   "artist": "Alice Deejay",
+   "shorts": [
+    "https://www.youtube.com/shorts/cWhW8WHnEpY",
+    "https://www.youtube.com/shorts/stxGOzQPlNY",
+    "https://www.youtube.com/shorts/RjZ2CZKaWF0"
+   ],
+   "source": "https://clipmusic.ai/song/better-off-alone-alice-deejay-sy9ugro",
+   "used_in": [
+    "Edits & montages",
+    "Gaming",
+    "Sports",
+    "Travel & aesthetic"
+   ],
+   "plays_of_matched_clips": "57.4M"
+  },
+  {
+   "file": "hype_69.mp3",
+   "list": "hype",
+   "title": "Sua Amiga Vou Pegar",
+   "artist": "MC Lan",
+   "shorts": [
+    "https://www.youtube.com/shorts/hofd1ZA-Whc",
+    "https://www.youtube.com/shorts/kNzY-0uZbPQ",
+    "https://www.youtube.com/shorts/zirnCB2-_y0"
+   ],
+   "source": "https://clipmusic.ai/song/sua-amiga-vou-pegar-mc-lan-rgfrp4c",
+   "used_in": [
+    "Gaming",
+    "Edits & montages",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "90.4M"
+  },
+  {
+   "file": "aggressive_61.mp3",
+   "list": "aggressive",
+   "title": "RAGING WOLF",
+   "artist": "Sematary",
+   "shorts": [
+    "https://www.youtube.com/shorts/3pmiVr74zVw",
+    "https://www.youtube.com/shorts/Yjas2roc8Is",
+    "https://www.youtube.com/shorts/x4mClZUb2XM"
+   ],
+   "source": "https://clipmusic.ai/song/raging-wolf-sematary-prciudc",
+   "used_in": [
+    "Edits & montages",
+    "Sports",
+    "Gaming",
+    "Movie & TV clips"
+   ],
+   "plays_of_matched_clips": "58.4M"
+  },
+  {
+   "file": "aggressive_62.mp3",
+   "list": "aggressive",
+   "title": "Transgender",
+   "artist": "Crystal Castles",
+   "shorts": [
+    "https://www.youtube.com/shorts/rJmRf24-GrQ",
+    "https://www.youtube.com/shorts/ZUUyLE2J5PQ",
+    "https://www.youtube.com/shorts/XZQ37YFMfJc"
+   ],
+   "source": "https://clipmusic.ai/song/transgender-crystal-castles-77fe9g9",
+   "used_in": [
+    "Gaming",
+    "Edits & montages",
+    "Movie & TV clips",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "148.6M"
+  },
+  {
+   "file": "aggressive_63.mp3",
+   "list": "aggressive",
+   "title": "FREAKED OUT",
+   "artist": "Fat Papi & prodshushy",
+   "shorts": [
+    "https://www.youtube.com/shorts/CQ2wC-XlCKg",
+    "https://www.youtube.com/shorts/cO3c4hSk1h4"
+   ],
+   "source": "https://clipmusic.ai/song/freaked-out-fat-papi-prodshushy-5ra3qom",
+   "used_in": [
+    "Edits & montages",
+    "Gaming",
+    "Anime",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "142.4M"
+  },
+  {
+   "file": "aggressive_64.mp3",
+   "list": "aggressive",
+   "title": "MONTAGEM ALQUIMIA",
+   "artist": "h6itam, n7san7os & Mc Menor Do Alvorada",
+   "shorts": [
+    "https://www.youtube.com/shorts/JplUlRMzaxQ",
+    "https://www.youtube.com/shorts/UxegpAKLo4g",
+    "https://www.youtube.com/shorts/_KAcMr1Ewls"
+   ],
+   "source": "https://clipmusic.ai/song/montagem-alquimia-h6itam-n7san7os-mc-menor-do-alvorada-9mpklyy",
+   "used_in": [],
+   "plays_of_matched_clips": "57.7M"
+  },
+  {
+   "file": "aggressive_65.mp3",
+   "list": "aggressive",
+   "title": "SUB ZERO",
+   "artist": "KOALATREES",
+   "shorts": [
+    "https://www.youtube.com/shorts/q5kYnlPwR3E",
+    "https://www.youtube.com/shorts/OoqMG8KPwjI",
+    "https://www.youtube.com/shorts/M8z5-Jl4RIg"
+   ],
+   "source": "https://clipmusic.ai/song/sub-zero-koalatrees-eqk2crv",
+   "used_in": [
+    "Edits & montages",
+    "Movie & TV clips"
+   ],
+   "plays_of_matched_clips": "112.5M"
+  },
+  {
+   "file": "aggressive_66.mp3",
+   "list": "aggressive",
+   "title": "LEGACY",
+   "artist": "PIXY",
+   "shorts": [
+    "https://www.youtube.com/shorts/mkrQ4XUDC6g"
+   ],
+   "source": "https://clipmusic.ai/song/legacy-pixy-4fyc2mu",
+   "used_in": [
+    "Edits & montages",
+    "Gaming",
+    "Cars & bikes",
+    "Movie & TV clips"
+   ],
+   "plays_of_matched_clips": "49.4M"
+  },
+  {
+   "file": "hype_70.mp3",
+   "list": "comedy",
+   "title": "BAD TIMES",
+   "artist": "Imael Angel",
+   "shorts": [
+    "https://www.youtube.com/shorts/U5KJUW5UUs8",
+    "https://www.youtube.com/shorts/avQPnKlET5M",
+    "https://www.youtube.com/shorts/hff3o-KLuLg"
+   ],
+   "source": "https://clipmusic.ai/song/bad-times-imael-angel-oxnsm8r",
+   "used_in": [
+    "Dance",
+    "Comedy & memes",
+    "Sports",
+    "Gym & fitness"
+   ],
+   "plays_of_matched_clips": "366.1M"
+  },
+  {
+   "file": "hype_71.mp3",
+   "list": "comedy",
+   "title": "Numbers",
+   "artist": "TEMPOREX",
+   "shorts": [
+    "https://www.youtube.com/shorts/gHBRuoHok6s",
+    "https://www.youtube.com/shorts/RVszt4A-ucc",
+    "https://www.youtube.com/shorts/XgHrK-zRj2k"
+   ],
+   "source": "https://clipmusic.ai/song/numbers-temporex-9sqvgqi",
+   "used_in": [
+    "Gaming",
+    "Comedy & memes",
+    "Edits & montages",
+    "Anime"
+   ],
+   "plays_of_matched_clips": "787.4M"
+  },
+  {
+   "file": "hype_72.mp3",
+   "list": "comedy",
+   "title": "Trapbeat",
+   "artist": "Memes India",
+   "shorts": [
+    "https://www.youtube.com/shorts/ESW9xBHwkQQ",
+    "https://www.youtube.com/shorts/Nj2aHrQB1lw"
+   ],
+   "source": "https://clipmusic.ai/song/trapbeat-memes-india-30nzgyy",
+   "used_in": [
+    "Comedy & memes",
+    "Gaming",
+    "Edits & montages",
+    "Cars & bikes"
+   ],
+   "plays_of_matched_clips": "317.6M"
+  },
+  {
+   "file": "hype_73.mp3",
+   "list": "comedy",
+   "title": "Monkeys Spinning Monkeys",
+   "artist": "Kevin MacLeod",
+   "shorts": [
+    "https://www.youtube.com/shorts/wGNruBVvMMc",
+    "https://www.youtube.com/shorts/KDk4t6ScssE",
+    "https://www.youtube.com/shorts/kR_ZcPVP_YA"
+   ],
+   "source": "https://clipmusic.ai/song/monkeys-spinning-monkeys-kevin-macleod-kevin-gstrq57",
+   "used_in": [
+    "Gaming",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "96.4M"
+  },
+  {
+   "file": "hype_74.mp3",
+   "list": "comedy",
+   "title": "Toc toc",
+   "artist": "Patrick Sébastien",
+   "shorts": [
+    "https://www.youtube.com/shorts/8ba4yFEHqFY",
+    "https://www.youtube.com/shorts/uyHxEPi7YR0",
+    "https://www.youtube.com/shorts/0s-S3Wi4JUM"
+   ],
+   "source": "https://clipmusic.ai/song/toc-toc-patrick-sebastien-qyhf9cj",
+   "used_in": [
+    "Comedy & memes",
+    "Dance",
+    "Edits & montages",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "60.7M"
+  },
+  {
+   "file": "hype_75.mp3",
+   "list": "comedy",
+   "title": "Scooby Doo Pa Pa",
+   "artist": "Dj Kass",
+   "shorts": [
+    "https://www.youtube.com/shorts/V5zWqUlsxfQ",
+    "https://www.youtube.com/shorts/D_RsAcFDd8Y",
+    "https://www.youtube.com/shorts/pncTITMqt0U"
+   ],
+   "source": "https://clipmusic.ai/song/scooby-doo-pa-pa-dj-kass-b45vgp7",
+   "used_in": [
+    "Edits & montages",
+    "Comedy & memes",
+    "Gaming",
+    "Sports"
+   ],
+   "plays_of_matched_clips": "56.3M"
+  },
+  {
+   "file": "hype_76.mp3",
+   "list": "comedy",
+   "title": "Careless Whisper",
+   "artist": "George Michael",
+   "shorts": [
+    "https://www.youtube.com/shorts/s_2rOQQ3ikY"
+   ],
+   "source": "https://clipmusic.ai/song/careless-whisper-george-michael-vejkup7",
+   "used_in": [
+    "Comedy & memes",
+    "Edits & montages",
+    "Cars & bikes"
+   ],
+   "plays_of_matched_clips": "147.7M"
+  },
+  {
+   "file": "hype_77.mp3",
+   "list": "comedy",
+   "title": "Caramelldansen",
+   "artist": "Caramella Girls",
+   "shorts": [
+    "https://www.youtube.com/shorts/PXbwXmw3vnY",
+    "https://www.youtube.com/shorts/0AX2UPtDXos",
+    "https://www.youtube.com/shorts/SZ91Uc2bn3o"
+   ],
+   "source": "https://clipmusic.ai/song/caramelldansen-caramella-girls-coz5vql",
+   "used_in": [
+    "Gaming",
+    "Gym & fitness",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "29.5M"
+  },
+  {
+   "file": "hype_78.mp3",
+   "list": "comedy",
+   "title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
+   "artist": "ABBA",
+   "shorts": [
+    "https://www.youtube.com/shorts/M_UdujYT7y0",
+    "https://www.youtube.com/shorts/_obNnTqvR_I",
+    "https://www.youtube.com/shorts/PZjtgifXG-A"
+   ],
+   "source": "https://clipmusic.ai/song/gimme-gimme-gimme-a-man-after-midnight-abba-cm3at7u",
+   "used_in": [
+    "Travel & aesthetic",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "30.7M"
+  },
+  {
+   "file": "hype_79.mp3",
+   "list": "comedy",
+   "title": "Low (feat. T-Pain)",
+   "artist": "Flo Rida",
+   "shorts": [
+    "https://www.youtube.com/shorts/ER_rdjUx7c8"
+   ],
+   "source": "https://clipmusic.ai/song/low-feat-t-pain-flo-rida-j9hjbuq",
+   "used_in": [
+    "Sports",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "29.0M"
+  },
+  {
+   "file": "hype_80.mp3",
+   "list": "comedy",
+   "title": "Musculacaou",
+   "artist": "NAOMI",
+   "shorts": [
+    "https://www.youtube.com/shorts/8qZEY130w9I",
+    "https://www.youtube.com/shorts/buZe3Hzj6OY",
+    "https://www.youtube.com/shorts/16tDUd2UPp0"
+   ],
+   "source": "https://clipmusic.ai/song/musculacaou-naomi-3o3wdqx",
+   "used_in": [
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "91.3M"
+  },
+  {
+   "file": "hype_81.mp3",
+   "list": "comedy",
+   "title": "Blood Theme",
+   "artist": "Daniel Licht",
+   "shorts": [
+    "https://www.youtube.com/shorts/lLAkXs4Hyc0",
+    "https://www.youtube.com/shorts/vK2W7VGJcok",
+    "https://www.youtube.com/shorts/Ccc3WRwlhBU"
+   ],
+   "source": "https://clipmusic.ai/song/blood-theme-daniel-licht-sqrp2me",
+   "used_in": [
+    "Comedy & memes",
+    "Gaming"
+   ],
+   "plays_of_matched_clips": "52.1M"
+  },
+  {
+   "file": "hype_82.mp3",
+   "list": "comedy",
+   "title": "Y Qué Fue?",
+   "artist": "Don Miguelo",
+   "shorts": [
+    "https://www.youtube.com/shorts/Muz33aSpHa0"
+   ],
+   "source": "https://clipmusic.ai/song/y-que-fue-don-miguelo-rp0tz04",
+   "used_in": [
+    "Sports",
+    "Comedy & memes",
+    "Gaming",
+    "Gym & fitness"
+   ],
+   "plays_of_matched_clips": "40.2M"
+  },
+  {
+   "file": "hype_83.mp3",
+   "list": "comedy",
+   "title": "GOOFY AHH BEAT",
+   "artist": "Shmovin",
+   "shorts": [
+    "https://www.youtube.com/shorts/cCnX5OdG7RE",
+    "https://www.youtube.com/shorts/RIiYjG5vleE",
+    "https://www.youtube.com/shorts/pZCknZJLyXA"
+   ],
+   "source": "https://clipmusic.ai/song/goofy-ahh-beat-shmovin-ski9inv",
+   "used_in": [
+    "Gaming",
+    "Edits & montages",
+    "Comedy & memes"
+   ],
+   "plays_of_matched_clips": "421.8M"
+  }
+ ]
+}

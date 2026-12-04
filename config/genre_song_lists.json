@@ -67,6 +67,12 @@
   "aggressive_59.mp3": "vocal",
   "aggressive_6.mp3": "phonk",
   "aggressive_60.mp3": "vocal",
+  "aggressive_61.mp3": "vocal",
+  "aggressive_62.mp3": "phonk",
+  "aggressive_63.mp3": "vocal",
+  "aggressive_64.mp3": "phonk",
+  "aggressive_65.mp3": "vocal",
+  "aggressive_66.mp3": "vocal",
   "aggressive_7.mp3": "phonk",
   "aggressive_8.mp3": "phonk",
   "aggressive_9.mp3": "phonk",
@@ -127,6 +133,13 @@
   "dark_59.mp3": "vocal",
   "dark_6.mp3": "vocal",
   "dark_60.mp3": "vocal",
+  "dark_61.mp3": "vocal",
+  "dark_62.mp3": "vocal",
+  "dark_63.mp3": "vocal",
+  "dark_64.mp3": "vocal",
+  "dark_65.mp3": "vocal",
+  "dark_66.mp3": "vocal",
+  "dark_67.mp3": "vocal",
   "dark_7.mp3": "vocal",
   "dark_8.mp3": "vocal",
   "dark_9.mp3": "vocal",
@@ -187,6 +200,14 @@
   "emotional_59.mp3": "vocal",
   "emotional_6.mp3": "instrumental",
   "emotional_60.mp3": "vocal",
+  "emotional_61.mp3": "vocal",
+  "emotional_62.mp3": "vocal",
+  "emotional_63.mp3": "instrumental",
+  "emotional_64.mp3": "vocal",
+  "emotional_65.mp3": "vocal",
+  "emotional_66.mp3": "vocal",
+  "emotional_67.mp3": "instrumental",
+  "emotional_68.mp3": "vocal",
   "emotional_7.mp3": "vocal",
   "emotional_8.mp3": "vocal",
   "emotional_9.mp3": "vocal",
@@ -247,6 +268,12 @@
   "epic_59.mp3": "instrumental",
   "epic_6.mp3": "instrumental",
   "epic_60.mp3": "vocal",
+  "epic_61.mp3": "instrumental",
+  "epic_62.mp3": "vocal",
+  "epic_63.mp3": "vocal",
+  "epic_64.mp3": "vocal",
+  "epic_65.mp3": "vocal",
+  "epic_66.mp3": "instrumental",
   "epic_7.mp3": "vocal",
   "epic_8.mp3": "vocal",
   "epic_9.mp3": "vocal",
@@ -307,8 +334,31 @@
   "hype_59.mp3": "vocal",
   "hype_6.mp3": "vocal",
   "hype_60.mp3": "vocal",
+  "hype_61.mp3": "vocal",
+  "hype_62.mp3": "vocal",
+  "hype_63.mp3": "vocal",
+  "hype_64.mp3": "vocal",
+  "hype_65.mp3": "vocal",
+  "hype_66.mp3": "phonk",
+  "hype_67.mp3": "phonk",
+  "hype_68.mp3": "vocal",
+  "hype_69.mp3": "vocal",
   "hype_7.mp3": "vocal",
+  "hype_70.mp3": "vocal",
+  "hype_71.mp3": "vocal",
+  "hype_72.mp3": "vocal",
+  "hype_73.mp3": "vocal",
+  "hype_74.mp3": "vocal",
+  "hype_75.mp3": "vocal",
+  "hype_76.mp3": "vocal",
+  "hype_77.mp3": "vocal",
+  "hype_78.mp3": "vocal",
+  "hype_79.mp3": "vocal",
   "hype_8.mp3": "vocal",
+  "hype_80.mp3": "vocal",
+  "hype_81.mp3": "vocal",
+  "hype_82.mp3": "vocal",
+  "hype_83.mp3": "vocal",
   "hype_9.mp3": "vocal",
   "romance_1.mp3": "vocal",
   "romance_10.mp3": "vocal",
@@ -367,6 +417,13 @@
   "romance_59.mp3": "vocal",
   "romance_6.mp3": "vocal",
   "romance_60.mp3": "vocal",
+  "romance_61.mp3": "vocal",
+  "romance_62.mp3": "vocal",
+  "romance_63.mp3": "vocal",
+  "romance_64.mp3": "vocal",
+  "romance_65.mp3": "vocal",
+  "romance_66.mp3": "vocal",
+  "romance_67.mp3": "vocal",
   "romance_7.mp3": "vocal",
   "romance_8.mp3": "vocal",
   "romance_9.mp3": "vocal"
@@ -444,6 +501,14 @@
     "emotional_58.mp3",
     "emotional_59.mp3",
     "emotional_60.mp3",
+    "emotional_61.mp3",
+    "emotional_62.mp3",
+    "emotional_63.mp3",
+    "emotional_64.mp3",
+    "emotional_65.mp3",
+    "emotional_66.mp3",
+    "emotional_67.mp3",
+    "emotional_68.mp3",
     "epic_2.mp3",
     "epic_4.mp3",
     "epic_5.mp3",
@@ -464,8 +529,8 @@
    ],
    "styles": {
     "phonk": 0,
-    "instrumental": 22,
-    "vocal": 55
+    "instrumental": 24,
+    "vocal": 61
    }
   },
   "love_romance": {
@@ -558,12 +623,19 @@
     "romance_57.mp3",
     "romance_58.mp3",
     "romance_59.mp3",
-    "romance_60.mp3"
+    "romance_60.mp3",
+    "romance_61.mp3",
+    "romance_62.mp3",
+    "romance_63.mp3",
+    "romance_64.mp3",
+    "romance_65.mp3",
+    "romance_66.mp3",
+    "romance_67.mp3"
    ],
    "styles": {
     "phonk": 0,
     "instrumental": 5,
-    "vocal": 74
+    "vocal": 81
    }
   },
   "action": {
@@ -637,6 +709,12 @@
     "aggressive_58.mp3",
     "aggressive_59.mp3",
     "aggressive_60.mp3",
+    "aggressive_61.mp3",
+    "aggressive_62.mp3",
+    "aggressive_63.mp3",
+    "aggressive_64.mp3",
+    "aggressive_65.mp3",
+    "aggressive_66.mp3",
     "dark_56.mp3",
     "epic_4.mp3",
     "epic_5.mp3",
@@ -684,12 +762,14 @@
     "hype_41.mp3",
     "hype_46.mp3",
     "hype_47.mp3",
-    "hype_58.mp3"
+    "hype_58.mp3",
+    "hype_66.mp3",
+    "hype_67.mp3"
    ],
    "styles": {
-    "phonk": 21,
+    "phonk": 25,
     "instrumental": 16,
-    "vocal": 71
+    "vocal": 75
    }
   },
   "comedy": {
@@ -723,12 +803,27 @@
     "hype_56.mp3",
     "hype_57.mp3",
     "hype_59.mp3",
-    "hype_60.mp3"
+    "hype_60.mp3",
+    "hype_66.mp3",
+    "hype_70.mp3",
+    "hype_71.mp3",
+    "hype_72.mp3",
+    "hype_73.mp3",
+    "hype_74.mp3",
+    "hype_75.mp3",
+    "hype_76.mp3",
+    "hype_77.mp3",
+    "hype_78.mp3",
+    "hype_79.mp3",
+    "hype_80.mp3",
+    "hype_81.mp3",
+    "hype_82.mp3",
+    "hype_83.mp3"
    ],
    "styles": {
-    "phonk": 2,
+    "phonk": 3,
     "instrumental": 0,
-    "vocal": 18
+    "vocal": 32
    }
   },
   "dark_villain": {
@@ -763,6 +858,8 @@
     "aggressive_19.mp3",
     "aggressive_49.mp3",
     "aggressive_50.mp3",
+    "aggressive_62.mp3",
+    "aggressive_64.mp3",
     "dark_1.mp3",
     "dark_2.mp3",
     "dark_3.mp3",
@@ -823,13 +920,22 @@
     "dark_58.mp3",
     "dark_59.mp3",
     "dark_60.mp3",
+    "dark_61.mp3",
+    "dark_62.mp3",
+    "dark_63.mp3",
+    "dark_64.mp3",
+    "dark_65.mp3",
+    "dark_66.mp3",
+    "dark_67.mp3",
     "epic_19.mp3",
-    "epic_57.mp3"
+    "epic_57.mp3",
+    "hype_66.mp3",
+    "hype_67.mp3"
    ],
    "styles": {
-    "phonk": 21,
+    "phonk": 25,
     "instrumental": 4,
-    "vocal": 58
+    "vocal": 65
    }
   },
   "epic": {
@@ -850,6 +956,8 @@
     "emotional_42.mp3",
     "emotional_43.mp3",
     "emotional_44.mp3",
+    "emotional_63.mp3",
+    "emotional_67.mp3",
     "epic_1.mp3",
     "epic_2.mp3",
     "epic_3.mp3",
@@ -909,12 +1017,18 @@
     "epic_57.mp3",
     "epic_58.mp3",
     "epic_59.mp3",
-    "epic_60.mp3"
+    "epic_60.mp3",
+    "epic_61.mp3",
+    "epic_62.mp3",
+    "epic_63.mp3",
+    "epic_64.mp3",
+    "epic_65.mp3",
+    "epic_66.mp3"
    ],
    "styles": {
     "phonk": 0,
-    "instrumental": 33,
-    "vocal": 35
+    "instrumental": 37,
+    "vocal": 39
    }
   },
   "hype": {
@@ -948,6 +1062,8 @@
     "aggressive_19.mp3",
     "aggressive_49.mp3",
     "aggressive_50.mp3",
+    "aggressive_62.mp3",
+    "aggressive_64.mp3",
     "hype_1.mp3",
     "hype_2.mp3",
     "hype_3.mp3",
@@ -1007,12 +1123,25 @@
     "hype_57.mp3",
     "hype_58.mp3",
     "hype_59.mp3",
-    "hype_60.mp3"
+    "hype_60.mp3",
+    "hype_61.mp3",
+    "hype_62.mp3",
+    "hype_63.mp3",
+    "hype_64.mp3",
+    "hype_65.mp3",
+    "hype_66.mp3",
+    "hype_67.mp3",
+    "hype_68.mp3",
+    "hype_69.mp3",
+    "hype_70.mp3",
+    "hype_75.mp3",
+    "hype_79.mp3",
+    "hype_82.mp3"
    ],
    "styles": {
-    "phonk": 21,
+    "phonk": 25,
     "instrumental": 0,
-    "vocal": 60
+    "vocal": 71
    }
   }
  }

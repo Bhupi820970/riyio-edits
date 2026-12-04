@@ -2160,6 +2160,348 @@
       "mood": "emotional",
       "title": "exile",
       "artist": "Taylor Swift & Bon Iver"
+    },
+    {
+      "file": "emotional_61.mp3",
+      "mood": "emotional",
+      "title": "Камин",
+      "artist": "EMIN & JONY"
+    },
+    {
+      "file": "emotional_62.mp3",
+      "mood": "emotional",
+      "title": "Golden Brown",
+      "artist": "The Stranglers"
+    },
+    {
+      "file": "emotional_63.mp3",
+      "mood": "emotional",
+      "title": "On The Nature Of Daylight",
+      "artist": "Max Richter"
+    },
+    {
+      "file": "emotional_64.mp3",
+      "mood": "emotional",
+      "title": "I Can't Handle Change",
+      "artist": "Roar"
+    },
+    {
+      "file": "emotional_65.mp3",
+      "mood": "emotional",
+      "title": "Cowpoke",
+      "artist": "Isaiah Sheffield"
+    },
+    {
+      "file": "emotional_66.mp3",
+      "mood": "emotional",
+      "title": "Kalam Eneih",
+      "artist": "Sherine"
+    },
+    {
+      "file": "emotional_67.mp3",
+      "mood": "emotional",
+      "title": "Jacob and the Stone",
+      "artist": "Emile Mosseri"
+    },
+    {
+      "file": "emotional_68.mp3",
+      "mood": "emotional",
+      "title": "One More Light",
+      "artist": "LINKIN PARK"
+    },
+    {
+      "file": "romance_61.mp3",
+      "mood": "romance",
+      "title": "Love Me Not",
+      "artist": "Ravyn Lenae"
+    },
+    {
+      "file": "romance_62.mp3",
+      "mood": "romance",
+      "title": "Washing Machine Heart",
+      "artist": "Mitski"
+    },
+    {
+      "file": "romance_63.mp3",
+      "mood": "romance",
+      "title": "back to friends",
+      "artist": "sombr"
+    },
+    {
+      "file": "romance_64.mp3",
+      "mood": "romance",
+      "title": "Cinnamon Girl",
+      "artist": "Lana Del Rey"
+    },
+    {
+      "file": "romance_65.mp3",
+      "mood": "romance",
+      "title": "Stereo Love",
+      "artist": "Edward Maya & Vika Jigulina"
+    },
+    {
+      "file": "romance_66.mp3",
+      "mood": "romance",
+      "title": "Est-ce que tu m'aimes ? (Pilule Bleue)",
+      "artist": "GIMS"
+    },
+    {
+      "file": "romance_67.mp3",
+      "mood": "romance",
+      "title": "Let Go (feat. Veronika Redd)",
+      "artist": "Ark Patrol"
+    },
+    {
+      "file": "dark_61.mp3",
+      "mood": "dark",
+      "title": "Me and the Devil",
+      "artist": "Soap&Skin"
+    },
+    {
+      "file": "dark_62.mp3",
+      "mood": "dark",
+      "title": "I'm God",
+      "artist": "Clams Casino & Imogen Heap"
+    },
+    {
+      "file": "dark_63.mp3",
+      "mood": "dark",
+      "title": "In This Shirt",
+      "artist": "The Irrepressibles"
+    },
+    {
+      "file": "dark_64.mp3",
+      "mood": "dark",
+      "title": "Six Days",
+      "artist": "DJ Shadow"
+    },
+    {
+      "file": "dark_65.mp3",
+      "mood": "dark",
+      "title": "Everything In Its Right Place",
+      "artist": "Radiohead"
+    },
+    {
+      "file": "dark_66.mp3",
+      "mood": "dark",
+      "title": "Moonlight",
+      "artist": "XXXTENTACION"
+    },
+    {
+      "file": "dark_67.mp3",
+      "mood": "dark",
+      "title": "Ride Or Die, Pt. 2 (feat. Villano Antillano & Tokischa)",
+      "artist": "Sevdaliza"
+    },
+    {
+      "file": "epic_61.mp3",
+      "mood": "epic",
+      "title": "Purpose Is Glorious",
+      "artist": "Natalie Holt"
+    },
+    {
+      "file": "epic_62.mp3",
+      "mood": "epic",
+      "title": "Mortals (feat. Laura Brehm)",
+      "artist": "Warriyo"
+    },
+    {
+      "file": "epic_63.mp3",
+      "mood": "epic",
+      "title": "Dernière Danse",
+      "artist": "Indila"
+    },
+    {
+      "file": "epic_64.mp3",
+      "mood": "epic",
+      "title": "Ainsi Bas La Vida",
+      "artist": "Indila"
+    },
+    {
+      "file": "epic_65.mp3",
+      "mood": "epic",
+      "title": "Sixième Mouvement",
+      "artist": "Yves Nord"
+    },
+    {
+      "file": "epic_66.mp3",
+      "mood": "epic",
+      "title": "Disposal Unit (Imperium Mix)",
+      "artist": "Jesper Kyd"
+    },
+    {
+      "file": "hype_61.mp3",
+      "mood": "hype",
+      "title": "WE ON GO",
+      "artist": "BIA"
+    },
+    {
+      "file": "hype_62.mp3",
+      "mood": "hype",
+      "title": "Gata Only",
+      "artist": "FloyyMenor & Cris MJ"
+    },
+    {
+      "file": "hype_63.mp3",
+      "mood": "hype",
+      "title": "Freed From Desire",
+      "artist": "Gala"
+    },
+    {
+      "file": "hype_64.mp3",
+      "mood": "hype",
+      "title": "Royalty",
+      "artist": "Egzod, Maestro Chives & Neoni"
+    },
+    {
+      "file": "hype_65.mp3",
+      "mood": "hype",
+      "title": "God Mode",
+      "artist": "Asap Vision"
+    },
+    {
+      "file": "hype_66.mp3",
+      "mood": "hype",
+      "title": "NO BATIDÃO",
+      "artist": "ZXKAI & slxughter"
+    },
+    {
+      "file": "hype_67.mp3",
+      "mood": "hype",
+      "title": "AURA",
+      "artist": "Ogryzek"
+    },
+    {
+      "file": "hype_68.mp3",
+      "mood": "hype",
+      "title": "Better Off Alone",
+      "artist": "Alice Deejay"
+    },
+    {
+      "file": "hype_69.mp3",
+      "mood": "hype",
+      "title": "Sua Amiga Vou Pegar",
+      "artist": "MC Lan"
+    },
+    {
+      "file": "aggressive_61.mp3",
+      "mood": "aggressive",
+      "title": "RAGING WOLF",
+      "artist": "Sematary"
+    },
+    {
+      "file": "aggressive_62.mp3",
+      "mood": "aggressive",
+      "title": "Transgender",
+      "artist": "Crystal Castles"
+    },
+    {
+      "file": "aggressive_63.mp3",
+      "mood": "aggressive",
+      "title": "FREAKED OUT",
+      "artist": "Fat Papi & prodshushy"
+    },
+    {
+      "file": "aggressive_64.mp3",
+      "mood": "aggressive",
+      "title": "MONTAGEM ALQUIMIA",
+      "artist": "h6itam, n7san7os & Mc Menor Do Alvorada"
+    },
+    {
+      "file": "aggressive_65.mp3",
+      "mood": "aggressive",
+      "title": "SUB ZERO",
+      "artist": "KOALATREES"
+    },
+    {
+      "file": "aggressive_66.mp3",
+      "mood": "aggressive",
+      "title": "LEGACY",
+      "artist": "PIXY"
+    },
+    {
+      "file": "hype_70.mp3",
+      "mood": "hype",
+      "title": "BAD TIMES",
+      "artist": "Imael Angel"
+    },
+    {
+      "file": "hype_71.mp3",
+      "mood": "hype",
+      "title": "Numbers",
+      "artist": "TEMPOREX"
+    },
+    {
+      "file": "hype_72.mp3",
+      "mood": "hype",
+      "title": "Trapbeat",
+      "artist": "Memes India"
+    },
+    {
+      "file": "hype_73.mp3",
+      "mood": "hype",
+      "title": "Monkeys Spinning Monkeys",
+      "artist": "Kevin MacLeod"
+    },
+    {
+      "file": "hype_74.mp3",
+      "mood": "hype",
+      "title": "Toc toc",
+      "artist": "Patrick Sébastien"
+    },
+    {
+      "file": "hype_75.mp3",
+      "mood": "hype",
+      "title": "Scooby Doo Pa Pa",
+      "artist": "Dj Kass"
+    },
+    {
+      "file": "hype_76.mp3",
+      "mood": "hype",
+      "title": "Careless Whisper",
+      "artist": "George Michael"
+    },
+    {
+      "file": "hype_77.mp3",
+      "mood": "hype",
+      "title": "Caramelldansen",
+      "artist": "Caramella Girls"
+    },
+    {
+      "file": "hype_78.mp3",
+      "mood": "hype",
+      "title": "Gimme! Gimme! Gimme! (A Man After Midnight)",
+      "artist": "ABBA"
+    },
+    {
+      "file": "hype_79.mp3",
+      "mood": "hype",
+      "title": "Low (feat. T-Pain)",
+      "artist": "Flo Rida"
+    },
+    {
+      "file": "hype_80.mp3",
+      "mood": "hype",
+      "title": "Musculacaou",
+      "artist": "NAOMI"
+    },
+    {
+      "file": "hype_81.mp3",
+      "mood": "hype",
+      "title": "Blood Theme",
+      "artist": "Daniel Licht"
+    },
+    {
+      "file": "hype_82.mp3",
+      "mood": "hype",
+      "title": "Y Qué Fue?",
+      "artist": "Don Miguelo"
+    },
+    {
+      "file": "hype_83.mp3",
+      "mood": "hype",
+      "title": "GOOFY AHH BEAT",
+      "artist": "Shmovin"
     }
   ]
 }

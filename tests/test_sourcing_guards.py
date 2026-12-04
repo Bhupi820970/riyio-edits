@@ -71,7 +71,8 @@ def test_catalog_60_per_mood_no_duplicates():
 
 
 def test_songs_do_not_repeat_until_mood_used_up():
-    have = [s for s in CAT if s["mood"] == "hype"]
+    hype_list = set(SM.genre_list("hype").get("songs") or [])     # comedy-only meme tracks sit outside the hype list
+    have = [s for s in CAT if s["mood"] == "hype" and (s["file"] in hype_list or not hype_list)]
     used = []
     for i in range(len(have)):
         pick = SM.rank_songs("hype", have, {}, random.Random(i), recent=used)[0]

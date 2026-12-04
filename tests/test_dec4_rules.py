@@ -164,7 +164,11 @@ def test_lists_match_what_edits_use_and_offer_phonk_and_instrumental():
 
 
 def test_lists_never_delete_songs_and_fallback_when_missing():
-    assert len(CAT) == 360
+    assert len(CAT) >= 360                                         # songs are only ever added
+    files = {s["file"] for s in CAT}
+    assert {f"{m}_{i}.mp3" for m in ("romance", "hype", "aggressive", "emotional", "epic", "dark")
+            for i in range(1, 61)} <= files                         # the original 360 are all still there
+    assert len(files) == len(CAT)                                  # no duplicate file names
     pool = SM.rank_songs("romance", [s for s in CAT if s["mood"] == "dark"], {}, lists=LISTS)
     assert pool                                                    # list songs missing -> allowed moods still work
 

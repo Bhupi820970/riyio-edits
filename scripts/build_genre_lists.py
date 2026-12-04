@@ -26,16 +26,18 @@ CATALOG = Path("config/songs_catalog.json")
 OUT = Path("config/genre_song_lists.json")
 
 PHONK = {"kordhell", "interworld", "dvrst", "moondeity", "kslv noh", "hensonn", "lxngvx", "g3ox_em", "atlxs",
-         "dxrk", "eternxlkz", "lonown", "ogryzek", "sxid", "zwe1hvndxr", "crystal castles", "skrillex"}
+         "dxrk", "eternxlkz", "lonown", "ogryzek", "sxid", "zwe1hvndxr", "crystal castles", "skrillex", "zxkai"}
 # instrumental (no vocals): film scores / orchestral / piano / ambient - edits use them a lot (BiBi Dec 4: phonk and
 # instrumental tracks are what these edits use; they are offered in every list where they suit, never forced)
 INSTRUMENTAL = {"hans zimmer", "two steps from hell", "john williams", "ramin djawadi", "ludovico einaudi", "yiruma",
                 "yann tiersen", "gibran alcocer", "øneheart", "clint mansell", "klaus badelt", "alan silvestri",
-                "lalo schifrin", "league of legends", "carpenter brut", "kavinsky"}
+                "lalo schifrin", "league of legends", "carpenter brut", "kavinsky", "max richter", "emile mosseri",
+                "natalie holt", "jesper kyd"}
 INSTRUMENTAL_TITLES = {"cornfield chase", "time", "outro", "solitude (felsmann + tiley)", "experience", "idea 10",
                        "snowfall", "nuvole bianche", "river flows in you", "comptine d'un autre été"}
 PIANO_TENDER = {"yiruma", "ludovico einaudi", "yann tiersen", "gibran alcocer"}
-ORCHESTRAL_SAD = {"hans zimmer", "clint mansell", "ramin djawadi", "ludovico einaudi", "m83", "john williams"}
+ORCHESTRAL_SAD = {"hans zimmer", "clint mansell", "ramin djawadi", "ludovico einaudi", "m83", "john williams",
+                  "max richter", "emile mosseri"}
 ROMANCE_STAPLES_FROM_DARK = {"arctic monkeys", "the neighbourhood", "tv girl", "lana del rey", "d4vd", "hozier",
                              "the weeknd"}
 PARTY = {"lil nas x", "black eyed peas", "macklemore", "mark ronson", "dj snake", "daddy yankee", "dua lipa",
@@ -44,7 +46,17 @@ PARTY = {"lil nas x", "black eyed peas", "macklemore", "mark ronson", "dj snake"
 # bouncy / party tracks and montagem / phonk-house drops (no slow or sentimental dance tracks)
 COMEDY = {"lxngvx", "g3ox_em", "beastie boys", "lil jon", "macklemore", "mark ronson", "dua lipa", "lil nas x",
           "migos", "doja cat", "black eyed peas", "red hot chili peppers", "dj snake", "major lazer", "rema",
-          "daddy yankee", "martin garrix"}
+          "daddy yankee", "martin garrix",
+          # added Dec 4 2026: tracks trending YouTube Shorts use under comedy / meme clips
+          # (evidence per song: config/songs_trending_sources.json)
+          "imael angel", "temporex", "memes india", "kevin macleod", "patrick sébastien", "dj kass",
+          "george michael", "caramella girls", "flo rida", "naomi", "daniel licht", "don miguelo",
+          "shmovin", "zxkai"}
+# comedy / meme tracks that are not hype songs: comedy list only, kept out of the hype list
+COMEDY_NOT_HYPE = {"temporex", "memes india", "kevin macleod", "patrick sébastien", "george michael",
+                   "caramella girls", "naomi", "daniel licht", "shmovin"}
+# whole-name matches (a substring match on "abba" would also catch "Black Sabbath")
+COMEDY_EXACT = {"abba"}
 RAP = {"eminem", "travis scott", "kanye west", "kendrick lamar", "50 cent", "dmx", "drake", "future", "central cee",
        "sheck wes", "post malone", "21 savage", "playboi carti", "dave"}
 
@@ -131,13 +143,13 @@ def build(songs: list[dict]) -> dict:
             lists["love_romance"].append(f)
         if m == "aggressive" or (m == "hype" and _has(a, RAP)):
             lists["action"].append(f)
-        if m in ("hype", "aggressive") and _has(a, COMEDY):
+        if m in ("hype", "aggressive") and (_has(a, COMEDY) or a.lower() in COMEDY_EXACT):
             lists["comedy"].append(f)
         if m == "dark":
             lists["dark_villain"].append(f)
         if m == "epic":
             lists["epic"].append(f)
-        if m == "hype" or (m == "aggressive" and _has(a, PHONK)):
+        if (m == "hype" and not _has(a, COMEDY_NOT_HYPE) and a.lower() not in COMEDY_EXACT) or (m == "aggressive" and _has(a, PHONK)):
             lists["hype"].append(f)
     for k in lists:
         lists[k] = sorted(set(lists[k]), key=lambda x: (x.split("_")[0], int("".join(ch for ch in x if ch.isdigit()) or 0)))
