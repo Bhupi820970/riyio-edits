@@ -2,7 +2,7 @@
 
 Why: riyio-v2 used to search + download every source during the run; when RapidAPI or a search had a bad
 moment the run had nothing. scripts/clip_pool.py (workflow clip-pool.yml) keeps ~TARGET clean, official,
->=1080p source videos ready; refill starts when usable clips drop to REFILL_AT (50) or below and runs back to
+>=1080p source videos ready; refill starts when usable clips drop to REFILL_AT (28) or below and runs back to
 ~TARGET (100). run_v2.py tries pool clips first (download from the release, no RapidAPI call) and marks each
 one used (or rejected) so a pool clip is never used twice.
 
@@ -37,7 +37,7 @@ from pathlib import Path
 
 RELEASE = "clip-pool"
 MANIFEST = "pool.json"
-REFILL_AT = int(os.environ.get("POOL_REFILL_AT", "50"))
+REFILL_AT = int(os.environ.get("POOL_REFILL_AT", "28"))   # BiBi Dec 4 (t113u)
 TARGET = int(os.environ.get("POOL_TARGET", "100"))
 MIN_LONG_SIDE = 1920          # >= 1080p (1920x1080 or 1080x1920)
 VID_RE = re.compile(r"(?:v=|youtu\.be/|/shorts/)([A-Za-z0-9_-]{11})")

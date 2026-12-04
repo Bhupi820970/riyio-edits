@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import subprocess
 import sys
 import time
@@ -129,6 +130,31 @@ def queue_x_videos(per_genre: int = 3) -> int:
     return n
 
 
+GENRE_CAP = int(os.environ.get("POOL_GENRE_CAP", "10"))   # BiBi Dec 4 (t113u): 10 ready clips per genre
+
+
+def genre_counts(doc: dict) -> dict:
+    out: dict = {}
+    for c in P.youtube_usable(doc):
+        out[c.get("genre") or "trusted"] = out.get(c.get("genre") or "trusted", 0) + 1
+    return out
+
+
+def delete_used_assets(doc: dict) -> int:
+    """BiBi Dec 4 (t113u): a clip already in a video is deleted from the clip-pool release right away. Its
+    manifest entry stays (state "used", file "") so the same source is never downloaded or used again."""
+    n = 0
+    for c in doc.get("clips") or []:
+        if c.get("state") != "used" or not c.get("file") or not P.SAFE_FILE_RE.match(c["file"]):
+            continue
+        r = P.gh("release", "delete-asset", P.RELEASE, c["file"], "--repo", P.repo(), "-y", timeout=120)
+        if r.returncode == 0 or "not found" in (r.stderr or "").lower():
+            c["note"] = ((c.get("note") or "") + " | asset deleted after use")[:200]
+            c["file"] = ""
+            n += 1
+    return n
+
+
 def refill(max_new: int, budget_min: float) -> int:
     from pipeline_lib.sourcing import download_url, rapid_available, AllKeysExhausted
     if not rapid_available():
@@ -138,6 +164,10 @@ def refill(max_new: int, budget_min: float) -> int:
     gone = P.drop_used(doc, used_source_ids())
     if gone:
         print(f"pool: {gone} clip(s) already in a video -> marked used")
+    deleted = delete_used_assets(doc)
+    if deleted:
+        print(f"pool: deleted {deleted} used clip file(s) from the release (entries kept, never reused)")
+        P.save(doc, WORK)
     refilling, want = P.refill_plan(doc)
     doc["refilling"] = refilling
     print(f"pool: {len(P.youtube_usable(doc))} usable YouTube (+{len(P.usable(doc)) - len(P.youtube_usable(doc))} X, used only by X links), refilling={refilling}, want +{want}")
@@ -147,9 +177,12 @@ def refill(max_new: int, budget_min: float) -> int:
     t0, added = time.time(), 0
     queue_x_videos()
     P.ensure_release()
+    per_genre = genre_counts(doc)
     for c in candidates(doc):
         if added >= min(want, max_new) or time.time() - t0 > budget_min * 60:
             break
+        if per_genre.get(c.get("genre") or "trusted", 0) >= GENRE_CAP:
+            continue                        # this genre already has 10 ready clips
         vid = P.vid_of(c["url"])
         f = WORK / f"{vid}.mp4"
         info = None
@@ -195,6 +228,7 @@ def refill(max_new: int, budget_min: float) -> int:
                              "file": f"{vid}.mp4", "w": w, "h": h, "dur": round(dur, 1),
                              "added": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "state": "ready"})
         added += 1
+        per_genre[c["genre"]] = per_genre.get(c["genre"], 0) + 1
         print(f"added {vid} [{c['genre']}] {w}x{h} {dur:.0f}s {(c.get('title') or '')[:60]}")
         if added % 5 == 0:
             P.save(doc, WORK)
