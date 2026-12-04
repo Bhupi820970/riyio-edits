@@ -174,6 +174,9 @@ def test_name_link_find_are_paused_by_default():
         assert not bf.called
     assert "RIYIO_REQUEST_MODES: ${{ vars.RIYIO_REQUEST_MODES }}" in WF and WF.count("PAUSED (BiBi Dec 4") == 3
     assert "RIYIO_AUTO_PUBLISH" in WF and "\n  schedule:" not in WF
+    # GitHub must actually run the pytest tests (test_dialogue_guard.py has no script runner)
+    assert "python -m pytest tests/" in WF
+
 
 
 def test_short_one_scene_builds_and_is_never_padded():

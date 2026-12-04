@@ -85,7 +85,11 @@ jobs:
         if: github.ref != 'refs/heads/main'
         run: git remote set-url --push origin "no-push-from-branch-demo"
       - name: Unit tests (all tests/test_*.py)
-        run: for f in tests/test_*.py; do echo "== $f"; python "$f" || exit 1; done
+        run: |
+          for f in tests/test_*.py; do echo "== $f"; python "$f" || exit 1; done
+          # test_dialogue_guard.py has no script runner (its tests need pytest); run pytest so EVERY test actually runs
+          pip install pytest -q
+          python -m pytest tests/ -q
       - name: Tag songs once (BPM + mood, cached in config/song_tags.json)
         env:
           REPO: ${{ github.repository }}
