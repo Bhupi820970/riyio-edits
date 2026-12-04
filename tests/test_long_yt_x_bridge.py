@@ -165,7 +165,7 @@ def test_cap_queues_only_a_few_best_titles():
 
 def test_limits_and_pool_main_source_unchanged():
     assert SRC.MAX_SOURCE_MIN == 12
-    assert "MIN_DUR, MAX_DUR = 30.0, 1800.0" in X_FETCH
+    assert "MIN_DUR, MAX_DUR = 30.0, 2400.0" in X_FETCH
     assert "every 3 min" in X_FETCH_SH
     assert "*/3 * * * * /workspace/riyio-edits/box/x_fetch.sh" in X_FETCH_SH
     # main source: a ready 12-30 min box-x pool clip is usable (only reject is too-short)

@@ -56,9 +56,9 @@ def test_request_json_shape_dedup_and_garbage_is_ignored():
 
 def test_downloader_and_poll_are_not_edited_by_this_change():
     xf = (ROOT / "box" / "x_fetch.py").read_text()
-    assert "XQ.pending()" in xf and "MIN_DUR, MAX_DUR = 30.0, 1800.0" in xf and "box-yt" in xf
+    assert "XQ.pending()" in xf and "MIN_DUR, MAX_DUR = 30.0, 2400.0" in xf and "box-yt" in xf
     assert not (ROOT / "pipeline_lib" / "yt_queue.py").exists()
-    for f in ("box/x_fetch.py", "box/x_fetch.sh"):                           # byte-identical to newgrokbot's 1900f3e
+    for f in ("box/x_fetch.sh",):     # x_fetch.py now splits 30-40 min videos into parts (1cc24dd); the .sh stays as in 1900f3e
         r = subprocess.run(["git", "show", f"1900f3e:{f}"], cwd=ROOT, capture_output=True)
         if r.returncode == 0:
             assert (ROOT / f).read_bytes() == r.stdout, f

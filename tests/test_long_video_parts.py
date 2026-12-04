@@ -318,8 +318,8 @@ def test_pool_picks_a_joined_video_as_main_candidate_and_for_extras():
 def test_downloader_poll_and_rapidapi_limit_unchanged():
     assert SRC.MAX_SOURCE_MIN == 12
     xf = (ROOT / "box" / "x_fetch.py").read_text()
-    assert "MIN_DUR, MAX_DUR = 30.0, 1800.0" in xf and "yt-dlp" in xf
-    for f in ("box/x_fetch.py", "box/x_fetch.sh"):                           # byte-identical to newgrokbot's 1900f3e versions
+    assert "MIN_DUR, MAX_DUR = 30.0, 2400.0" in xf and "yt-dlp" in xf
+    for f in ("box/x_fetch.sh",):     # x_fetch.py now splits 30-40 min videos into parts (1cc24dd); the .sh stays as in 1900f3e
         r = subprocess.run(["git", "show", f"1900f3e:{f}"], cwd=ROOT, capture_output=True)
         if r.returncode == 0:
             assert (ROOT / f).read_bytes() == r.stdout, f
