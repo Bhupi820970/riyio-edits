@@ -162,6 +162,9 @@ def _fake_genai(monkeypatch, behave, log):
     monkeypatch.setattr(G, "types", T)
     monkeypatch.setattr(G, "_DEAD_KEYS", set())
     monkeypatch.setattr(G, "_DEAD_MODELS", set())
+    monkeypatch.setattr(G, "_DENIED_MODELS", set())
+    monkeypatch.setattr(G, "_WORKED", set())
+    monkeypatch.setattr(G, "_SEEN_MODELS", set())
     monkeypatch.setattr(G.time, "sleep", lambda s: None)
 
 
@@ -175,7 +178,8 @@ def test_gemini_403_key_not_called_again(monkeypatch):
     mk = lambda c: ([], lambda: None)
     for _ in range(3):
         assert G._generate(mk, "p", G.MODELS, "T")[0] == {"ok": True}
-    assert sum(1 for k, _ in log if k == "bad") == 1      # refused once, never asked again this run
+    # each model of the refused key is refused once (real 403), then never asked again this run
+    assert sum(1 for k, _ in log if k == "bad") == len(G.MODELS)
 
 
 def test_gemini_all_403_stops_with_billing_message(monkeypatch):
@@ -184,7 +188,64 @@ def test_gemini_all_403_stops_with_billing_message(monkeypatch):
     _fake_genai(monkeypatch, lambda k, m: DENY, log)
     with pytest.raises(G.GeminiBillingError, match="billing lagani hogi"):
         G._generate(lambda c: ([], lambda: None), "p", G.MODELS, "T")
-    assert len(log) == 2
+    assert len(log) == 2 * len(G.MODELS)
+
+
+QUOTA = RuntimeError("429 RESOURCE_EXHAUSTED. You exceeded your current quota, please check your plan and billing "
+                     "details.")
+
+
+def test_gemini_429_with_billing_text_never_kills_key(monkeypatch):
+    # run 47354417952: a 429 whose text says "plan and billing" killed key 2 and stopped the whole run
+    log = []
+    monkeypatch.setattr(G, "KEYS", ["a"])
+    _fake_genai(monkeypatch, lambda k, m: QUOTA if len(log) <= 2 else None, log)
+    assert not G._denied(QUOTA)
+    assert G._generate(lambda c: ([], lambda: None), "p", G.MODELS, "T")[0] == {"ok": True}
+    assert not G._DEAD_KEYS and not G._DENIED_MODELS
+
+
+def test_gemini_403_on_one_model_keeps_other_models_of_key(monkeypatch):
+    log = []
+    monkeypatch.setattr(G, "KEYS", ["a"])
+    first = G.MODELS[0]
+    _fake_genai(monkeypatch, lambda k, m: DENY if m == first else None, log)
+    assert G._generate(lambda c: ([], lambda: None), "p", G.MODELS, "T")[0] == {"ok": True}
+    assert G._generate(lambda c: ([], lambda: None), "p", G.MODELS, "T")[0] == {"ok": True}
+    assert sum(1 for _, m in log if m == first) == 1 and not G._DEAD_KEYS
+
+
+def test_gemini_no_billing_stop_after_a_model_worked(monkeypatch):
+    log = []
+    monkeypatch.setattr(G, "KEYS", ["a"])
+    state = {"n": 0}
+
+    def behave(k, m):
+        state["n"] += 1
+        return None if state["n"] == 1 else QUOTA
+    _fake_genai(monkeypatch, behave, log)
+    G._generate(lambda c: ([], lambda: None), "p", G.MODELS, "T")
+    with pytest.raises(RuntimeError) as ei:
+        G._generate(lambda c: ([], lambda: None), "p", G.MODELS, "T")
+    assert not isinstance(ei.value, G.GeminiBillingError)
+
+
+def test_extra_search_billing_error_keeps_main_conversation(monkeypatch):
+    # 1 real conversation in the main clip + GeminiBillingError on the extra -> extra search ends, no crash
+    import run_v2 as R
+
+    def gen():
+        yield "x1"
+        R._extra_gemini(lambda: (_ for _ in ()).throw(G.GeminiBillingError("all keys 403")))
+        yield "never"
+    monkeypatch.setattr(R, "_fetch_extra_sources", lambda *a, **k: gen())
+    assert list(R.fetch_extra_sources({}, {}, {}, set(), "dialogue")) == ["x1"]
+
+    def gen2():
+        R._extra_gemini(lambda: (_ for _ in ()).throw(RuntimeError("PRESCREEN failed: 429 RESOURCE_EXHAUSTED")))
+        yield "never"
+    monkeypatch.setattr(R, "_fetch_extra_sources", lambda *a, **k: gen2())
+    assert list(R.fetch_extra_sources({}, {}, {}, set(), "shots")) == []
 
 
 def test_gemini_503_busy_backs_off_and_retries(monkeypatch):

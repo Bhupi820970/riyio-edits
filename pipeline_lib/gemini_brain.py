@@ -149,25 +149,63 @@ def _upload(client, path: Path):
 BUSY = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "overloaded", "high demand")
 
 
-DENIED = ("PERMISSION_DENIED", "free tier is not available", "billing")
+# Only a real 403 PERMISSION_DENIED / "free tier is not available" refuses a key+model. The bare word "billing" is
+# NOT a refusal: Gemini's 429 RESOURCE_EXHAUSTED text also says "check your plan and billing" (run 47354417952).
+DENIED = ("PERMISSION_DENIED", "free tier is not available")
 GONE = ("404", "NOT_FOUND")
 # Per-run memory (BiBi Dec 4, run 47302709939): a key whose project answered 403 "free tier is not available / set up
 # billing" - or a key+model that answered 404 - is never called again in this run. Busy (503/429) is retried.
 _DEAD_KEYS: set[int] = set()
 _DEAD_MODELS: set[tuple[int, str]] = set()
+_DENIED_MODELS: set[tuple[int, str]] = set()   # key+model that answered a real 403 (other models of the key stay live)
+_WORKED: set[tuple[int, str]] = set()           # key+model that answered at least once this run
+_SEEN_MODELS: set[str] = set()
 
 
 class GeminiBillingError(RuntimeError):
     """Every Gemini key is refused (403 free tier / billing). Code cannot fix this."""
 
 
+def _code(e):
+    for a in ("code", "status_code"):
+        v = getattr(e, a, None)
+        if isinstance(v, int):
+            return v
+    return None
+
+
+def _busy(e) -> bool:
+    c = _code(e)
+    return c in (429, 500, 503) or any(b in str(e) for b in BUSY)
+
+
 def _denied(e) -> bool:
+    """True only for a real 403 PERMISSION_DENIED / free-tier refusal - never for 429 / 503 / busy."""
+    if _busy(e):
+        return False
     t = str(e)
-    return "403" in t and any(d in t for d in DENIED)
+    c = _code(e)
+    is403 = c == 403 if c is not None else ("403" in t)
+    return is403 and any(d in t for d in DENIED)
 
 
-def _all_keys_dead() -> bool:
-    return bool(KEYS) and all(i in _DEAD_KEYS for i in range(len(KEYS)))
+def _err(e) -> str:
+    """Full error for the log: HTTP code, status and the whole message (not cut at 140 chars)."""
+    return f"code={_code(e)} status={getattr(e, 'status', None)} {repr(e)[:1500]}"
+
+
+def _key_dead(ki: int, models=None) -> bool:
+    if ki in _DEAD_KEYS:
+        return True
+    ms = list(models or _SEEN_MODELS)
+    return bool(ms) and all((ki, m) in _DENIED_MODELS or (ki, m) in _DEAD_MODELS for m in ms)
+
+
+def _all_keys_dead(models=None) -> bool:
+    """Stop only when every key x model really answered 403 this run and nothing has worked."""
+    if not KEYS or _WORKED:
+        return False
+    return all(_key_dead(i, models) for i in range(len(KEYS)))
 
 
 def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[dict, str]:
@@ -175,8 +213,9 @@ def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[
     only after a whole round fails do we back off (10s, then 25s) and go round again. A key refused with 403
     (free tier / billing) or a model that is 404 for a key is skipped for the rest of the run."""
     last = None
-    for rnd, wait in enumerate((0, 10, 25)):
-        if _all_keys_dead():
+    _SEEN_MODELS.update(models)
+    for rnd, wait in enumerate((0, 10, 25, 60)):
+        if _all_keys_dead(models):
             break
         if wait:
             print(f"{tag}: all models busy, backing off {wait}s", flush=True)
@@ -184,7 +223,7 @@ def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[
         for ki, key in enumerate(KEYS):
             if ki in _DEAD_KEYS:
                 continue
-            live = [m for m in models if (ki, m) not in _DEAD_MODELS]
+            live = [m for m in models if (ki, m) not in _DEAD_MODELS and (ki, m) not in _DENIED_MODELS]
             if not live:
                 continue
             client = genai.Client(api_key=key)
@@ -192,7 +231,7 @@ def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[
                 contents, cleanup = make_contents(client)
             except Exception as e:
                 last = e
-                print(f"{tag} prepare error", repr(e)[:200], flush=True)
+                print(f"{tag} prepare error", _err(e), flush=True)
                 if _denied(e):
                     _DEAD_KEYS.add(ki)
                     print(f"{tag}: Gemini key {ki + 1} refused (403 free tier / billing) - not used again this run", flush=True)
@@ -205,23 +244,24 @@ def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[
                             config=types.GenerateContentConfig(temperature=0.3, response_mime_type="application/json"),
                         )
                         print(f"{tag} RAW ({model}):", (resp.text or "")[:700], flush=True)
+                        _WORKED.add((ki, model))
                         return _parse_json(resp.text), model
                     except Exception as e:
                         last = e
-                        busy = any(b in str(e) for b in BUSY)
-                        print(f"{tag} {model} {'busy' if busy else 'error'}:", repr(e)[:140], flush=True)
+                        busy = _busy(e)
+                        print(f"{tag} {model} {'busy' if busy else 'error'}:", _err(e), flush=True)
                         if _denied(e):
-                            _DEAD_KEYS.add(ki)
-                            print(f"{tag}: Gemini key {ki + 1} refused (403 free tier / billing) - not used again this run",
-                                  flush=True)
-                            break
+                            _DENIED_MODELS.add((ki, model))
+                            print(f"{tag}: Gemini key {ki + 1} / {model} refused (real 403) - only this key+model "
+                                  "skipped this run, other models of the key stay live", flush=True)
+                            continue
                         if not busy and any(g in str(e) for g in GONE):
                             _DEAD_MODELS.add((ki, model))
                         continue
             finally:
                 cleanup()
-    if _all_keys_dead():
-        raise GeminiBillingError(f"{tag}: every Gemini key answered 403 free tier / billing - "
+    if _all_keys_dead(models) and last is not None and _denied(last):
+        raise GeminiBillingError(f"{tag}: every Gemini key x model answered a real 403 free tier - "
                                  "Gemini project pe billing lagani hogi (code cannot fix this)")
     raise RuntimeError(f"{tag} failed: {str(last)[:300]}")
 

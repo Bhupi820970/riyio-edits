@@ -434,12 +434,33 @@ def download_any(url, out):
     return download_url(url, out)
 
 
+class ExtraGeminiStop(Exception):
+    """Gemini billing / busy while looking for EXTRA clips: stop looking for extras, keep the candidate."""
+
+
+def _extra_gemini(fn, *a):
+    """Run a Gemini step on an extra clip. A Gemini billing / busy / quota error never kills the candidate (run
+    47354417952): it stops the extra search; the main clip's real conversations are used as they are."""
+    try:
+        return fn(*a)
+    except GeminiBillingError as e:
+        print("EXTRA search stopped (Gemini refused):", str(e)[:300], flush=True)
+        raise ExtraGeminiStop(str(e)) from e
+    except Exception as e:
+        t = str(e)
+        if any(b in t for b in ("429", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "high demand", "overloaded",
+                                "failed:")):
+            print("EXTRA search stopped (Gemini busy):", repr(e)[:300], flush=True)
+            raise ExtraGeminiStop(t) from e
+        raise
+
+
 def _dialogue_pass(xpath, xd, k, context):
     """Gemini conversation pass on an extra clip (360p WITH audio). None = not usable."""
     prev = Path(f"clips/extra_{k}_360a.mp4")
     run(["ffmpeg", "-y", "-i", str(xpath), "-t", f"{usable_end(xd):.2f}", "-vf", "scale=-2:360", "-c:v", "libx264",
          "-preset", "ultrafast", "-crf", "30", "-c:a", "aac", "-b:a", "64k", str(prev)])
-    res = find_conversations(prev, context) if gemini_ok() else {"same_story": False, "reject": True}
+    res = _extra_gemini(find_conversations, prev, context) if gemini_ok() else {"same_story": False, "reject": True}
     if res.get("reject") or res.get("same_story") is False:
         print("EXTRA rejected by Gemini:", res.get("reject_reason") or "not the same story / lead", flush=True)
         return None
@@ -450,6 +471,14 @@ def _dialogue_pass(xpath, xd, k, context):
 
 
 def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
+    """Wrapper: a Gemini billing / busy error on an extra ends the extra search (never the candidate / run)."""
+    try:
+        yield from _fetch_extra_sources(info, plan, context, used_urls, mode)
+    except ExtraGeminiStop:
+        return
+
+
+def _fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
     """Yield up to MAX_EXTRA related, clean sources: (path, crop, info, gemini_result). Same clean-source order:
     other clips of the same title on the trusted channels first, then search (other scenes of the same lead).
     Every extra gets the RapidAPI download, resolution check, logo pre-screen and a Gemini pass:
@@ -554,7 +583,7 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
                 if fp.exists():
                     frames.append(fp)
             if gemini_ok() and frames:
-                ps = prescreen(frames)
+                ps = _extra_gemini(prescreen, frames)
                 if not ps.get("clean"):
                     print("EXTRA rejected by logo pre-screen:", ps.get("reason") or ps.get("flags"), flush=True)
                     continue
@@ -570,7 +599,7 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
             prev = Path(f"clips/extra_{got + 1}_360.mp4")
             run(["ffmpeg", "-y", "-i", str(xpath), "-t", f"{usable_end(xd):.2f}", "-vf", "scale=-2:360", "-c:v", "libx264",
                  "-preset", "ultrafast", "-crf", "30", "-an", str(prev)])
-            sp = pick_shots(prev, context) if gemini_ok() else {"same_story": True, "montage_shots": []}
+            sp = _extra_gemini(pick_shots, prev, context) if gemini_ok() else {"same_story": True, "montage_shots": []}
             if sp.get("reject") or sp.get("same_story") is False:
                 print("EXTRA rejected by Gemini:", sp.get("reject_reason") or "not the same story", flush=True)
                 continue
