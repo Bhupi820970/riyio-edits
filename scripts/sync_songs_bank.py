@@ -228,7 +228,7 @@ def main():
                 CATALOG.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
             tg = tag_song(tmp, s["mood"])
             if tg:
-                tags[name] = tg
+                tags[name] = {**(tags.get(name) or {}), **tg}   # merge, keep the ringtone verdict
                 SM.save_tags(tags)
         else:
             fail += 1

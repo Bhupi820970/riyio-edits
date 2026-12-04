@@ -1969,7 +1969,9 @@
   "mood": "hype",
   "bpm": 107.7,
   "rms": 0.5039,
-  "drop_s": 92.25
+  "drop_s": 92.25,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "hype_67.mp3": {
   "mood": "hype",
@@ -2011,7 +2013,9 @@
   "mood": "hype",
   "bpm": 143.6,
   "rms": 0.0761,
-  "drop_s": 109.95
+  "drop_s": 109.95,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "hype_74.mp3": {
   "mood": "hype",
@@ -2023,7 +2027,9 @@
   "mood": "hype",
   "bpm": 123.0,
   "rms": 0.2343,
-  "drop_s": 176.7
+  "drop_s": 176.7,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "hype_76.mp3": {
   "mood": "hype",
@@ -2071,7 +2077,9 @@
   "mood": "hype",
   "bpm": 123.0,
   "rms": 0.1868,
-  "drop_s": 110.48
+  "drop_s": 110.48,
+  "ringtone": true,
+  "ringtone_score": 0.45
  },
  "hype_9.mp3": {
   "mood": "hype",

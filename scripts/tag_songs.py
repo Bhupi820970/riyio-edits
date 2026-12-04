@@ -36,7 +36,8 @@ def main(budget_s: float = 900.0):
         if not got:
             continue
         b = detect_beats(got)
-        tags[f] = SM.tag_entry(s.get("mood") or "", b.get("tempo") or 0, song_rms(got), b.get("drop"))
+        # merge: never drop other cached verdicts (run 75 wiped the "ringtone" flags by overwriting the entry)
+        tags[f] = {**(tags.get(f) or {}), **SM.tag_entry(s.get("mood") or "", b.get("tempo") or 0, song_rms(got), b.get("drop"))}
         done += 1
         print("TAG", f, tags[f], flush=True)
         SM.save_tags(tags)

@@ -152,6 +152,12 @@ def test_meme_titles_and_tagged_ringtones_are_skipped_but_never_deleted():
     assert "hype_83.mp3" in lists["lists"]["comedy"]["songs"]
 
 
+def test_song_taggers_never_wipe_the_ringtone_verdict():
+    for f in ("scripts/tag_songs.py", "scripts/sync_songs_bank.py"):
+        src = (ROOT / f).read_text()
+        assert "{**(tags.get(" in src, f                                    # tag entries are merged, not replaced
+
+
 def test_song_check_runs_once_and_is_cached():
     tags = {}
     with mock.patch.object(R.SQ, "ringtone_like", return_value=(True, 0.4)) as m, \
