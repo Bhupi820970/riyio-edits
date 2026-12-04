@@ -1,5 +1,12 @@
 {
   "channels": {
+    "arthas 氏より育ち": {
+      "count": 1,
+      "channel": "Arthas 氏より育ち",
+      "reason": "Gemini Pass 1 rejected: fan edit music video with overlaid rap song vocals and burned-in subtitles",
+      "example": "$UICIDEBOY$&XXXTENTACION // Naruto vs Pain [Remaster 4k 60fps]",
+      "last": "2026-12-04"
+    },
     "astar djehuty se hotep": {
       "count": 1,
       "channel": "aSTAR Djehuty Se Hotep",
@@ -125,6 +132,13 @@
       "reason": "pre-screen: The 'prime' video watermark logo is visible in the bottom-left corner of all provided frames.",
       "example": "Homelander Can't Escape | THE BOYS | Radioactive Scene (4K)",
       "last": "2026-11-26"
+    },
+    "legitx": {
+      "count": 1,
+      "channel": "LegitX",
+      "reason": "Gemini Pass 1 rejected: Burned-in subtitles present throughout the video.",
+      "example": "JIN SAKAI KILLS KHOTUN KHAN! Final Battle & Ending | Ghost of Tsushima | (4k 60fps Max Graphics)",
+      "last": "2026-12-04"
     },
     "madd gamer": {
       "channel": "Madd Gamer",

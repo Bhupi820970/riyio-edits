@@ -541,7 +541,9 @@
   "mood": "dark",
   "bpm": 86.1,
   "rms": 0.2414,
-  "drop_s": 105.35
+  "drop_s": 105.35,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "dark_30.mp3": {
   "mood": "dark",

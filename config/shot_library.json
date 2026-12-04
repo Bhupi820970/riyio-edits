@@ -3023,6 +3023,161 @@
   },
   "title": "Red Dead Redemption 2"
  },
+ "stranger things": {
+  "sources": {
+   "L84gGsJfVmk": {
+    "channel": "BestSceneMusicVideo",
+    "shots": [
+     {
+      "e": 5.08,
+      "energy": 6.0,
+      "hash": "2096734698108201963",
+      "kind": "close",
+      "loud": 5.3,
+      "motion": 10.8,
+      "s": 2.39
+     },
+     {
+      "e": 14.15,
+      "energy": 10.0,
+      "hash": "17277239064511106001",
+      "kind": "hero",
+      "loud": 10.0,
+      "motion": 16.3,
+      "s": 13.39
+     },
+     {
+      "e": 36.15,
+      "energy": 5.0,
+      "hash": "2241332391843818861",
+      "kind": "close",
+      "loud": 2.0,
+      "motion": 5.3,
+      "s": 33.15
+     },
+     {
+      "e": 40.9,
+      "energy": 10.0,
+      "hash": "10272363963962808259",
+      "kind": "hero",
+      "loud": 3.9,
+      "motion": 3.6,
+      "s": 38.65
+     }
+    ],
+    "title": "Eleven vs Vecna scene Stranger Things Season 4 Volume 2",
+    "updated": 1796402633,
+    "url": "https://youtu.be/L84gGsJfVmk"
+   },
+   "ijQy_lSuv9E": {
+    "channel": "binge supply",
+    "shots": [
+     {
+      "e": 49.98,
+      "energy": 9.0,
+      "hash": "7740389472836226319",
+      "kind": "hero",
+      "loud": 0.9,
+      "motion": 5.5,
+      "s": 47.49
+     }
+    ],
+    "title": "Eleven vs Vecna in Max\u2019s mind scene | Stranger Things season 4 episode 9",
+    "updated": 1796402633,
+    "url": "https://youtu.be/ijQy_lSuv9E"
+   },
+   "yoc0owSeIaw": {
+    "channel": "Movies and Web series Clips",
+    "shots": [
+     {
+      "e": 36.38,
+      "energy": 10.0,
+      "hash": "1015014288669414926",
+      "kind": "hero",
+      "loud": 9.5,
+      "motion": 2.3,
+      "s": 34.37
+     },
+     {
+      "e": 43.63,
+      "energy": 10.0,
+      "hash": "5407150894459868943",
+      "kind": "action",
+      "loud": 1.8,
+      "motion": 3.2,
+      "s": 42.87
+     },
+     {
+      "e": 48.38,
+      "energy": 10.0,
+      "hash": "12714137808305466359",
+      "kind": "action",
+      "loud": 7.0,
+      "motion": 11.4,
+      "s": 47.12
+     },
+     {
+      "e": 51.88,
+      "energy": 10.0,
+      "hash": "5200968762505404853",
+      "kind": "hero",
+      "loud": 2.6,
+      "motion": 26.9,
+      "s": 51.62
+     },
+     {
+      "e": 55.13,
+      "energy": 10.0,
+      "hash": "18216468845511479245",
+      "kind": "action",
+      "loud": 3.0,
+      "motion": 21.1,
+      "s": 54.62
+     },
+     {
+      "e": 106.38,
+      "energy": 10.0,
+      "hash": "1317196681732014079",
+      "kind": "close",
+      "loud": 7.4,
+      "motion": 1.8,
+      "s": 104.87
+     },
+     {
+      "e": 108.88,
+      "energy": 10.0,
+      "hash": "10380843363803914983",
+      "kind": "action",
+      "loud": 6.8,
+      "motion": 9.9,
+      "s": 107.62
+     },
+     {
+      "e": 121.13,
+      "energy": 10.0,
+      "hash": "5698029085600452367",
+      "kind": "hero",
+      "loud": 10.0,
+      "motion": 2.1,
+      "s": 119.0
+     },
+     {
+      "e": 132.63,
+      "energy": 10.0,
+      "hash": "8301105201880184631",
+      "kind": "action",
+      "loud": 1.9,
+      "motion": 2.3,
+      "s": 130.37
+     }
+    ],
+    "title": "Eleven destroys Army Helicopter - Stranger Things season 04x08",
+    "updated": 1796402633,
+    "url": "https://youtu.be/yoc0owSeIaw"
+   }
+  },
+  "title": "Stranger Things"
+ },
  "the hunger games mockingjay part 1": {
   "sources": {
    "SFlBXx8QTt4": {
