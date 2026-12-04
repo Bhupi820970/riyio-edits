@@ -26,6 +26,7 @@ from pipeline_lib import clip_reserve as CR
 from pipeline_lib import story
 from pipeline_lib import sourcing as SRC
 from pipeline_lib import song_quality as SQ
+from pipeline_lib import precut as PRECUT
 
 # No-repeat clip ledger (pipeline_lib/clip_reserve.py, branch clip-state): every source video is reserved
 # the moment this run picks it (main clip and montage extras), used for good once the video renders,
@@ -418,7 +419,7 @@ def pool_matches(match, limit=None):
     taken = RES.taken_ids()
     out = [e for e in POOL.usable(doc or {}) if e.get("file") and match(e.get("title") or "")
            and CR.base_id(e.get("url")) not in taken and not channel_blocklist.is_blocked(e.get("channel") or "")]
-    out.sort(key=lambda e: -(int(e.get("w") or 0) * int(e.get("h") or 0)))
+    out = PRECUT.filter_sort(out)   # 1st: box whisper scans -> skip silent clips, talky clips first
     return out[:limit] if limit else out
 
 
