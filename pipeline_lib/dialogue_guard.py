@@ -15,6 +15,7 @@ thats ill ive id""".split())
 
 QUOTE_MIN_OVERLAP = 0.30     # share of Gemini's quoted dialogue words that whisper must also hear
 REPEAT_MAX = 0.30            # share of words inside immediately repeated 2-4 word phrases ("are you, are you")
+REPEAT_HARD = 0.8          # this much repetition is a chorus even when it matches the quote
 SPAN_MAX = 0.40              # share of words inside a span Gemini marked as sung vocals
 
 
@@ -85,13 +86,21 @@ def lyric_reasons(words: list[dict], window_start: float = 0.0, quote: str = "",
     if marks:
         why.append(f"whisper marked {marks} word(s) as music / singing")
     spans = clean_spans(song_spans)
+    inside = 0
     if spans:
         inside = sum(1 for w in words if in_spans(window_start + (w["s"] + w["e"]) / 2, spans))
         if inside / len(words) >= SPAN_MAX:
             why.append(f"{inside}/{len(words)} words inside the source's sung-song part")
     rep = repetition_score(words)
     if rep >= REPEAT_MAX and len(words) >= 6:
-        why.append(f"repeated lyric-like phrases ({rep:.0%} of words)")
+        # Dec 5 (Fight Club "homework"): a scripted speech that repeats its own line ("you're going to start a
+        # fight...") is dialogue, not lyrics, when the director's quote is what Whisper hears and nothing else
+        # points to a song (no music marks, no sung span). Heavy repetition (>= REPEAT_HARD) still drops it.
+        ov_q = quote_overlap(words, quote) if quote else None
+        spoken = (ov_q is not None and ov_q >= QUOTE_MIN_OVERLAP and not marks and not
+                  (spans and inside / len(words) > 0) and rep < REPEAT_HARD)
+        if not spoken:
+            why.append(f"repeated lyric-like phrases ({rep:.0%} of words)")
     if check_quote:
         ov = quote_overlap(words, quote)
         if ov is not None and ov < QUOTE_MIN_OVERLAP:

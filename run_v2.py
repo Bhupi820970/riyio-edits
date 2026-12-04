@@ -669,7 +669,9 @@ def _prepare_conversation(c, sp, min_words):
     eof = sp["dur"] - 0.3
     e = min(eof, c["end"])
     s = max(sp["lo"], c["start"])
-    if e - s < story.CONV_MIN_S:
+    if e - s < story.CONV_MIN_S or c["start"] < sp["lo"] < e:
+        # Dec 5 (Fight Club 8.8-25.6s): the intro skip never cuts the opening lines off a conversation that
+        # already started; channel intros / logos are still caught by the overlay checks.
         s = max(1.0 if sp["dur"] > 60 else 0.0, c["start"])
     pt = c.get("punch_time")
     if c["is_last"] and pt is not None and s < pt < eof:
@@ -693,7 +695,7 @@ def _prepare_conversation(c, sp, min_words):
     # mismatch first LOOKS for the quoted line in the whole Gemini window and moves the cut there; (3) if the line
     # is not found, the conversation is still kept: Gemini marked it as the lead's spoken dialogue and Whisper
     # hears real speech, so the quote alone is never a reason to drop it.
-    hard = DG.lyric_reasons(words, s, "", sp["sung"], check_quote=False) + \
+    hard = DG.lyric_reasons(words, s, c.get("quote") or "", sp["sung"], check_quote=False) + \
         DG.speech_reasons(words, e - s, max(4, min_words - 2))
     if hard:
         print("CONVERSATION dropped (no real speech / lyrics):", tag, len(words), hard, flush=True)

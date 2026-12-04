@@ -79,7 +79,7 @@ def test_transcription_uses_source_audio_only():
     src = (ROOT / "run_v2.py").read_text()
     assert 'Path("clips/dialogue.wav")' in src and "VOICE_BAND" in src
     # story edit (Dec 4): every conversation window is checked for lyrics / no speech; captions filtered per line
-    assert 'DG.lyric_reasons(words, s, "", sp["sung"], check_quote=False)' in src
+    assert 'DG.lyric_reasons(words, s, c.get("quote") or "", sp["sung"], check_quote=False)' in src
     assert 'DG.filter_words(r["words"], clen, r["ds"], srcs[r["src"]]["sung"], song_meta)' in src
     assert "captions look like song lyrics" in src
 
@@ -114,3 +114,24 @@ def test_reference_caption_look_and_placement(monkeypatch):
     assert zone == "center-noface" and abs((x + 150) - 540) < 5
     monkeypatch.setenv("CAPTION_STYLE", "P10")
     assert C.pick_style("dark_hype")["id"] == "P10"   # old speaker-side patterns still selectable
+
+
+def _w(text, t0=0.0, step=0.4):
+    return [{"word": x, "s": t0 + i * step, "e": t0 + i * step + 0.3} for i, x in enumerate(text.split())]
+
+
+def test_repeated_scripted_speech_matching_quote_is_dialogue():
+    from pipeline_lib import dialogue_guard as DG
+    line = ("you're going to start a fight with a total stranger you're going to start a fight "
+            "and you're going to lose you're going to start a fight")
+    ws = _w(line)
+    assert any("repeated" in r for r in DG.lyric_reasons(ws, 0.0, "", None, check_quote=False))
+    assert DG.lyric_reasons(ws, 0.0, line, None, check_quote=False) == []
+
+
+def test_repeated_words_inside_sung_span_still_drop():
+    from pipeline_lib import dialogue_guard as DG
+    line = "you're going to start a fight you're going to start a fight you're going to lose"
+    ws = _w(line)
+    why = DG.lyric_reasons(ws, 0.0, line, [(0.0, 30.0)], check_quote=False)
+    assert why
