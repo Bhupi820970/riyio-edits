@@ -161,12 +161,26 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "playstation": {
+      "count": 1,
+      "channel": "PlayStation",
+      "reason": "Gemini Pass 1 rejected: Video is a game trailer with ESRB rating logo and 'Not Actual Gameplay' text overlays.",
+      "example": "Marvel's Spider-Man 2 - Be Greater. Together. Trailer I PS5 Games",
+      "last": "2026-12-04"
+    },
     "playvade": {
       "count": 1,
       "channel": "PLAYVADE",
       "reason": "pre-screen: Burned-in subtitles/captions are present at the bottom of the frames.",
       "example": "Jin Sakai Cutscene - Ghost of Yōtei | PLAYVADE | 4K Cutscenes",
       "last": "2026-11-23"
+    },
+    "popcorn picks": {
+      "count": 1,
+      "channel": "Popcorn Picks",
+      "reason": "pre-screen: There is a yellow flower-like channel logo watermark in the bottom-left corner of the frames.",
+      "example": "\"My Name Is Maximus Decimus Meridius\" (Legendary Vengeance Scene) | Gladiator",
+      "last": "2026-12-04"
     },
     "rotten tomatoes tv": {
       "channel": "Rotten Tomatoes TV",
@@ -188,6 +202,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "straight up facts": {
+      "count": 1,
+      "channel": "Straight Up Facts",
+      "reason": "pre-screen: The frames contain 'STRAIGHTUPFACTS' text overlays at the bottom, which indicate a fan edit or social media clip.",
+      "example": "Messi’s Legendary Last-Minute Goal vs Real Madrid | Iconic Shirt Celebration | Ray Hudson Commentary",
+      "last": "2026-12-04"
     },
     "trailer trash": {
       "channel": "TRAILER TRASH",

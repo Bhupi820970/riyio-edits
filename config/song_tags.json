@@ -341,6 +341,42 @@
   "rms": 0.1053,
   "drop_s": 217.11
  },
+ "aggressive_61.mp3": {
+  "mood": "aggressive",
+  "bpm": 89.1,
+  "rms": 0.4054,
+  "drop_s": 131.01
+ },
+ "aggressive_62.mp3": {
+  "mood": "aggressive",
+  "bpm": 136.0,
+  "rms": 0.1131,
+  "drop_s": 122.21
+ },
+ "aggressive_63.mp3": {
+  "mood": "aggressive",
+  "bpm": 172.3,
+  "rms": 0.2671,
+  "drop_s": 69.29
+ },
+ "aggressive_64.mp3": {
+  "mood": "aggressive",
+  "bpm": 129.2,
+  "rms": 0.4381,
+  "drop_s": 39.64
+ },
+ "aggressive_65.mp3": {
+  "mood": "aggressive",
+  "bpm": 123.0,
+  "rms": 0.352,
+  "drop_s": 193.49
+ },
+ "aggressive_66.mp3": {
+  "mood": "aggressive",
+  "bpm": 172.3,
+  "rms": 0.3877,
+  "drop_s": 127.73
+ },
  "aggressive_7.mp3": {
   "mood": "aggressive",
   "bpm": 95.7,
@@ -705,6 +741,48 @@
   "rms": 0.2454,
   "drop_s": 217.62
  },
+ "dark_61.mp3": {
+  "mood": "dark",
+  "bpm": 89.1,
+  "rms": 0.2199,
+  "drop_s": 99.47
+ },
+ "dark_62.mp3": {
+  "mood": "dark",
+  "bpm": 143.6,
+  "rms": 0.2906,
+  "drop_s": 195.56
+ },
+ "dark_63.mp3": {
+  "mood": "dark",
+  "bpm": 92.3,
+  "rms": 0.1403,
+  "drop_s": 197.81
+ },
+ "dark_64.mp3": {
+  "mood": "dark",
+  "bpm": 172.3,
+  "rms": 0.056,
+  "drop_s": 194.56
+ },
+ "dark_65.mp3": {
+  "mood": "dark",
+  "bpm": 123.0,
+  "rms": 0.2074,
+  "drop_s": 191.03
+ },
+ "dark_66.mp3": {
+  "mood": "dark",
+  "bpm": 129.2,
+  "rms": 0.2591,
+  "drop_s": 115.54
+ },
+ "dark_67.mp3": {
+  "mood": "dark",
+  "bpm": 123.0,
+  "rms": 0.1822,
+  "drop_s": 90.84
+ },
  "dark_7.mp3": {
   "mood": "dark",
   "bpm": 123.0,
@@ -1066,6 +1144,42 @@
   "bpm": 152.0,
   "rms": 0.091,
   "drop_s": 108.37
+ },
+ "emotional_61.mp3": {
+  "mood": "emotional",
+  "bpm": 129.2,
+  "rms": 0.2389,
+  "drop_s": 207.56
+ },
+ "emotional_62.mp3": {
+  "mood": "emotional",
+  "bpm": 92.3,
+  "rms": 0.1202,
+  "drop_s": 78.6
+ },
+ "emotional_63.mp3": {
+  "mood": "emotional",
+  "bpm": 129.2,
+  "rms": 0.0387,
+  "drop_s": 137.07
+ },
+ "emotional_64.mp3": {
+  "mood": "emotional",
+  "bpm": 123.0,
+  "rms": 0.136,
+  "drop_s": 115.98
+ },
+ "emotional_65.mp3": {
+  "mood": "emotional",
+  "bpm": 123.0,
+  "rms": 0.1064,
+  "drop_s": 148.26
+ },
+ "emotional_67.mp3": {
+  "mood": "emotional",
+  "bpm": 129.2,
+  "rms": 0.1452,
+  "drop_s": 37.8
  },
  "emotional_7.mp3": {
   "mood": "emotional",
@@ -1429,6 +1543,42 @@
   "rms": 0.0889,
   "drop_s": 153.44
  },
+ "epic_61.mp3": {
+  "mood": "epic",
+  "bpm": 136.0,
+  "rms": 0.2111,
+  "drop_s": 65.71
+ },
+ "epic_62.mp3": {
+  "mood": "epic",
+  "bpm": 89.1,
+  "rms": 0.2923,
+  "drop_s": 200.46
+ },
+ "epic_63.mp3": {
+  "mood": "epic",
+  "bpm": 123.0,
+  "rms": 0.2612,
+  "drop_s": 73.98
+ },
+ "epic_64.mp3": {
+  "mood": "epic",
+  "bpm": 129.2,
+  "rms": 0.3117,
+  "drop_s": 174.36
+ },
+ "epic_65.mp3": {
+  "mood": "epic",
+  "bpm": 129.2,
+  "rms": 0.1385,
+  "drop_s": 133.03
+ },
+ "epic_66.mp3": {
+  "mood": "epic",
+  "bpm": 123.0,
+  "rms": 0.1401,
+  "drop_s": 124.39
+ },
  "epic_7.mp3": {
   "mood": "epic",
   "bpm": 172.3,
@@ -1791,9 +1941,53 @@
   "rms": 0.1948,
   "drop_s": 91.53
  },
+ "hype_61.mp3": {
+  "mood": "hype",
+  "bpm": 129.2,
+  "rms": 0.346,
+  "drop_s": 103.49
+ },
+ "hype_62.mp3": {
+  "mood": "hype",
+  "bpm": 99.4,
+  "rms": 0.2741,
+  "drop_s": 207.89
+ },
+ "hype_64.mp3": {
+  "mood": "hype",
+  "bpm": 161.5,
+  "rms": 0.3079,
+  "drop_s": 96.15
+ },
+ "hype_65.mp3": {
+  "mood": "hype",
+  "bpm": 152.0,
+  "rms": 0.1355,
+  "drop_s": 113.08
+ },
  "hype_66.mp3": {
-  "ringtone": false,
-  "ringtone_score": 0.0
+  "mood": "hype",
+  "bpm": 107.7,
+  "rms": 0.5039,
+  "drop_s": 92.25
+ },
+ "hype_67.mp3": {
+  "mood": "hype",
+  "bpm": 89.1,
+  "rms": 0.3764,
+  "drop_s": 77.42
+ },
+ "hype_68.mp3": {
+  "mood": "hype",
+  "bpm": 136.0,
+  "rms": 0.2584,
+  "drop_s": 107.0
+ },
+ "hype_69.mp3": {
+  "mood": "hype",
+  "bpm": 129.2,
+  "rms": 0.278,
+  "drop_s": 102.63
  },
  "hype_7.mp3": {
   "mood": "hype",
@@ -1801,13 +1995,59 @@
   "rms": 0.312,
   "drop_s": 106.79
  },
+ "hype_70.mp3": {
+  "mood": "hype",
+  "bpm": 107.7,
+  "rms": 0.1428,
+  "drop_s": 290.67
+ },
+ "hype_71.mp3": {
+  "mood": "hype",
+  "bpm": 95.7,
+  "rms": 0.1503,
+  "drop_s": 60.77
+ },
  "hype_73.mp3": {
-  "ringtone": false,
-  "ringtone_score": 0.0
+  "mood": "hype",
+  "bpm": 143.6,
+  "rms": 0.0761,
+  "drop_s": 109.95
+ },
+ "hype_74.mp3": {
+  "mood": "hype",
+  "bpm": 161.5,
+  "rms": 0.2496,
+  "drop_s": 125.43
  },
  "hype_75.mp3": {
-  "ringtone": false,
-  "ringtone_score": 0.017
+  "mood": "hype",
+  "bpm": 123.0,
+  "rms": 0.2343,
+  "drop_s": 176.7
+ },
+ "hype_76.mp3": {
+  "mood": "hype",
+  "bpm": 152.0,
+  "rms": 0.0715,
+  "drop_s": 293.2
+ },
+ "hype_77.mp3": {
+  "mood": "hype",
+  "bpm": 161.5,
+  "rms": 0.2381,
+  "drop_s": 85.12
+ },
+ "hype_78.mp3": {
+  "mood": "hype",
+  "bpm": 117.5,
+  "rms": 0.1394,
+  "drop_s": 183.6
+ },
+ "hype_79.mp3": {
+  "mood": "hype",
+  "bpm": 129.2,
+  "rms": 0.1816,
+  "drop_s": 174.15
  },
  "hype_8.mp3": {
   "mood": "hype",
@@ -1815,9 +2055,23 @@
   "rms": 0.2879,
   "drop_s": 157.15
  },
+ "hype_81.mp3": {
+  "mood": "hype",
+  "bpm": 123.0,
+  "rms": 0.2376,
+  "drop_s": 81.83
+ },
+ "hype_82.mp3": {
+  "mood": "hype",
+  "bpm": 136.0,
+  "rms": 0.253,
+  "drop_s": 126.18
+ },
  "hype_83.mp3": {
-  "ringtone": true,
-  "ringtone_score": 0.45
+  "mood": "hype",
+  "bpm": 123.0,
+  "rms": 0.1868,
+  "drop_s": 110.48
  },
  "hype_9.mp3": {
   "mood": "hype",
@@ -2165,6 +2419,42 @@
   "bpm": 152.0,
   "rms": 0.1887,
   "drop_s": 146.96
+ },
+ "romance_61.mp3": {
+  "mood": "romance",
+  "bpm": 112.3,
+  "rms": 0.2464,
+  "drop_s": 107.21
+ },
+ "romance_62.mp3": {
+  "mood": "romance",
+  "bpm": 107.7,
+  "rms": 0.2959,
+  "drop_s": 84.13
+ },
+ "romance_64.mp3": {
+  "mood": "romance",
+  "bpm": 139.7,
+  "rms": 0.1872,
+  "drop_s": 284.7
+ },
+ "romance_65.mp3": {
+  "mood": "romance",
+  "bpm": 129.2,
+  "rms": 0.3452,
+  "drop_s": 141.6
+ },
+ "romance_66.mp3": {
+  "mood": "romance",
+  "bpm": 117.5,
+  "rms": 0.2151,
+  "drop_s": 109.39
+ },
+ "romance_67.mp3": {
+  "mood": "romance",
+  "bpm": 161.5,
+  "rms": 0.1255,
+  "drop_s": 201.08
  },
  "romance_7.mp3": {
   "mood": "romance",
