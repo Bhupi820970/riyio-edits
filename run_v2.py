@@ -2101,7 +2101,7 @@ def main():
     if (ctx.get("plan") or {}).get("song"):
         SM.mark_used(ctx["plan"]["song"])          # no-repeat song rotation (config/used_songs.json)
     if (ctx.get("plan") or {}).get("caption_style_id") and not os.environ.get("CAPTION_STYLE", "").strip():
-        captions_mod.mark_style_used(ctx["plan"]["caption_style_id"])   # 16-style no-repeat cycle
+        captions_mod.mark_style_used(ctx["plan"]["caption_style_id"])   # 15-style no-repeat cycle (P01-P15, never R00)
     draft = ctx["draft"]
 
     verdict = None

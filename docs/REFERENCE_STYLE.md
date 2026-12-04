@@ -40,7 +40,7 @@ BiBi rules: length 35s-60s; English captions synced to lips; best quality; Gemin
 - At most ~1s before the first spoken word; silent lead-in is trimmed. Total still 35-60s.
 - NO end card ("MADE BY RIYIO" removed) and no cursive corner watermark.
 - Watermark: "RIYIO" inside the movie picture, bottom-center, about 5-6% above the picture's bottom edge; small bold condensed sans (Anton, the same font as pro-edit's VICE CARTEL mark), text width ~7% of the frame width, white ~65% opacity, no glow (very faint shadow). Shown the whole video.
-- Captions: speaker-side styles from pro-edit (caption_patterns.py P01-P15: beside the speaker, away from the face, never covering faces, Anton, black outline + hard shadow, 80%->100% pop, small white fillers, coloured key words) plus R00 = the reference serif glow look. Placement from YuNet face detection per caption; word-by-word reveal for lip sync. Styles rotate across videos, picked per mood.
+- Captions: speaker-side styles from pro-edit (caption_patterns.py P01-P15: beside the speaker, away from the face, never covering faces, Anton, black outline + hard shadow, 80%->100% pop, small white fillers, coloured key words). The old R00 serif glow look is retired (never picked). Placement from YuNet face detection per caption; word-by-word reveal for lip sync. Styles rotate across videos, picked per mood.
 - Genres rotate: movies, web series, games (official cinematics/cutscenes), sports (F1 team radio/overtakes, football commentary), anime (English dub), cartoons/animated films. Sports/games may use English commentary/team radio as dialogue (>= 5 words).
 - Fonts are bundled in remotion/public/fonts (Anton, Playfair Display; SIL OFL).
 
@@ -57,7 +57,7 @@ Reference: https://youtu.be/ieltf77ofiA (made by pro-edit vicestyle.py, song ~12
 
 riyio (one source clip) uses the same shape with ONE middle dialogue:
 - intro montage ~6-12 s (pro-edit hook_pat 2-2-2-1-1-2 beats), song full level, no caption over it.
-- dialogue 8-18 s in the middle, pro-edit speaker-side captions (P01-P15 + R00 glow), song ducked to ~-11 dB.
+- dialogue 8-18 s in the middle, pro-edit speaker-side captions (P01-P15; R00 retired), song ducked to ~-11 dB.
 - the song's drop beat lands exactly on the punch word (white flash + hit), dialogue stops, then a fast montage
   (4-cut flurry, then pro-edit end_pat 1-1-2-1 beats) with the song at full level to the end. Total ~42 s (35-59).
 - one song plays continuously; video 0, the punch word and every montage cut sit on its beat grid

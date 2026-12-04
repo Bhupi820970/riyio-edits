@@ -34,12 +34,12 @@ STYLES = {"R00": R00}
 for _p in CP.PATTERNS:
     STYLES[_p["id"]] = {**_p, "font": "anton", "look": "shadow"}
 
-# fitting styles per Gemini mood; the run rotates inside the list (all 16 styles are used)
+# fitting styles per Gemini mood; the run rotates inside the list (all 15 styles P01-P15 are used, never R00)
 BY_MOOD = {
-    "dark_hype": ["R00", "P10", "P08", "P14"],
-    "cold_sigma": ["P01", "R00", "P09", "P06"],
-    "epic_cinematic": ["P04", "P12", "P07", "R00", "P11"],
-    "emotional_romance": ["P03", "P15", "P13", "R00"],
+    "dark_hype": ["P10", "P08", "P14"],
+    "cold_sigma": ["P01", "P09", "P06"],
+    "epic_cinematic": ["P04", "P12", "P07", "P11"],
+    "emotional_romance": ["P03", "P15", "P13"],
     "hype": ["P05", "P02", "P11", "P06"],
 }
 
@@ -51,7 +51,10 @@ BY_MOOD = {
 # in a row across the cycle boundary). The mood's preferred styles are tried first among the unused ones, so a mood
 # never forces a repeat. History: config/used_caption_styles.json (committed back by the workflow, like songs).
 # CAPTION_STYLE=<id> still forces one style (debug only).
-ROTATION = ["R00"] + [p["id"] for p in CP.PATTERNS]
+# BiBi Dec 4 14:3x (t611u): "Isko hata ye na aana chaye" -> R00 (serif glow) must NEVER be picked again. Its definition
+# stays only so old plans still load; nothing can select it (rotation, mood lists, old history, CAPTION_STYLE force).
+BANNED_STYLES = frozenset({"R00"})
+ROTATION = [p["id"] for p in CP.PATTERNS if p["id"] not in BANNED_STYLES]     # P01-P15 = 15 styles
 USED_STYLES = Path("config/used_caption_styles.json")
 USED_STYLES_KEEP = 200
 
@@ -65,17 +68,17 @@ def load_style_state(path: Path = USED_STYLES) -> dict:
         d = {}
     if not isinstance(d, dict):
         d = {}
-    cyc = [x for x in d.get("cycle") or [] if isinstance(x, str) and x in STYLES]
-    hist = [x for x in d.get("history") or [] if isinstance(x, str) and x in STYLES]
+    cyc = [x for x in d.get("cycle") or [] if isinstance(x, str) and x in ROTATION]
+    hist = [x for x in d.get("history") or [] if isinstance(x, str) and x in ROTATION]
     return {"cycle": list(dict.fromkeys(cyc)), "history": hist}
 
 
 def next_style_id(mood: str, state: dict, seed: str = "", rotation: list[str] | None = None) -> str:
     """A style not used in the running cycle (mood-preferred first). A full cycle starts again, never with the
     style used last."""
-    rot = rotation or ROTATION
+    rot = [s for s in (rotation or ROTATION) if s not in BANNED_STYLES]
     cyc = [x for x in state.get("cycle") or [] if x in rot]
-    hist = state.get("history") or []
+    hist = [x for x in state.get("history") or [] if x in rot]
     unused = [s for s in rot if s not in cyc]
     if not unused:
         unused = [s for s in rot if not hist or s != hist[-1]]
@@ -95,15 +98,18 @@ def advance(state: dict, sid: str, rotation: list[str] | None = None) -> dict:
 
 def pick_style(mood: str, seed: str = "", state: dict | None = None) -> dict:
     forced = os.environ.get("CAPTION_STYLE", "").strip().upper()
-    if forced in STYLES:
+    if forced in STYLES and forced not in BANNED_STYLES:
         return STYLES[forced]
-    return STYLES[next_style_id(mood, load_style_state() if state is None else state, seed)]
+    sid = next_style_id(mood, load_style_state() if state is None else state, seed)
+    if sid in BANNED_STYLES:                       # can not happen; belt and braces so R00 never ships
+        sid = ROTATION[0]
+    return STYLES[sid]
 
 
 def mark_style_used(sid: str, path: Path = USED_STYLES) -> dict:
     """Record the style of a finished edit (committed back by the workflow, like config/used_songs.json)."""
     import json
-    if sid not in STYLES:
+    if sid not in ROTATION:
         return load_style_state(path)
     st = advance(load_style_state(path), sid)
     Path(path).write_text(json.dumps(st, indent=1) + "\n")

@@ -6,7 +6,7 @@ sounds, then one word; a ringtone at the end; a weak meme song; captions never r
     over a spoken word, nothing on the montage cuts;
   * a ringtone-like / meme song never ships (detected by ear: a repeating high pure beep), files never deleted;
   * QC fails a video with any of the above, or a caption on a face;
-  * captions rotate through ALL 16 real styles (P01-P15 + R00) with no repeat until every style was used;
+  * captions rotate through the 15 real styles P01-P15 with no repeat until every style was used; R00 never;
   * captions never sit on a face."""
 import json
 import os
@@ -181,22 +181,46 @@ def test_qc_fails_the_httyd_kind_of_video():
     assert "local += quality_checks(pl)" in RUN and "SQ.ringtone_like(draft" in RUN
 
 
-# ------------------------------------------------------------------ 5. caption styles rotate through all 16
-def test_caption_styles_never_repeat_until_all_16_were_used():
-    assert len(CP.PATTERNS) == 15 and len(C.ROTATION) == 16 and set(C.ROTATION) == set(C.STYLES)
+# ------------------------------------------------------------------ 5. caption styles rotate through P01-P15 (never R00)
+def test_caption_styles_never_repeat_until_all_15_were_used_and_r00_never_appears():
+    assert len(CP.PATTERNS) == 15 and len(C.ROTATION) == 15 and "R00" not in C.ROTATION
+    assert set(C.ROTATION) == {p["id"] for p in CP.PATTERNS}
     with mock.patch.dict(os.environ, {"CAPTION_STYLE": ""}), tempfile.TemporaryDirectory() as d:
         p = Path(d) / "used.json"
         got = []
-        for i in range(48):
+        for i in range(45):
             mood = ["dark_hype", "hype", "epic_cinematic", "emotional_romance", "cold_sigma"][i % 5]
             st = C.pick_style(mood, f"seed{i}", state=C.load_style_state(p))
             C.mark_style_used(st["id"], p)
             got.append(st["id"])
         saved = json.loads(p.read_text())
-    for k in (0, 16, 32):
-        assert len(set(got[k:k + 16])) == 16, got[k:k + 16]                  # every style once per cycle
+    for k in (0, 15, 30):
+        assert len(set(got[k:k + 15])) == 15, got[k:k + 15]                  # every style once per cycle
     assert all(a != b for a, b in zip(got, got[1:]))
-    assert "R00" in got[:16] and saved["history"][-1] == got[-1]
+    assert "R00" not in got and saved["history"][-1] == got[-1]
+
+
+def test_r00_is_never_picked_even_with_old_history_or_a_force():
+    assert all("R00" not in v for v in C.BY_MOOD.values())
+    with mock.patch.dict(os.environ, {"CAPTION_STYLE": ""}), tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "used.json"
+        # an old used_caption_styles.json written while R00 was still in the rotation
+        p.write_text(json.dumps({"cycle": ["R00", "P10", "P08"], "history": ["P01", "R00", "P10", "P08", "R00"]}))
+        st = C.load_style_state(p)
+        assert "R00" not in st["cycle"] and "R00" not in st["history"]
+        got = []
+        for i in range(40):
+            for mood in ("dark_hype", "cold_sigma", "epic_cinematic", "emotional_romance", "hype", "", "unknown"):
+                assert C.pick_style(mood, f"s{i}", state=C.load_style_state(p))["id"] != "R00"
+            sid = C.pick_style("dark_hype", f"s{i}", state=C.load_style_state(p))["id"]
+            C.mark_style_used(sid, p)
+            got.append(sid)
+        assert "R00" not in got
+        C.mark_style_used("R00", p)                                          # even recording it is ignored
+        assert "R00" not in json.loads(p.read_text())["history"]
+        assert C.next_style_id("dark_hype", {"cycle": [], "history": []}, "x", rotation=["R00"] + C.ROTATION) != "R00"
+    with mock.patch.dict(os.environ, {"CAPTION_STYLE": "R00"}):
+        assert C.pick_style("dark_hype", "x", state={"cycle": [], "history": []})["id"] != "R00"
 
 
 def test_mood_never_forces_a_repeat_and_debug_force_still_works():

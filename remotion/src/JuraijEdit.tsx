@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate, delayRender, continueRender} from 'remotion';
 
 // RIYIO reference style — see docs/REFERENCE_STYLE.md
-// Captions: speaker-side styles adapted from pro-edit (caption_patterns.py P01-P15 + vicestyle.py) and R00 glow.
+// Captions: speaker-side styles adapted from pro-edit (caption_patterns.py P01-P15 + vicestyle.py). R00 glow is retired (never picked).
 
 type CapWord = {t: string; c: string; size: number; s: number};
 type CapLine = {h: number; sp: number; words: CapWord[]};
