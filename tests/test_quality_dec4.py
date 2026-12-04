@@ -262,6 +262,34 @@ def test_old_center_chin_spot_clears_the_face():
     assert ov == 0 and y >= 0.45 * 1350 + 0.25 * 0.15 * 1350
 
 
+# ------------------------------------------------------------------ 7. 15 REAL typography styles (not colour swaps)
+def test_every_rotating_style_is_its_own_font_and_letter_treatment():
+    rot = [C.STYLES[s] for s in C.ROTATION]
+    assert len(rot) == 15
+    fonts, looks = [s["font"] for s in rot], [s["look"] for s in rot]
+    assert len(set(fonts)) == 15 and len(set(looks)) == 15                   # no two styles share font or look
+    assert "playfair" not in fonts and "glow" not in looks and "anton" not in fonts and "shadow" not in looks
+    tsx = (ROOT / "remotion" / "src" / "JuraijEdit.tsx").read_text()
+    for s in rot:
+        assert C.FONTS[s["font"]].exists(), s["font"]                       # bundled font file
+        assert f"{s['font']}: '\"Riyio" in tsx, s["font"]                    # Remotion knows the font
+        assert f"case '{s['look']}':" in tsx, s["look"]                      # Remotion draws the treatment
+        fam = C.FONTS[s["font"]].name
+        assert f"fonts/{fam}'" in tsx, fam                                   # and loads the file
+    lic = {p.name.lower() for p in (ROOT / "remotion" / "public" / "fonts").glob("OFL-*.txt")}
+    assert len(lic) >= 16                                                    # OFL licence kept for every font
+
+
+def test_text_is_written_the_style_s_own_way():
+    assert C.apply_case("WHATEVER", "lower") == "whatever" and C.apply_case("KILL", "title") == "Kill"
+    assert C.apply_case("YOU", "sentence", first=True) == "You" and C.apply_case("YOU", "sentence") == "you"
+    ws = [{"word": w, "s": i * .3, "e": i * .3 + .25, "i": i} for i, w in enumerate(["whatever", "doesn't", "kill", "you"])]
+    items, _ = C.style_items(ws, C.STYLES["P10"], 600, 0, None)
+    assert sum(1 for it in items if not it["small"]) == 1                    # stacked punch: exactly ONE giant word
+    lines, bw, bh, pad = C.layout_block(*[C.style_items(ws, C.STYLES["P15"], 600, 0, None)[0]], "inter", "bar")
+    assert len(lines) <= 2 and bw <= C.FLOW_MAX_W + 2 * pad + 40              # subtitle bar flows words, stays narrow
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

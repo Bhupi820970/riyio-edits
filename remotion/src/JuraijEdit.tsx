@@ -4,10 +4,10 @@ import {AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFra
 // RIYIO reference style — see docs/REFERENCE_STYLE.md
 // Captions: speaker-side styles adapted from pro-edit (caption_patterns.py P01-P15 + vicestyle.py). R00 glow is retired (never picked).
 
-type CapWord = {t: string; c: string; size: number; s: number};
+type CapWord = {t: string; c: string; size: number; s: number; e?: number; small?: boolean};
 type CapLine = {h: number; sp: number; words: CapWord[]};
 type CapEvent = {start: number; end: number; x: number; y: number; w: number; h: number; pad: number;
-  align: 'left' | 'right' | 'center'; zone: string; punch: boolean; lines: CapLine[]};
+  align: 'left' | 'right' | 'center'; zone: string; punch: boolean; ls?: number; lines: CapLine[]};
 type Rect = {x: number; y: number; w: number; h: number};
 // RIYIO story edit (BiBi's ref1, Dec 4): 2-3 separate conversations of the lead, back to back from frame 0.
 // Inserts = short muted cutaways (the thing they talk about / the listener's reaction) over the conversation,
@@ -33,8 +33,8 @@ export type JuraijProps = {
   actionKinds?: string[];  // flurry | beat
   musicSrc?: string;       // one song for the whole video (drop beat on dropFrame)
   captions: CapEvent[];
-  captionFont: 'anton' | 'playfair';
-  captionLook: 'shadow' | 'glow';
+  captionFont: string;     // key of FONT (15 OFL typography styles, see pipeline_lib/captions.py TYPO)
+  captionLook: string;     // letter treatment, see lookStyle()
   bedSrc: string;
   bedVolume: number;
   dropSrc: string;
@@ -53,6 +53,21 @@ const FONT_FACES: [string, string, FontFaceDescriptors][] = [
   ['RiyioAnton', 'fonts/Anton-Regular.ttf', {weight: '400'}],
   ['RiyioPlayfair', 'fonts/PlayfairDisplay.ttf', {weight: '400 900'}],
   ['RiyioPlayfair', 'fonts/PlayfairDisplay-Italic.ttf', {weight: '400 900', style: 'italic'}],
+  ['RiyioArchivo', 'fonts/ArchivoBlack-Regular.ttf', {weight: '400'}],
+  ['RiyioBebas', 'fonts/BebasNeue-Regular.ttf', {weight: '400'}],
+  ['RiyioFredoka', 'fonts/Fredoka-VF.ttf', {weight: '300 700'}],
+  ['RiyioCaveat', 'fonts/CaveatBrush-Regular.ttf', {weight: '400'}],
+  ['RiyioCourier', 'fonts/CourierPrime-Bold.ttf', {weight: '400'}],
+  ['RiyioMontserrat', 'fonts/Montserrat-VF.ttf', {weight: '100 900'}],
+  ['RiyioPoppins', 'fonts/Poppins-Black.ttf', {weight: '400'}],
+  ['RiyioBarlow', 'fonts/BarlowCondensed-BlackItalic.ttf', {weight: '400'}],
+  ['RiyioRaleway', 'fonts/Raleway-VF.ttf', {weight: '100 900'}],
+  ['RiyioOswald', 'fonts/Oswald-VF.ttf', {weight: '200 700'}],
+  ['RiyioRubik', 'fonts/Rubik-VF.ttf', {weight: '300 900'}],
+  ['RiyioRubikDirt', 'fonts/RubikDirt-Regular.ttf', {weight: '400'}],
+  ['RiyioBangers', 'fonts/Bangers-Regular.ttf', {weight: '400'}],
+  ['RiyioTiltNeon', 'fonts/TiltNeon-VF.ttf', {weight: '400'}],
+  ['RiyioInter', 'fonts/Inter-VF.ttf', {weight: '100 900'}],
 ];
 if (typeof document !== 'undefined') {
   const handle = delayRender('riyio-fonts');
@@ -60,7 +75,70 @@ if (typeof document !== 'undefined') {
     .then((faces) => { faces.forEach((f) => (document.fonts as unknown as {add: (x: FontFace) => void}).add(f)); continueRender(handle); })
     .catch((e) => { console.error('font load failed', e); continueRender(handle); });
 }
-const FONT = {anton: '"RiyioAnton", "Anton", Impact, sans-serif', playfair: '"RiyioPlayfair", "Playfair Display", "P052", serif'};
+const FONT: Record<string, string> = {anton: '"RiyioAnton", "Anton", Impact, sans-serif', playfair: '"RiyioPlayfair", "Playfair Display", "P052", serif',
+  archivo: '"RiyioArchivo", sans-serif', bebas: '"RiyioBebas", sans-serif', fredoka: '"RiyioFredoka", sans-serif',
+  caveat: '"RiyioCaveat", cursive', courier: '"RiyioCourier", monospace', montserrat: '"RiyioMontserrat", sans-serif',
+  poppins: '"RiyioPoppins", sans-serif', barlow: '"RiyioBarlow", sans-serif', raleway: '"RiyioRaleway", sans-serif',
+  oswald: '"RiyioOswald", sans-serif', rubik: '"RiyioRubik", sans-serif', rubikdirt: '"RiyioRubikDirt", sans-serif',
+  bangers: '"RiyioBangers", cursive', tiltneon: '"RiyioTiltNeon", sans-serif', inter: '"RiyioInter", sans-serif'};
+// CSS weight per font (must match FONT_AXES in pipeline_lib/captions.py, which measures the same text)
+const WEIGHT: Record<string, number> = {fredoka: 700, montserrat: 800, raleway: 300, oswald: 700, rubik: 800, inter: 600};
+
+// The 15 letter treatments (BiBi Dec 4: real different styles, not colour swaps). Per word: c = palette colour,
+// active = the word being said now, spoken = already said.
+const lookStyle = (look: string, w: CapWord, active: boolean, spoken: boolean, wi: number): React.CSSProperties => {
+  const z = w.size;
+  const c = w.small ? '#FFFFFF' : w.c;
+  switch (look) {
+    case 'outline':      // heavy wide sans, thick hard black outline, no shadow
+      return {color: c, WebkitTextStroke: `${Math.round(z / 8)}px #000`, paintOrder: 'stroke fill'};
+    case 'condensed':    // tall condensed caps, tracked out, soft cinematic shadow, no outline
+      return {color: w.small ? '#EDEDED' : c, textShadow: '0 4px 14px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.9)'};
+    case 'rounded':      // soft rounded lowercase, white letters in a fat coloured outline
+      return {color: '#FFFFFF', WebkitTextStroke: `${Math.round(z / 6)}px ${w.small ? '#EC4899' : w.c}`, paintOrder: 'stroke fill',
+        textShadow: '0 5px 0 rgba(0,0,0,0.55)'};
+    case 'hand':         // marker handwriting, slight tilt per word
+      return {color: c, transform: `rotate(${wi % 2 ? 3 : -4}deg)`, display: 'inline-block', textShadow: '2px 3px 0 rgba(0,0,0,0.85)'};
+    case 'typewriter':   // monospace cream letters typed one by one
+      return {color: '#F5ECD7', textShadow: '0 2px 6px rgba(0,0,0,0.95), 0 0 1px #000'};
+    case 'pill':         // every word on its own rounded pill, key words on a coloured pill
+      return {color: w.small ? '#111' : '#FFF', background: w.small ? '#FFFFFF' : w.c, borderRadius: z, padding: `${Math.round(z * 0.12)}px ${Math.round(z * 0.28)}px`,
+        boxShadow: '0 4px 12px rgba(0,0,0,0.5)'};
+    case 'karaoke':      // whole line visible, the spoken word lights up and grows, the rest stay dim
+      return {color: active ? c : spoken ? '#FFFFFF' : 'rgba(255,255,255,0.38)', WebkitTextStroke: `${Math.round(z / 14)}px #000`,
+        paintOrder: 'stroke fill', transform: active ? 'scale(1.12)' : 'none', display: 'inline-block',
+        margin: active ? `0 ${Math.round(z * 0.07)}px` : 0};
+    case 'italic':       // condensed black italic with a long double drop shadow
+      return {color: c, textShadow: '4px 4px 0 #000, 10px 10px 0 rgba(220,38,38,0.9)'};
+    case 'thin':         // light-weight wide-tracked lowercase
+      return {color: c, textShadow: '0 2px 10px rgba(0,0,0,0.95)'};
+    case 'stack':        // tiny stacked words + one giant key word
+      return w.small ? {color: '#FFFFFF', fontWeight: 400, textShadow: '0 2px 6px rgba(0,0,0,0.95)'}
+        : {color: c, textShadow: '0 6px 0 rgba(0,0,0,0.85)', letterSpacing: '-0.01em'};
+    case 'marker':       // highlighter band behind key words
+      return w.small ? {color: '#FFFFFF', textShadow: '0 3px 8px rgba(0,0,0,0.95)'}
+        : {color: '#111', background: `linear-gradient(180deg, transparent 32%, ${w.c} 32%, ${w.c} 92%, transparent 92%)`, padding: `0 ${Math.round(z * 0.1)}px`};
+    case 'stamp':        // rough ink stamp letters (block gets a rough frame + tilt)
+      return {color: '#EF4444', textShadow: '0 0 1px rgba(0,0,0,0.6)'};
+    case 'comic':        // comic caps, black outline, hard offset shadow, bouncing tilt
+      return {color: w.small ? '#111111' : c, transform: `rotate(${wi % 2 ? 4 : -4}deg)`, display: 'inline-block'};
+    case 'neon':         // neon tube sans: white core, coloured glow
+      {const g = w.small ? '#EC4899' : c;
+       return {color: '#FFFFFF', textShadow: `0 0 4px #fff, 0 0 10px ${g}, 0 0 22px ${g}, 0 0 44px ${g}`};}
+    case 'bar':          // plain subtitle text, dark bar behind the whole block
+      return {color: c};
+    default:             // old Anton + hard shadow (only for old plans)
+      return {color: w.c, WebkitTextStroke: `${Math.max(2, Math.round(z / 28))}px #000`, paintOrder: 'stroke fill',
+        textShadow: `${Math.max(3, Math.round(z / 16))}px ${Math.max(3, Math.round(z / 16))}px 0 rgba(0,0,0,0.92)`};
+  }
+};
+const blockStyle = (look: string): React.CSSProperties => {
+  if (look === 'bar') return {background: 'rgba(0,0,0,0.72)', borderRadius: 10};
+  if (look === 'comic') return {background: '#FFFFFF', border: '6px solid #111', borderRadius: '46%', boxShadow: '8px 8px 0 #111'};
+  if (look === 'stamp') return {border: '6px solid rgba(239,68,68,0.9)', borderRadius: 6, outline: '2px solid rgba(239,68,68,0.5)', outlineOffset: 4};
+  return {};
+};
+const blockTilt = (look: string) => (look === 'stamp' ? ' rotate(-5deg)' : look === 'hand' ? ' rotate(-2deg)' : '');
 
 // soft drop flash (BiBi Nov 24): peak opacity and length in frames
 export const DROP_FLASH_OPACITY = 0.6;
@@ -84,7 +162,7 @@ const ActionClip: React.FC<{src: string; kind?: string}> = ({src, kind}) => {
   );
 };
 
-const Caption: React.FC<{ev: CapEvent; t: number; frame: number; fps: number; font: string; look: string}> = ({ev, t, frame, fps, font, look}) => {
+const Caption: React.FC<{ev: CapEvent; t: number; frame: number; fps: number; font: string; fontKey: string; look: string}> = ({ev, t, frame, fps, font, fontKey, look}) => {
   const f0 = Math.round(ev.start * fps);
   const glow = look === 'glow';
   // pro-edit pop 80% -> 100% (shadow looks); reference glow pops 1.2 -> 1.0
@@ -94,21 +172,28 @@ const Caption: React.FC<{ev: CapEvent; t: number; frame: number; fps: number; fo
   const origin = ev.align === 'left' ? 'left center' : ev.align === 'right' ? 'right center' : 'center';
   return (
     <div style={{position: 'absolute', left: ev.x, top: ev.y, width: ev.w, height: ev.h, padding: ev.pad, boxSizing: 'border-box',
-      transform: `scale(${scale}) ${shake}`, transformOrigin: origin, zIndex: 25,
+      transform: `scale(${scale}) ${shake}${blockTilt(look)}`, transformOrigin: origin, zIndex: 25, ...blockStyle(look),
       display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'center'}}>
       {ev.lines.map((ln, li) => (
         <div key={li} style={{display: 'flex', alignItems: 'baseline', gap: ln.sp, height: ln.h,
           justifyContent: ev.align === 'left' ? 'flex-start' : ev.align === 'right' ? 'flex-end' : 'center'}}>
           {ln.words.map((w, wi) => {
             const spoken = t >= w.s - 0.04; // word-level reveal = lip sync
-            const off = Math.max(3, Math.round(w.size / 16));
+            const nxt = ln.words[wi + 1] || (ev.lines[li + 1] || {words: []}).words[0];
+            const active = spoken && (nxt ? t < nxt.s - 0.04 : true);
             const style: React.CSSProperties = glow
               ? {color: w.c, textShadow: `0 0 15px ${w.c}, 0 0 5px ${w.c}, 0 4px 10px rgba(0,0,0,0.95)`, fontWeight: 800}
-              : {color: w.c, WebkitTextStroke: `${Math.max(2, Math.round(w.size / 28))}px #000`, paintOrder: 'stroke fill',
-                 textShadow: `${off}px ${off}px 0 rgba(0,0,0,0.92)`};
+              : lookStyle(look, w, active, spoken, wi + li * 3);
+            // karaoke shows the whole line from the start (dim), every other look reveals word by word
+            const visible = look === 'karaoke' ? true : spoken;
+            let txt = w.t;
+            if (look === 'typewriter' && spoken && w.e && w.e > w.s) {   // typed letter by letter while it is said
+              const k = Math.ceil(txt.length * Math.min(1, Math.max(0.15, (t - w.s) / Math.max(0.12, w.e - w.s))));
+              txt = txt.slice(0, k) + (active ? '\u258C' : '');
+            }
             return (
-              <span key={wi} style={{...style, fontFamily: font, fontSize: w.size, lineHeight: 1, whiteSpace: 'nowrap',
-                opacity: spoken ? 1 : 0}}>{w.t}</span>
+              <span key={wi} style={{fontFamily: font, fontWeight: WEIGHT[fontKey] || 400, fontSize: w.size, lineHeight: 1,
+                whiteSpace: 'nowrap', letterSpacing: `${ev.ls || 0}em`, ...style, opacity: visible ? 1 : 0}}>{txt}</span>
             );
           })}
         </div>
@@ -212,7 +297,7 @@ export const JuraijEdit: React.FC<JuraijProps> = (p) => {
       </div>
 
       {/* Word-synced, speaker-side captions (phase 1 only) */}
-      {cap ? <Caption ev={cap} t={tRel} frame={frame - capFrom} fps={fps} font={font} look={p.captionLook} /> : null}
+      {cap ? <Caption ev={cap} t={tRel} frame={frame - capFrom} fps={fps} font={font} fontKey={p.captionFont} look={p.captionLook} /> : null}
 
       {/* RIYIO watermark INSIDE the picture, bottom-center: small and glass-like (very transparent white,
           thin bright edge + soft glow, no hard shadow) so it reads but never pulls the eye */}
