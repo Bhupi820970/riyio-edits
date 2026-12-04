@@ -404,6 +404,29 @@ def title_key(info, plan):
     return re.sub(r"\s+", " ", t).strip()
 
 
+def pool_matches(match, limit=None):
+    """Ready clip-pool clips (YouTube pre-fetch AND X clips the box / newgrokbot downloaded: all >=1080p and
+    overlay-checked) whose title matches, not held by another run / already in a video. Best resolution first."""
+    doc = POOL_DOC if POOL_DOC is not None else _load_pool()
+    taken = RES.taken_ids()
+    out = [e for e in POOL.usable(doc or {}) if e.get("file") and match(e.get("title") or "")
+           and CR.base_id(e.get("url")) not in taken and not channel_blocklist.is_blocked(e.get("channel") or "")]
+    out.sort(key=lambda e: -(int(e.get("w") or 0) * int(e.get("h") or 0)))
+    return out[:limit] if limit else out
+
+
+def download_any(url, out):
+    """Clip pool first (no RapidAPI call, clean 1080p), else the RapidAPI / YouTube download; X links that are not
+    in the pool cannot be downloaded on CI (None)."""
+    pe = POOL.by_url(POOL_DOC, url) if POOL_DOC else None
+    if pe and pe.get("state") == "ready" and pe.get("file") and POOL.download(pe, out):
+        print("POOL CLIP", pe.get("id"), flush=True)
+        return {"title": pe.get("title") or "", "channel": pe.get("channel") or "", "url": url}
+    if XQ.is_x(url):
+        return None
+    return download_url(url, out)
+
+
 def _dialogue_pass(xpath, xd, k, context):
     """Gemini conversation pass on an extra clip (360p WITH audio). None = not usable."""
     prev = Path(f"clips/extra_{k}_360a.mp4")
@@ -469,8 +492,10 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
             continue
         got += 1
         yield xpath, xcrop, xi, SL.as_gemini_shots(ls["shots"])
-    # 2) trusted channels, then 3) search
-    cands = []
+    # 2) clean clip-pool clips of the same title (>=1080p, overlay-checked, YouTube pre-fetch or X clips the box /
+    #    newgrokbot downloaded) -> 3) trusted channels -> 4) search
+    cands = [{**e, "pool": True} for e in pool_matches(lambda t: key.lower() in (t or "").lower())
+             if e.get("url") not in used_urls and link_queue._vid(e.get("url", "")) != main_id][:3]
     for cu in channel_source.channel_urls():
         try:
             _, vids = channel_source.list_videos(cu)
@@ -502,8 +527,9 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
             used_urls.add(it["url"])
             xpath = Path(f"clips/extra_{got + 1}.mp4")
             xpath.unlink(missing_ok=True)
-            print(f"=== EXTRA SOURCE try {tried}: {it.get('title', '')[:80]} | {it.get('channel', '')}", flush=True)
-            xi = download_url(it["url"], xpath)
+            print(f"=== EXTRA SOURCE try {tried}: {it.get('title', '')[:80]} | {it.get('channel', '')}"
+                  + (" [clip pool]" if it.get("pool") else ""), flush=True)
+            xi = download_any(it["url"], xpath)
             if not xi:
                 print("EXTRA rejected: no download", flush=True)
                 continue
@@ -839,10 +865,14 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     def bank_and_reject(why):
         bank_save(bkeys, srcs, [r for r in main_ready + extra_ready if not str(r["src"]).startswith("b")])
         raise CandidateRejected(why)
-    if len(order) < 2:
-        bank_and_reject(f"only {len(order)} separate conversation(s) of '{lead or 'the lead'}' found "
-                                f"(main clip + {len(extras_used)} extra clip(s)); the story edit needs 2-3, "
-                                "never one long scene")
+    # BiBi Dec 4 11:33: 1 good conversation of the lead is enough when no 2nd SEPARATE one exists (2-3 are still
+    # preferred and searched for above). One sitting is never split into two fake scenes (story.same_conversation).
+    if not order:
+        bank_and_reject(f"no usable conversation of '{lead or 'the lead'}' found "
+                        f"(main clip + {len(extras_used)} extra clip(s))")
+    if len(order) == 1:
+        print(f"CONVERSATIONS: only 1 separate conversation of '{lead or 'the lead'}' -> 1-scene edit "
+              "(dialogue -> drop on its punch -> ~6s montage)", flush=True)
     # final cut of every conversation: openings end after their last word, the last one on its punch word
     for i, r in enumerate(order):
         finalize_conversation(r, i == len(order) - 1)
@@ -918,7 +948,7 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
     kinds = [k for _, k in tl["outro_cuts"]]
     dialogue_frames = d_end_f
     drop_frame = conv_from[-1] + int(round(punch_s * FPS))
-    flash_frames = [conv_from[1]]
+    flash_frames = conv_from[1:2]          # 1-scene edit: no scene-change flash
 
     print("[3] FFmpeg graded cuts", flush=True)
     conv_meta = []
@@ -1364,6 +1394,8 @@ X_WAIT_S = 17 * 60
 X_POLL_S = 60
 X_SEARCH_MAX = 4
 YT_MATCH_MAX = 8          # YouTube results downloaded + screened for one title / name
+POOL_NAME_MAX = 4         # clean clip-pool clips of the named title tried before any YouTube search
+POOL_X_MAX = 3            # box (newgrokbot) X clips tried by the normal run after the YouTube pool clips
 
 
 def _queue_x(cands, via):
@@ -1534,6 +1566,18 @@ def build_from_x_link(x_url, tried, used_urls, demo):
 def build_from_name(name, tried, used_urls, demo):
     """Name: X links are searched (keyless) and queued first so the box downloads while YouTube is tried;
     a matching YouTube scene is used at once; else wait for the X clips. Returns None when nothing passes."""
+    # 1) clean clips of this title already in the clip pool (YouTube pre-fetch / X clips the box downloaded):
+    #    no RapidAPI 360p / subtitle / logo lottery
+    n = 0
+    for e in pool_matches(lambda t: name_matches(name, t), POOL_NAME_MAX):
+        if e["url"] in used_urls:
+            continue
+        n += 1
+        print(f"=== POOL MATCH {n} [name]: {(e.get('title') or '')[:80]} | {e.get('channel', '')}", flush=True)
+        ctx = _attempt(e["url"], e, f"name:{name}", used_urls, demo, n)
+        if ctx:
+            return ctx
+    # 2) X links searched + queued for the box (newgrokbot) so it downloads while YouTube is tried
     xs = XS.search(name, X_SEARCH_MAX, match=lambda t: name_matches(name, t))
     x_urls = _queue_x(xs, "riyio-v2-name")
     ctx = _yt_search(name, lambda t: name_matches(name, t), tried, used_urls, demo, "name")
@@ -1664,7 +1708,14 @@ def build_with_candidates(tried, used_urls, demo):
     if forced_genre:
         pool_entries = [e for e in pool_entries if e.get("genre") in (forced_genre, "trusted")]
     random.shuffle(pool_entries)
-    for e in pool_entries[:6]:
+    # clean X clips the box (newgrokbot) downloaded into the pool are used by the normal run too (after 6 YouTube
+    # pool clips), not only for their exact link
+    x_entries = [e for e in POOL.usable(POOL_DOC or {}) if POOL.is_x_clip(e) and e.get("file")
+                 and CR.base_id(e.get("url")) not in taken]
+    if forced_genre:
+        x_entries = [e for e in x_entries if e.get("genre") in (forced_genre, "trusted")]
+    random.shuffle(x_entries)
+    for e in pool_entries[:6] + x_entries[:POOL_X_MAX]:
         if e["url"] in used_urls or channel_blocklist.is_blocked(e.get("channel") or ""):
             continue
         n += 1
@@ -1712,12 +1763,12 @@ def build_with_candidates(tried, used_urls, demo):
 
 
 def story_checks(pl):
-    """Local structure checks (BiBi's ref1): 2-3 conversations, video starts on dialogue, nothing spoken or
+    """Local structure checks (BiBi's ref1): 1-3 conversations, video starts on dialogue, nothing spoken or
     captioned after the drop, a short ending montage, no end card."""
     bad = []
     n = int(_num(pl.get("conversations"), 0))
-    if not (2 <= n <= 3):
-        bad.append(f"{n} conversation(s): the story edit needs 2-3 separate ones")
+    if not (1 <= n <= 3):
+        bad.append(f"{n} conversation(s): the story edit needs 1-3 separate ones")
     if _num(pl.get("intro_s"), 0) > 0.01:
         bad.append("action intro before the first conversation")
     if _num(pl.get("caption_last_end_s"), 0) > _num(pl.get("montage_start_s"), 0) + 0.05:

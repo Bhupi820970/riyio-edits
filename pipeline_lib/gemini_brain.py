@@ -60,7 +60,7 @@ Rules:
   football broadcast moments where English commentary or team radio counts as the dialogue (at least 5 words);
   anime = English dub only; cartoons = animated films / series in English.
 - Edit structure (RIYIO story edit, from BiBi's reference): the video STARTS on a conversation (NO action intro
-  montage). It is 2 or 3 SEPARATE conversations of the film's MAIN / famous character (main_character: the
+  montage). It is 1, 2 or 3 SEPARATE conversations of the film's MAIN / famous character (main_character: the
   superhero of a superhero film, the lead actress if the lead is a woman, ...), each in a different place / time
   and preferably with a different other person -> white flash + whoosh into conversation 2 -> hard cut into
   conversation 3 (if there is one) -> the music drops on the punch word of the LAST conversation -> ~6s fast
@@ -71,7 +71,8 @@ Rules:
   reporter or commentator).
 - conversations: use YOUR judgement per film: the strongest, most quotable spoken exchanges of the lead (any good
   line, no fixed wording, no required question). Order them as they should play: a short strong opening exchange
-  first, the tension / reveal one LAST (it ends on the punch word). 2 is fine; give 3 only if there are 3 good
+  first, the tension / reveal one LAST (it ends on the punch word). 1 is fine when there is only one real
+  conversation, 2 is fine; give 3 only if there are 3 good
   SEPARATE ones. NEVER split one long continuous conversation into two entries (same place + same exchange =
   ONE conversation). The SAME SITTING is ONE conversation even if the light changes (day -> sunset), the camera
   angle changes, or there is a pause / time jump inside the talk: two entries need two DIFFERENT physical places
@@ -256,11 +257,11 @@ def analyze(video_360p: Path, genre: str = "movies") -> dict:
 
 
 QC_PROMPT = """You are a strict QC inspector for a RIYIO 4:5 cinematic short (RIYIO story edit):
-1) The video STARTS on a conversation (no action intro montage). It has 2 or 3 SEPARATE conversations of the SAME
+1) The video STARTS on a conversation (no action intro montage). It has 1, 2 or 3 SEPARATE conversations of the SAME
    main / famous character (the lead, see facts main_character; any genre: movie / web series / anime dub /
    cartoon / game cutscene / sports team radio or interview), each in a DIFFERENT PHYSICAL PLACE (the same bench /
    room / car with other light or another camera angle is the SAME sitting, not a new conversation): a white flash + whoosh marks the change into conversation 2, a hard cut the
-   change into conversation 3. 2 conversations are fully OK. Inside a conversation the film cuts between speaker
+   change into conversation 3. 1 or 2 conversations are fully OK (with 1 there is no scene change). Inside a conversation the film cuts between speaker
    and listener; short cutaways of a thing they talk about or of the listener's reaction are fine.
    Framed without crop (blurred darkened fill above/below), 1-4 word captions (centred around the speaking
    character, revealed word by word in sync with the speech) showing ONLY what a character says out loud. The
@@ -273,8 +274,8 @@ QC_PROMPT = """You are a strict QC inspector for a RIYIO 4:5 cinematic short (RI
 the banner and the picture). Light film grain.
 Measured facts from the pipeline: {facts}
 Fail if ANY: YouTube intro / "Subscribe" / "Available in 4K" card; an action / montage intro before the first
-conversation; only ONE continuous conversation (or one conversation split into parts in the same place) instead
-of 2-3 separate ones; two "conversations" that are the SAME sitting (same place and same people, even if the light
+conversation; one conversation split into parts in the same place (a single conversation played whole, as the
+facts' conversations=1 says, is FINE); two "conversations" that are the SAME sitting (same place and same people, even if the light
 changes from day to sunset or the angle changes); a picture under a caption that does not belong to that spoken line
 (a shot from another scene / place while the line is said); conversations that do not feature the lead; dead air / no spoken word within ~1.2s after a
 conversation starts; audible speech / dialogue or ANY caption after the drop; the ending montage is the same

@@ -146,7 +146,7 @@ def montage_cuts(beats_comp: list[float], start: float, length: float) -> list[f
 #   conv 3 (~32-53s, tension, ends on the punch word) -> music drop on the punch -> ~6s fast beat-cut montage of
 #   the SAME main character in different situations, no dialogue, no captions, NO end card / "MADE BY".
 # 2 conversations are as good as 3 (no fixed count); never one long scene with an action intro.
-CONV_MIN, CONV_MAX = 2, 3     # conversations per video
+CONV_MIN, CONV_MAX = 1, 3     # conversations per video (BiBi Dec 4 11:33: 1 is OK when only 1 is found)
 OUTRO_TARGET_S = 6.0          # post-drop montage (ref: ~6s)
 OUTRO_MIN_S, OUTRO_MAX_S = 5.0, 8.0
 TIMELINE_TARGET_S = 50.0
@@ -252,7 +252,7 @@ def plan_story_timeline(song_beats: list[float], song_drop: float, song_len: flo
     return {"ibi": round(ibi, 4), "unit": unit, "intro_s": 0.0, "intro_cuts": [],
             "conversation_starts_s": starts, "conversation_lens_s": [round(x, 3) for x in lens],
             # scene changes: into conversation 2 = white flash + whoosh, into conversation 3 = hard cut
-            "flash_s": [starts[1]], "hard_cut_s": starts[2:],
+            "flash_s": starts[1:2], "hard_cut_s": starts[2:],      # 1 conversation: no scene change at all
             "dialogue_start_s": 0.0, "dialogue_end_s": round(D_end, 3), "drop_s": round(P, 3),
             "outro_s": round(outro, 3), "total_s": round(total, 3),
             "song_start": round(S, 3), "song_drop_beat": round(drop_b, 3), "outro_cuts": outro_cuts,

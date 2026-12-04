@@ -86,13 +86,20 @@ def test_jittery_beats():
         check(bpm, [9.0, 22.0], 0.6, jitter=0.03)
 
 
-def test_one_conversation_is_never_planned():
+def test_one_conversation_builds_a_one_scene_edit():
+    """BiBi Dec 4 11:33: 1 good conversation is OK: dialogue from 0, drop on its punch, ~6s montage, no flash."""
+    for bpm in (90, 128):
+        tl = style.plan_story_timeline(_song(bpm), 45.0, 200.0, [24.0], 23.4)
+        assert tl["intro_s"] == 0.0 and tl["conversation_starts_s"] == [0.0]
+        assert tl["flash_s"] == [] and tl["hard_cut_s"] == [] and not tl["end_card"]
+        assert abs(tl["drop_s"] - 23.4) < 1e-6 and abs(tl["outro_s"] - style.OUTRO_TARGET_S) < 1e-6
+        assert abs(tl["dialogue_end_s"] - 24.0) < 1e-6 and abs(tl["total_s"] - 30.0) < 0.01
     try:
-        style.plan_story_timeline(_song(120), 45.0, 200.0, [30.0], 29.0)
+        style.plan_story_timeline(_song(120), 45.0, 200.0, [], 0.0)
     except ValueError:
         pass
     else:
-        raise AssertionError("one long conversation must never become a timeline")
+        raise AssertionError("no conversation must never become a timeline")
 
 
 def test_four_conversations_rejected():
@@ -122,12 +129,8 @@ def test_two_short_real_conversations_build_with_a_6s_montage():
         assert abs(tl["outro_s"] - style.OUTRO_TARGET_S) < 1e-6
         assert abs(tl["total_s"] - (26.13 + 6.0)) < 0.01 and not tl["end_card"]
         assert abs(sum(d for d, _ in tl["outro_cuts"]) - tl["outro_s"]) < 0.01
-    try:
-        style.plan_story_timeline(_song(120), 45.0, 200.0, [26.0], 25.0)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("one conversation is still not a story edit")
+    one = style.plan_story_timeline(_song(120), 45.0, 200.0, [26.0], 25.0)    # 1 conversation: also builds
+    assert one["flash_s"] == [] and abs(one["outro_s"] - style.OUTRO_TARGET_S) < 1e-6
 
 
 def test_song_shorter_than_video_raises():

@@ -108,8 +108,8 @@ def test_no_fixed_line_or_count_in_prompts():
 
 def test_qc_prompt_matches_story_structure():
     q = GB.QC_PROMPT
-    assert "2 conversations are fully OK" in q
-    assert "only ONE continuous conversation" in q and "an action / montage intro" in q
+    assert "1 or 2 conversations are fully OK" in q and "one conversation split into parts" in q
+    assert "an action / montage intro" in q
     assert "caption after the drop" in q and "MADE BY" in q
     assert "more than ~20 seconds of talking" not in q
 
@@ -191,7 +191,7 @@ def test_story_checks():
     good = {"conversations": 2, "intro_s": 0.0, "caption_last_end_s": 40.0, "montage_start_s": 40.0, "outro_s": 6.0,
             "end_card": "none", "made_by": "none"}
     assert R.story_checks(good) == []
-    assert R.story_checks({**good, "conversations": 1})
+    assert not R.story_checks({**good, "conversations": 1}) and R.story_checks({**good, "conversations": 0})
     assert R.story_checks({**good, "intro_s": 9.0})
     assert R.story_checks({**good, "caption_last_end_s": 42.0})
     assert R.story_checks({**good, "outro_s": 11.0})
@@ -227,13 +227,13 @@ def test_legacy_answer_without_more_conversations_is_rejected():
                                                                   "language": "en"}), \
                     mock.patch.object(R, "prepare_conversation", side_effect=_prep), \
                     mock.patch.object(R, "fetch_extra_sources", return_value=iter([])) as fx:
-                try:
+                try:      # BiBi Dec 4 11:33: 1 conversation is OK -> it is NOT rejected for being alone
                     R.build_draft(Path("s.mp4"), {"title": "t", "url": ""}, 120.0, 1920, 1080, "name:x", True, 1, set())
                 except R.CandidateRejected as e:
-                    assert "separate conversation" in str(e) and "never one long scene" in str(e)
-                else:
-                    raise AssertionError("one conversation must never be rendered")
-                assert fx.call_args.kwargs.get("mode") == "dialogue"     # it went looking for more of the lead
+                    assert "no usable conversation" not in str(e), e
+                except Exception:
+                    pass          # the mocked source has no song / files: it got past the conversation step
+                assert fx.call_args.kwargs.get("mode") == "dialogue"     # it still looked for a 2nd separate one
         finally:
             os.chdir(cwd)
 
@@ -339,9 +339,9 @@ def test_extend_never_grows_into_another_conversation_of_the_same_clip():
     assert b["ds"] == 61.0 and a["ds"] < 40.0                                  # a grows in its own scene instead
 
 
-def test_two_conversations_are_enough_and_one_is_still_rejected():
-    assert "return len(story.arrange(main_ready, extra_ready)) >= 2" in RUN
-    assert "if len(order) < 2:" in RUN and "never one long scene" in RUN
+def test_two_conversations_are_enough_and_one_also_builds():
+    assert "return len(story.arrange(main_ready, extra_ready)) >= 2" in RUN    # a 2nd separate one is searched
+    assert "if not order:" in RUN and "1-scene edit" in RUN and "if len(order) < 2:" not in RUN
     assert "too short for a 35s video" not in RUN and "too short for a" not in Path(
         R.__file__).with_name("pipeline_lib").joinpath("style.py").read_text()
 

@@ -1,6 +1,6 @@
 """RIYIO story structure (BiBi's ref1, Dec 4 2026). Pure functions, no I/O.
 
-An edit is 2 or 3 SEPARATE conversations of the SAME main character (different place / time / other person),
+An edit is 1, 2 or 3 SEPARATE conversations of the SAME main character (different place / time / other person),
 played back to back from video 0 (no action intro): white flash + whoosh into conversation 2, a hard cut into
 conversation 3, the music drops on the punch word of the LAST conversation, then a ~6s beat-cut montage of the
 same character in different situations. No end card, no "MADE BY". The AI picks the lines per film; there is no
@@ -311,7 +311,8 @@ def dialogue_queries(title: str, lead: str, genre: str) -> list[str]:
 
 def structure_facts(conv_meta: list[dict], tl: dict) -> dict:
     """QC facts for the story structure (also written to plan.json)."""
-    return {"structure": f"{len(conv_meta)} separate conversations of the same character -> drop on the last "
+    return {"structure": (f"{len(conv_meta)} separate conversations of the same character" if len(conv_meta) > 1
+                          else "1 conversation of the main character (no scene change)") + " -> drop on the last "
                          "punch word -> short same-character montage (no end card)",
             "conversations": len(conv_meta),
             "conversation_starts_s": tl.get("conversation_starts_s"),

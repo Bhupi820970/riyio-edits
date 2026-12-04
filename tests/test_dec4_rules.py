@@ -41,11 +41,11 @@ RUN4 = {"main_character": "Arthur Morgan", "punch_word": "exists", "punch_time":
                                punch_time=328, quote="Take a gamble that love exists")]}
 
 
-def test_run4_same_bench_is_one_conversation_and_rejected_alone():
+def test_run4_same_bench_is_one_conversation_never_two_scenes():
     convs, _ = story.parse_conversations(RUN4, "main")
     assert len(convs) == 1 and convs[0]["is_last"]               # the punch one survives, never split in two
-    assert len(story.arrange(convs, [])) == 1                    # < 2 -> build_draft rejects (1 is not enough)
-    assert "if len(order) < 2:" in RUN
+    assert len(story.arrange(convs, [])) == 1                    # -> a 1-scene edit (BiBi 11:33), not 2 fake ones
+    assert "if not order:" in RUN and "1-scene edit" in RUN
 
 
 def test_time_of_day_angle_or_gap_never_makes_a_new_place():
@@ -188,6 +188,73 @@ def test_gemini_picks_the_track_from_the_genre_list():
 
 def test_song_prompt_is_guidance_not_a_lock():
     assert "Pick the song that fits THIS video best" in GB.SONG_PROMPT and "nothing is forced" in GB.SONG_PROMPT
+
+
+# ---- BiBi Dec 4 11:33: 1 scene is OK; newgrokbot / clip-pool clips are used ----
+from pipeline_lib import style  # noqa: E402
+
+
+def _song(bpm=120):
+    return [0.21 + i * 60.0 / bpm for i in range(390)]
+
+
+def test_one_two_three_conversations_all_plan_and_pass_checks():
+    for lens, flash, cut in (([22.0], [], []), ([10.0, 12.0], [10.0], []), ([8.0, 8.0, 9.0], [8.0], [16.0])):
+        tl = style.plan_story_timeline(_song(), 45.0, 200.0, lens, lens[-1] - 0.6)
+        assert tl["flash_s"] == flash and tl["hard_cut_s"] == cut, (lens, tl)
+        pl = {"conversations": len(lens), "intro_s": 0.0, "outro_s": tl["outro_s"], "caption_last_end_s": 1.0,
+              "montage_start_s": tl["drop_s"], "end_card": "none", "made_by": "none"}
+        assert R.story_checks(pl) == [], (lens, R.story_checks(pl))
+    assert R.story_checks({"conversations": 0, "outro_s": 6.0})                       # 0 is still rejected
+    assert R.story_checks({"conversations": 4, "outro_s": 6.0})                       # 4 too
+
+
+def test_one_sitting_is_still_one_conversation_not_two():
+    def c(a, b, place, last=False):
+        return {"start": a, "end": b, "place": place, "speaker": "Mike", "quote": f"line {a}",
+                "punch_word": "x", "punch_time": b - 1, "is_last": last, "separate_from_others": True}
+    cs, _ = story.parse_conversations({"main_character": "Mike",
+                                       "conversations": [c(20, 35, "office"), c(36, 50, "the office", True)]})
+    assert len(cs) == 1 and len(story.arrange(cs, [])) == 1      # one sitting -> a 1-scene edit, never 2
+
+
+def _pool(*entries):
+    return {"clips": [dict(e) for e in entries]}
+
+
+def test_pool_matches_uses_ready_youtube_and_box_x_clips_best_first():
+    doc = _pool({"id": "a1", "url": "https://www.youtube.com/watch?v=aaaaaaaaaa1", "title": "RDR2 Arthur talk",
+                 "state": "ready", "file": "a1.mp4", "w": 1920, "h": 1080, "channel": "C"},
+                {"id": "x1", "url": "https://x.com/u/status/1700000009", "title": "RDR2 Arthur 4k", "via": "box-x",
+                 "state": "ready", "file": "x1.mp4", "w": 3840, "h": 2160, "channel": "u"},
+                {"id": "r1", "url": "https://www.youtube.com/watch?v=rrrrrrrrrr1", "title": "RDR2 Arthur",
+                 "state": "rejected", "file": "r1.mp4", "w": 1920, "h": 1080},
+                {"id": "o1", "url": "https://www.youtube.com/watch?v=oooooooooo1", "title": "Other film",
+                 "state": "ready", "file": "o1.mp4", "w": 1920, "h": 1080})
+    with mock.patch.object(R, "POOL_DOC", doc), mock.patch.object(R.RES, "taken_ids", return_value=set()):
+        got = [e["id"] for e in R.pool_matches(lambda t: "arthur" in t.lower())]
+    assert got == ["x1", "a1"]
+
+
+def test_download_any_prefers_the_pool_and_never_downloads_x_on_ci():
+    doc = _pool({"id": "x1", "url": "https://x.com/u/status/1700000009", "title": "t", "state": "ready",
+                 "file": "x1.mp4", "w": 1920, "h": 1080})
+    with mock.patch.object(R, "POOL_DOC", doc), mock.patch.object(R.POOL, "download", return_value=True) as pd, \
+            mock.patch.object(R, "download_url") as du:
+        assert R.download_any("https://x.com/u/status/1700000009", Path("o.mp4"))["url"].startswith("https://x.com")
+        assert pd.called and not du.called
+        assert R.download_any("https://x.com/u/status/1700000001", Path("o.mp4")) is None      # not in pool
+        assert not du.called
+        R.download_any("https://www.youtube.com/watch?v=bbbbbbbbbb1", Path("o.mp4"))
+        assert du.called                                                                     # RapidAPI path kept
+
+
+def test_name_path_tries_pool_before_youtube_and_keeps_the_guards():
+    i_pool = RUN.index("pool_matches(lambda t: name_matches(name, t), POOL_NAME_MAX)")
+    i_x = RUN.index("def build_from_name")
+    assert i_x < i_pool
+    assert "x_entries[:POOL_X_MAX]" in RUN
+    assert "X_WAIT_S" in RUN                       # the real X wait on main is kept (bounded)
 
 
 if __name__ == "__main__":

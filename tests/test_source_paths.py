@@ -144,12 +144,22 @@ class DefaultRun(unittest.TestCase):
             self.assertEqual((h.x_added, h.waits, h.pushes, h.xsearches), ([], [], 0, []))
 
     def test_only_x_in_pool_goes_on_to_youtube_channels_and_search(self):
+        # BiBi Dec 4: clean X clips the box (newgrokbot) downloaded are used by the normal run too (no wait),
+        # then trusted channels and search as before
         ch = [{"url": "https://www.youtube.com/watch?v=chchchchch1", "title": "t", "channel": "C"}]
         h = Harness(XC, accept={YT_SEARCH}, channel=ch, search=NORMAL)
         ctx = h.run({})
         self.assertEqual(ctx["url"], YT_SEARCH)
-        self.assertEqual(_urls(h), [ch[0]["url"], YT_SEARCH])
+        urls = _urls(h)
+        self.assertEqual(urls[-2:], [ch[0]["url"], YT_SEARCH])
+        self.assertTrue(urls[:-2] and all(XQ.is_x(u) for u in urls[:-2]) and len(urls[:-2]) <= R.POOL_X_MAX)
         self.assertEqual(h.waits, [])
+
+    def test_ready_x_pool_clip_can_be_the_source(self):
+        h = Harness(XC, accept={c["url"] for c in XC}, search=NORMAL)
+        ctx = h.run({})
+        self.assertTrue(XQ.is_x(ctx["url"]))
+        self.assertEqual((h.waits, h.x_added), ([], []))
 
     def test_order_links_then_pool_then_channels_then_search(self):
         link = "https://www.youtube.com/watch?v=lnlnlnlnln1"
@@ -157,7 +167,10 @@ class DefaultRun(unittest.TestCase):
         h = Harness(XC + YT[:1], accept=set(), channel=ch, search=NORMAL, links=[link])
         with self.assertRaises(RuntimeError):
             h.run({})
-        self.assertEqual(_urls(h), [link, YT[0]["url"], ch[0]["url"], YT_SEARCH])
+        urls = _urls(h)
+        self.assertEqual(urls[:2], [link, YT[0]["url"]])
+        self.assertEqual(urls[-2:], [ch[0]["url"], YT_SEARCH])
+        self.assertTrue(all(XQ.is_x(u) for u in urls[2:-2]))     # box X pool clips between pool and channels
 
     def test_refill_count_ignores_x_clips(self):
         doc = {"refilling": False, "clips": [dict(c) for c in YT] + [dict(XC[0], id=f"x{i:08d}9") for i in range(200)]}
