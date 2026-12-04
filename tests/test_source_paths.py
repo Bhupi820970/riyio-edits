@@ -40,17 +40,19 @@ class Harness:
     """Stubs everything around build_with_candidates; records which URLs would be edited, X queue/push/wait."""
 
     def __init__(self, pool, accept=(), search=None, channel=None, links=None, xsearch=None, arrive=(),
-                 yt_title="", tweet_title=""):
+                 yt_title="", tweet_title="", long_search=None, long_channel=None):
         self.pool, self.accept, self.calls = {"clips": [dict(c) for c in pool]}, set(accept), []
         self.search_queries, self.x_added, self.tried = [], [], set()
         self.pushes, self.waits, self.xsearches = 0, [], []
         self.search, self.xsearch, self.arrive = search or {}, xsearch or [], [dict(a) for a in arrive]
+        self.long_search, self.long_channel = list(long_search or []), list(long_channel or [])
+        self.channel = list(channel or [])
         self.patches = [
             mock.patch.object(R, "_attempt", self._attempt),
             mock.patch.object(R.POOL, "load", lambda *_a, **_k: self.pool),
             mock.patch.object(R.link_queue, "pending", lambda: list(links or [])),
             mock.patch.object(R.link_queue, "used_ids", lambda: set()),
-            mock.patch.object(R.channel_source, "candidates", lambda skip: list(channel or [])),
+            mock.patch.object(R.channel_source, "candidates", self._channel),
             mock.patch.object(R, "search_candidates", self._search),
             mock.patch.object(R.RES, "taken_ids", lambda: set()),
             mock.patch.object(R.channel_blocklist, "is_blocked", lambda ch: False),
@@ -74,8 +76,16 @@ class Harness:
         R.REJECTS.append({"n": n, "query": query, "title": url, "reason": "stub reject"})
         return None
 
-    def _search(self, q, exclude=None):
+    def _channel(self, skip, per_channel=4, long_out=None, **kw):
+        if long_out is not None:
+            long_out.extend(dict(x) for x in self.long_channel)
+        return list(self.channel)
+
+    def _search(self, q, exclude=None, long_out=None, **kw):
         self.search_queries.append(q)
+        if long_out is not None:
+            long_out.extend(dict(x) for x in self.long_search
+                            if not exclude or x["url"] not in exclude)
         for k, v in self.search.items():
             if q.startswith(k):
                 return [dict(x) for x in v if not exclude or x["url"] not in exclude]

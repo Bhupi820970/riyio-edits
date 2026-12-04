@@ -56,8 +56,14 @@ def score(v: dict) -> float:
     return s + min(3.0, (v["views"] or 0) / 50000)
 
 
-def candidates(skip_ids: set[str], per_channel: int = 4) -> list[dict]:
+def candidates(skip_ids: set[str], per_channel: int = 4, long_out: list | None = None) -> list[dict]:
+    """Usable RapidAPI-length videos from trusted channels.
+
+    Videos scored out only because they are over MAX_SOURCE_MIN (but at most 30 min,
+    and otherwise clean) are appended to long_out. They must not be RapidAPI-downloaded.
+    """
     from pipeline_lib import channel_blocklist
+    from pipeline_lib import sourcing as SRC
     out = []
     for cu in channel_urls():
         try:
@@ -68,6 +74,15 @@ def candidates(skip_ids: set[str], per_channel: int = 4) -> list[dict]:
         if channel_blocklist.is_blocked(name):
             print("channel on learned blocklist, skipped:", name, flush=True)
             continue
+        if long_out is not None:
+            for v in vids:
+                if v["id"] in skip_ids:
+                    continue
+                if any(k in v["title"].lower() for k in SKIP):
+                    continue
+                item = {**v, "trusted_channel": True}
+                if SRC.is_x_bridge_candidate(item):
+                    long_out.append(item)
         good = [v for v in vids if v["id"] not in skip_ids and score(v) > 0]
         good.sort(key=score, reverse=True)
         print(f"CHANNEL {name}: {len(vids)} listed, {len(good)} usable", flush=True)

@@ -232,7 +232,8 @@ def download_bank_song(fname: str, out: Path) -> Path | None:
     return None
 
 
-def skip_reason(it: dict) -> str:
+def skip_content_reason(it: dict) -> str:
+    """Why this result is not a candidate, ignoring the RapidAPI duration cap."""
     from pipeline_lib import channel_blocklist
     t = (it.get("title") or "").lower()
     if is_blacklisted(it.get("title") or "", it.get("channel") or ""):
@@ -242,13 +243,68 @@ def skip_reason(it: dict) -> str:
     for k in SKIP_TITLE:
         if k in t:
             return f"title has '{k}'"
+    return ""
+
+
+def skip_reason(it: dict) -> str:
+    why = skip_content_reason(it)
+    if why:
+        return why
     if (it.get("duration") or 0) > MAX_SOURCE_MIN * 60:
         return f"too long ({int(it['duration'] // 60)} min > {MAX_SOURCE_MIN} min download limit)"
     return ""
 
 
-def search_candidates(query: str, exclude: set | None = None) -> list[dict]:
-    """Ranked, pre-filtered search results (no download)."""
+# box/x_fetch.py accepts X videos up to 30 min (MAX_DUR=1800). RapidAPI stays at MAX_SOURCE_MIN (12).
+# Otherwise-good official YouTube videos in (12, 30] min are not RapidAPI-downloaded; the normal run
+# searches X for the same title/scene and queues matches for the box downloader.
+X_BRIDGE_MAX_MIN = 30
+
+
+def is_official_looking(it: dict) -> bool:
+    """Studio / publisher channel, or an official / cutscene title, or a trusted-channel listing."""
+    ch = (it.get("channel") or "").lower()
+    t = (it.get("title") or "").lower()
+    if it.get("trusted_channel"):
+        return True
+    if any(ch == c or ch.startswith(c) or c in ch for c in CLEAN_CHANNELS):
+        return True
+    if any(h in ch for h in OFFICIAL_HINTS):
+        return True
+    return "official" in t or "cutscene" in t
+
+
+def is_x_bridge_candidate(it: dict) -> bool:
+    """Otherwise-good official YT video that RapidAPI cannot download: over 12 min, at most 30 min."""
+    dur = it.get("duration") or 0
+    if not (MAX_SOURCE_MIN * 60 < dur <= X_BRIDGE_MAX_MIN * 60):
+        return False
+    return not skip_content_reason(it) and is_official_looking(it)
+
+
+def pick_x_bridge(items: list[dict], limit: int = 3, query: str = "") -> list[dict]:
+    """Best official-looking 12-30 min YT items, unique by URL, at most `limit`."""
+    seen, out = set(), []
+    good = [it for it in items if is_x_bridge_candidate(it)]
+    good.sort(key=lambda it: -_rank(it, query or it.get("title") or ""))
+    for it in good:
+        u = it.get("url") or ""
+        if not u or u in seen:
+            continue
+        seen.add(u)
+        out.append(it)
+        if len(out) >= max(0, limit):
+            break
+    return out
+
+
+def search_candidates(query: str, exclude: set | None = None, long_out: list | None = None) -> list[dict]:
+    """Ranked, pre-filtered search results (no download).
+
+    Results over MAX_SOURCE_MIN are never returned (so they are not RapidAPI-downloaded).
+    Otherwise-good official videos in (12, 30] min are appended to long_out for an X search
+    + box-downloader queue; the caller must not wait on those links.
+    """
     print("RapidAPI search:", query[:70], flush=True)
     try:
         results = rapid_search(query)
@@ -260,6 +316,8 @@ def search_candidates(query: str, exclude: set | None = None) -> list[dict]:
         why = "used before" if exclude and it["url"] in exclude else skip_reason(it)
         if why:
             print("  skip:", it["title"][:50], "|", it["channel"], "->", why)
+            if long_out is not None and why != "used before" and is_x_bridge_candidate(it):
+                long_out.append(it)
             continue
         out.append(it)
     print("  usable results:", len(out), flush=True)

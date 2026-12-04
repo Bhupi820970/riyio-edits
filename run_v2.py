@@ -1445,6 +1445,36 @@ X_SEARCH_MAX = 4
 YT_MATCH_MAX = 8          # YouTube results downloaded + screened for one title / name
 POOL_NAME_MAX = 4         # clean clip-pool clips of the named title tried before any YouTube search
 POOL_X_MAX = 3            # box (newgrokbot) X clips tried by the normal run after the YouTube pool clips
+# Otherwise-good official YT videos over RapidAPI's 12 min (at most 30 min, the box downloader max)
+# are not RapidAPI-downloaded. The normal run searches X for the same title/scene and queues a few
+# matches for box/x_fetch.py (cron every 3 min, unchanged). It never waits for those downloads.
+LONG_YT_X_TITLES_MAX = 3
+X_BRIDGE_PER_TITLE = 2
+_long_yt_x_queued = 0
+
+
+def _queue_long_official_on_x(items, via="riyio-v2-long-yt"):
+    """Search X for the same title/scene of otherwise-good official 12-30 min YouTube videos
+    and queue matches for the box downloader. Does not wait and does not RapidAPI-download."""
+    global _long_yt_x_queued
+    room = LONG_YT_X_TITLES_MAX - _long_yt_x_queued
+    if room <= 0 or not items:
+        return
+    for it in SRC.pick_x_bridge(items, limit=room):
+        title = (it.get("title") or "").strip()
+        if not title:
+            continue
+        mins = int((it.get("duration") or 0) // 60)
+        print(f"LONG YT ({mins} min, over RapidAPI {SRC.MAX_SOURCE_MIN} min, "
+              f"at most {SRC.X_BRIDGE_MAX_MIN} min): not downloading {title[:80]!r} "
+              f"— searching X for the same scene", flush=True)
+        try:
+            xs = XS.search(title, n=X_BRIDGE_PER_TITLE)
+        except Exception as e:
+            print("x search for long official YT failed:", type(e).__name__, flush=True)
+            xs = []
+        _queue_x(xs, via)          # push only; never _use_x_when_ready
+        _long_yt_x_queued += 1
 
 
 def _queue_x(cands, via):
@@ -1731,6 +1761,8 @@ def _preferred_source(tried, used_urls, demo):
 
 
 def build_with_candidates(tried, used_urls, demo):
+    global _long_yt_x_queued
+    _long_yt_x_queued = 0
     # 1) workflow_dispatch source_url (YouTube or X), else source_name: tried first. If it cannot be used the
     #    run continues with the normal path below instead of failing.
     ctx = _preferred_source(tried, used_urls, demo)
@@ -1791,7 +1823,10 @@ def build_with_candidates(tried, used_urls, demo):
     skip_ids = link_queue.used_ids() | {link_queue._vid(u) for u in used_urls} | \
         {k[3:] for k in taken if k.startswith("yt:")}
     ch_rejects = {}
-    for v in channel_source.candidates(skip_ids):
+    long_official = []
+    channel_cands = channel_source.candidates(skip_ids, long_out=long_official)
+    _queue_long_official_on_x(long_official)
+    for v in channel_cands:
         if ch_rejects.get(v["channel"], 0) >= 2 or channel_blocklist.is_blocked(v["channel"]):
             continue
         n += 1
@@ -1811,8 +1846,11 @@ def build_with_candidates(tried, used_urls, demo):
             break
         tried.add(q)
         print(f"=== QUERY [{genre_of(q)}]: {q}", flush=True)
-        for it in [c for c in search_candidates(search_terms(q), exclude=used_urls)
-                   if CR.base_id(c.get("url")) not in taken][:PER_QUERY]:
+        long_official = []
+        short = [c for c in search_candidates(search_terms(q), exclude=used_urls, long_out=long_official)
+                 if CR.base_id(c.get("url")) not in taken][:PER_QUERY]
+        _queue_long_official_on_x(long_official)
+        for it in short:
             if downloads >= MAX_DOWNLOADS:
                 break
             downloads += 1
