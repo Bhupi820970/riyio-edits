@@ -1668,9 +1668,12 @@ def build_from_name(name, tried, used_urls, demo):
 
 def build_from_find(topic, used_urls, demo):
     """`find` input: Gemini searches YouTube + X for this topic NOW (only when the user asks).
-    X links go to the box at once; YouTube links are tried while the box downloads; then the X clips.
-    Never raises: a Gemini search failure (429 / client closed / no key) or no usable clip returns None, and the
-    caller continues with the normal automatic YouTube run (same idea as source_url / source_name)."""
+    1. X links AND YouTube links go to the box at once (NEW, Dec 4 2026): box/x_fetch.sh (cron every 3 min)
+       downloads them with yt-dlp and runs the same checks for both (>=1080p, length, no captions / subtitles /
+       logos / watermarks / facecams).
+    2. YouTube links are tried here with the RapidAPI download exactly as before (unchanged) while the box works.
+    3. Then the box clips (X + YouTube) are used as soon as they are ready.
+    Never raises: no clip -> None and the caller continues with the normal run."""
     genre = os.environ.get("GENRE", "").strip().lower() or "trusted"
     try:
         yt, xs = OD.search(topic)
@@ -1678,27 +1681,31 @@ def build_from_find(topic, used_urls, demo):
         _fallback(f"find '{topic}': Gemini search failed ({repr(e)[:150]})")
         return None
     taken = RES.taken_ids()
-    x_urls = []
-    for c in xs:
-        if OD.no_push():
-            break
-        XQ.add(c["url"], genre, c["title"], via="riyio-find")
-        x_urls.append(c["url"])
-    if x_urls:
-        print(f"find: sent {len(x_urls)} X links to the box", "(pushed)" if OD.push_queue() else "", flush=True)
+    yt = [c for c in yt if c["url"] not in used_urls and CR.base_id(c["url"]) not in taken
+          and not channel_blocklist.is_blocked(c["channel"])]
+    box_urls, meta = [], {}
+    if not OD.no_push():
+        for c in xs + yt:
+            XQ.add(c["url"], genre, c["title"], via="riyio-find")
+            box_urls.append(c["url"])
+            meta[c["url"]] = c
+    if box_urls:
+        print(f"find: sent {len(xs)} X + {len(yt)} YouTube links to the box",
+              "(pushed)" if OD.push_queue() else "(push failed)", flush=True)
     n = 0
-    for c in yt:
-        if c["url"] in used_urls or CR.base_id(c["url"]) in taken or channel_blocklist.is_blocked(c["channel"]):
-            continue
+    for c in yt:                       # RapidAPI path, same as before
         n += 1
         print(f"=== FIND YT {n}: {c['title'][:80]} | {c['channel']}", flush=True)
         ctx = _attempt(c["url"], c, f"find:{topic}", used_urls, demo, n)
         if ctx:
             return ctx
-    for pe in OD.wait_for_x(x_urls, _load_pool):
+    for pe in OD.wait_for_x(box_urls, _load_pool):
         n += 1
-        print(f"=== FIND X {n}: {pe.get('id')} {pe.get('title', '')[:70]}", flush=True)
-        ctx = _attempt(pe["url"], {"title": pe.get("title") or "", "channel": pe.get("channel") or ""},
+        c = meta.get(pe.get("url"), {})
+        print(f"=== FIND BOX {n}: {pe.get('id')} {(pe.get('title') or '')[:70]}", flush=True)
+        used_urls.discard(pe["url"])   # a YouTube link RapidAPI failed on gets its box-downloaded copy
+        ctx = _attempt(pe["url"], {"title": pe.get("title") or c.get("title") or "",
+                                   "channel": pe.get("channel") or c.get("channel") or ""},
                        f"find:{topic}", used_urls, demo, n)
         if ctx:
             return ctx

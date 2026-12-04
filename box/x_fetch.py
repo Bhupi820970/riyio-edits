@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Box-side X video downloader for the riyio clip pool (plain script, no AI).
+"""Box-side X + YouTube video downloader for the riyio clip pool (plain script, no AI).
+
+YouTube links come from riyio-v2 `find` (Gemini named them); they get the exact same download + checks as X.
 
 CI writes X post links to inbox/x_requests.json: an X source_url given to riyio-v2 (Gemini discovery in
 clip-pool.yml is PAUSED unless repo variable RIYIO_X_DISCOVER=1). X pool clips are only used for that exact link;
@@ -8,7 +10,7 @@ GitHub Actions cannot download from X, the box can. For each pending link this s
   overlay check (no captions / subtitles / logos / watermarks / facecams, pipeline_lib/overlay_check.py) ->
   upload to the draft release clip-pool -> add {"state": "ready", "via": "box-x"} to pool.json.
 Rejected / failed links are recorded in pool.json too, so each link is tried once.
-Queue entries are data only: every URL must match x_queue.X_URL_RX; nothing from the queue is executed.
+Queue entries are data only: every URL must match x_queue.X_URL_RX or YT_RX; nothing from the queue is executed.
 
   python3 box/x_fetch.py [--max 10]
 """
@@ -94,8 +96,9 @@ def main() -> int:
     added = 0
     for r in todo[:max(0, a.max)]:
         url, vid = r["url"], XQ.pool_id(r["url"])
-        base = {"id": vid, "url": url, "title": r["title"], "channel": url.split("/")[3], "genre": r["genre"],
-                "via": "box-x", "added": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        yt = XQ.is_yt(url)
+        base = {"id": vid, "url": url, "title": r["title"], "channel": "" if yt else url.split("/")[3],
+                "genre": r["genre"], "via": "box-yt" if yt else "box-x", "added": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         f = WORK / f"{vid}.mp4"
         ok, err = download(url, f)
         why = None if ok else f"download failed: {err}"
@@ -132,7 +135,7 @@ def main() -> int:
         print(f"added {vid} [{r['genre']}] {w}x{h} {dur:.0f}s", flush=True)
         with DONE.open("a") as fh:
             fh.write(vid + "\n")
-    print(time.strftime("%F %T"), f"done: +{added} X clips in pool", flush=True)
+    print(time.strftime("%F %T"), f"done: +{added} X/YouTube clips in pool", flush=True)
     return 0
 
 

@@ -1,9 +1,10 @@
 """On-demand search (only when the user dispatches riyio-v2 with `find`): Gemini + Google Search looks for
 real scene videos on YouTube AND X for that topic, right now. Nothing runs on a schedule.
 
-YouTube links are downloaded by CI (RapidAPI) like any link. X links are written to inbox/x_requests.json and
-pushed at once; the box (box/x_fetch.sh, cron every 3 min, plain script, no AI) downloads + checks them and adds
-them to the clip-pool release, while this run waits for them (wait_for_x).
+YouTube AND X links are written to inbox/x_requests.json and pushed at once; the box (box/x_fetch.sh, cron every
+3 min, plain script, no AI) downloads them with yt-dlp, checks them (>=1080p, length, no captions / subtitles /
+logos / watermarks / facecams) and adds them to the clip-pool release, while this run waits for them (wait_for_x).
+YouTube links are ALSO tried on CI with the RapidAPI download exactly as before (unchanged).
 Gemini output is data only: every URL must match YT_RX / x_queue.X_URL_RX, nothing is executed.
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from pipeline_lib import x_queue as XQ
 
-YT_RX = re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?v=|shorts/)|youtu\.be/)([\w-]{11})(?:[?&].*)?$")
+YT_RX = XQ.YT_RX
 ROOT = Path(__file__).resolve().parent.parent
 
 PROMPT = (
@@ -30,11 +31,7 @@ PROMPT = (
     "or https://x.com/<user>/status/<id>), title, channel.")
 
 
-def safe_yt_url(u) -> str | None:
-    if not isinstance(u, str) or len(u) > 200:
-        return None
-    m = YT_RX.match(u.strip())
-    return f"https://www.youtube.com/watch?v={m.group(1)}" if m else None
+safe_yt_url = XQ.safe_yt_url
 
 
 def parse(txt: str, n: int) -> tuple[list[dict], list[dict]]:
@@ -92,7 +89,7 @@ def no_push() -> bool:
 
 
 def push_queue() -> bool:
-    """Commit + push inbox/x_requests.json now so the box sees the X links within ~3 min."""
+    """Commit + push inbox/x_requests.json now so the box sees the links within ~3 min."""
     if not os.environ.get("GITHUB_ACTIONS") or no_push():
         return False
     q = str(XQ.QUEUE.relative_to(ROOT))
@@ -111,9 +108,12 @@ def push_queue() -> bool:
     return False
 
 
+BOX_RESULT: dict[str, dict] = {}
+
+
 def wait_for_x(urls: list[str], load_pool, max_wait: int = 1500, every: int = 60):
-    """Poll the clip-pool manifest until every X link is ready/rejected (or time runs out).
-    Yields each newly ready pool entry as soon as it appears."""
+    """Poll the clip-pool manifest until every queued X / YouTube link is ready/rejected (or time runs out).
+    Yields each newly ready pool entry as soon as it appears. Box results land in BOX_RESULT {pool id: entry}."""
     want = {XQ.pool_id(u): u for u in urls if XQ.pool_id(u)}
     done, t0 = set(), time.time()
     while want.keys() - done and time.time() - t0 < max_wait:
@@ -122,10 +122,11 @@ def wait_for_x(urls: list[str], load_pool, max_wait: int = 1500, every: int = 60
             cid = c.get("id")
             if cid in want and cid not in done and c.get("state") in ("ready", "rejected", "used"):
                 done.add(cid)
+                BOX_RESULT[cid] = c
                 print(f"find: box finished {cid}: {c.get('state')} {c.get('note') or ''}"[:200], flush=True)
                 if c.get("state") == "ready" and c.get("file"):
                     yield c
         if want.keys() - done:
             time.sleep(every)
     if want.keys() - done:
-        print(f"find: {len(want.keys() - done)} X links not downloaded in {max_wait // 60} min", flush=True)
+        print(f"find: {len(want.keys() - done)} links not downloaded in {max_wait // 60} min", flush=True)

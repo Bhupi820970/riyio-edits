@@ -20,7 +20,7 @@ class XQueueTest(unittest.TestCase):
 
     def test_pool_id(self):
         self.assertEqual(XQ.pool_id("https://x.com/a/status/1234567"), "x1234567")
-        self.assertEqual(XQ.pool_id("https://youtu.be/abcdefghijk"), "")
+        self.assertEqual(XQ.pool_id("https://youtu.be/abcdefghijk"), "abcdefghijk")   # YouTube via the box (find)
 
     def test_add_dedup_and_pending(self):
         with tempfile.TemporaryDirectory() as d:

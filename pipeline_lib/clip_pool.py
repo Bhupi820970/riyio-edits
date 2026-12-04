@@ -64,9 +64,9 @@ X_URL_RE = re.compile(r"^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/", re.I)
 
 
 def is_x_clip(c: dict) -> bool:
-    """Clip downloaded from X by the box (box/x_fetch.py). These stay in the pool but are only used when the
+    """Clip downloaded on request by the box (box/x_fetch.py: X, or a `find` YouTube link, via box-yt). These stay in the pool but are only used when the
     run is given that exact X link; the default run and the YouTube refill count never see them."""
-    return (c.get("via") == "box-x" or bool(X_ID_RE.match(str(c.get("id") or "")))
+    return (c.get("via") in ("box-x", "box-yt") or bool(X_ID_RE.match(str(c.get("id") or "")))
             or bool(X_URL_RE.match(str(c.get("url") or ""))))
 
 

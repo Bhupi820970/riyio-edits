@@ -26,7 +26,7 @@ on:
         type: string
         default: ""
       find:
-        description: "PAUSED (BiBi Dec 4: name / link / find are set aside; ignored unless repo variable RIYIO_REQUEST_MODES=1, the normal automatic run is used). Optional. Topic for Gemini to search RIGHT NOW on YouTube and X (for example: Iron Man fight scene). YouTube links are downloaded here; X links are downloaded by the box computer within ~3-10 min while this run waits. Only runs when you fill it. Ignored when source_url or source_name is filled."
+        description: "PAUSED (BiBi Dec 4: name / link / find are set aside; ignored unless repo variable RIYIO_REQUEST_MODES=1, the normal automatic run is used). Optional. Topic for Gemini to search RIGHT NOW on YouTube and X (for example: Iron Man fight scene). YouTube AND X links are downloaded by the box computer (same checks: no subtitles, captions, logos, watermarks, faces) within ~3-10 min while this run waits; a YouTube link the box cannot download falls back to the RapidAPI download here with the same checks. Only runs when you fill it. Ignored when source_url or source_name is filled."
         type: string
         default: ""
       genre:

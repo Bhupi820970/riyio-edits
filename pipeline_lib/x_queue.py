@@ -1,9 +1,13 @@
-"""X (Twitter) video requests for the box downloader.
+"""X (Twitter) + YouTube video requests for the box downloader.
 
 GitHub Actions cannot download from X (Cloudflare 403), so CI only *requests* X videos here and the box
 (box/x_fetch.py, cron) downloads them with yt-dlp, checks >=1080p / length, and adds them to the clip-pool
 release like any other pool clip. Requests are plain data: every URL must match X_URL_RX exactly, nothing from
 the queue is ever executed.
+
+YouTube links (riyio-v2 `find`, Dec 4 2026) go through the same queue: the box downloads them with yt-dlp and runs
+the same checks (>=1080p, length, no captions / subtitles / logos / watermarks / facecams). Pool id: x<status id>
+for X, the 11-char video id for YouTube (same id the clip pool already uses for YouTube clips).
 
 File: inbox/x_requests.json  {"requests": [{"url", "genre", "title", "added", "via"}]}
 """
@@ -19,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / "inbox" / "x_requests.json"
 MAX_KEEP = 200
 X_URL_RX = re.compile(r"^https://(?:www\.|mobile\.)?(?:x|twitter)\.com/(\w{1,15})/status/(\d{6,20})(?:/video/\d)?/?$")
+YT_RX = re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?v=|shorts/)|youtu\.be/)([\w-]{11})(?:[?&].*)?$")
 
 
 def safe_x_url(u) -> str | None:
@@ -29,13 +34,33 @@ def safe_x_url(u) -> str | None:
     return f"https://x.com/{m.group(1)}/status/{m.group(2)}" if m else None
 
 
+def safe_yt_url(u) -> str | None:
+    """Canonical https://www.youtube.com/watch?v=<id>, or None for anything else."""
+    if not isinstance(u, str) or len(u) > 200:
+        return None
+    m = YT_RX.match(u.strip())
+    return f"https://www.youtube.com/watch?v={m.group(1)}" if m else None
+
+
+def safe_url(u) -> str | None:
+    """X or YouTube link the box may download, canonical, else None."""
+    return safe_x_url(u) or safe_yt_url(u)
+
+
 def is_x(u) -> bool:
     return safe_x_url(u) is not None
 
 
+def is_yt(u) -> bool:
+    return safe_yt_url(u) is not None
+
+
 def pool_id(u: str) -> str:
     m = X_URL_RX.match(safe_x_url(u) or "")
-    return f"x{m.group(2)}" if m else ""
+    if m:
+        return f"x{m.group(2)}"
+    m = YT_RX.match(safe_yt_url(u) or "")
+    return m.group(1) if m else ""
 
 
 def load(path: Path = QUEUE) -> dict:
@@ -53,7 +78,7 @@ def pending(path: Path = QUEUE) -> list[dict]:
     for r in load(path)["requests"]:
         if not isinstance(r, dict):
             continue
-        u = safe_x_url(r.get("url"))
+        u = safe_url(r.get("url"))
         if u and u not in seen:
             seen.add(u)
             genre = re.sub(r"[^a-z_]", "", str(r.get("genre") or "trusted").lower())[:20] or "trusted"
@@ -62,11 +87,11 @@ def pending(path: Path = QUEUE) -> list[dict]:
 
 
 def add(url: str, genre: str = "trusted", title: str = "", via: str = "ci", path: Path = QUEUE) -> bool:
-    u = safe_x_url(url)
+    u = safe_url(url)
     if not u:
         return False
     d = load(path)
-    if any(safe_x_url(r.get("url")) == u for r in d["requests"] if isinstance(r, dict)):
+    if any(safe_url(r.get("url")) == u for r in d["requests"] if isinstance(r, dict)):
         return False
     d["requests"].append({"url": u, "genre": genre, "title": (title or "")[:160], "via": via,
                           "added": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})

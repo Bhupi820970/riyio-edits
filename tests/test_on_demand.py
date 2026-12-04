@@ -35,3 +35,22 @@ class OnDemandTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_yt_goes_through_box_queue(tmp_path):
+    from pipeline_lib import x_queue as XQ
+    q = tmp_path / "q.json"
+    assert XQ.add("https://youtu.be/dQw4w9WgXcQ", "movies", "t", path=q)
+    assert not XQ.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5", path=q)   # dedup on canonical url
+    assert XQ.add("https://x.com/netflix/status/1234567890", path=q)
+    assert not XQ.add("https://evil.com/watch?v=dQw4w9WgXcQ", path=q)
+    urls = [r["url"] for r in XQ.pending(q)]
+    assert urls == ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://x.com/netflix/status/1234567890"]
+    assert XQ.pool_id(urls[0]) == "dQw4w9WgXcQ" and XQ.pool_id(urls[1]) == "x1234567890"
+    assert not XQ.is_x(urls[0]) and XQ.is_yt(urls[0])
+
+
+def test_box_yt_clip_is_request_only():
+    from pipeline_lib import clip_pool as P
+    assert P.is_x_clip({"id": "dQw4w9WgXcQ", "via": "box-yt"})
+    assert not P.is_x_clip({"id": "dQw4w9WgXcQ", "via": "rapidapi"})
