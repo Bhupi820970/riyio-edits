@@ -2,7 +2,13 @@
 no channel blocklist for a trailer, Gemini 403-billing keys never called twice, clear stop when every key is 403."""
 import io, json, sys, urllib.error
 from pathlib import Path
-import pytest
+try:
+    import pytest
+except ImportError:          # CI first runs each file as a plain script; this file runs in the pytest step after it
+    if __name__ == "__main__":
+        print("test_run_resilience: pytest-only file, runs in the pytest step")
+        sys.exit(0)
+    raise
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from pipeline_lib import sourcing as S, channel_blocklist as CB, gemini_brain as G
