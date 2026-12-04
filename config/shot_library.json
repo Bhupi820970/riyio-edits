@@ -330,6 +330,109 @@
   },
   "title": "Fight Club"
  },
+ "game of thrones": {
+  "sources": {
+   "8x9uDYQ6p9I": {
+    "channel": "The Cantey Show Entertainment Company ",
+    "shots": [
+     {
+      "e": 140.13,
+      "energy": 6.0,
+      "hash": "15263494985000150694",
+      "kind": "hero",
+      "loud": 2.4,
+      "motion": 8.9,
+      "s": 137.12
+     },
+     {
+      "e": 149.88,
+      "energy": 7.0,
+      "hash": "1808504459467754799",
+      "kind": "reaction",
+      "loud": 0.8,
+      "motion": 3.6,
+      "s": 147.62
+     },
+     {
+      "e": 155.63,
+      "energy": 8.0,
+      "hash": "6726280026982030011",
+      "kind": "close",
+      "loud": 0.9,
+      "motion": 12.8,
+      "s": 153.87
+     },
+     {
+      "e": 163.63,
+      "energy": 6.0,
+      "hash": "14323353937363920227",
+      "kind": "close",
+      "loud": 0.8,
+      "motion": 14.5,
+      "s": 160.37
+     },
+     {
+      "e": 168.25,
+      "energy": 9.0,
+      "hash": "5574645019833077005",
+      "kind": "action",
+      "loud": 9.6,
+      "motion": 5.5,
+      "s": 165.62
+     },
+     {
+      "e": 170.88,
+      "energy": 7.0,
+      "hash": "5482019961016943885",
+      "kind": "hero",
+      "loud": 0.7,
+      "motion": 4.1,
+      "s": 168.25
+     },
+     {
+      "e": 182.38,
+      "energy": 8.0,
+      "hash": "11709803808535700843",
+      "kind": "action",
+      "loud": 0.6,
+      "motion": 2.4,
+      "s": 180.38
+     },
+     {
+      "e": 192.54,
+      "energy": 7.0,
+      "hash": "14757395948326710091",
+      "kind": "close",
+      "loud": 0.8,
+      "motion": 2.5,
+      "s": 190.21
+     },
+     {
+      "e": 213.12,
+      "energy": 6.0,
+      "hash": "1884787355338476937",
+      "kind": "close",
+      "loud": 8.4,
+      "motion": 2.2,
+      "s": 210.87
+     },
+     {
+      "e": 222.71,
+      "energy": 6.0,
+      "hash": "2019895344159591691",
+      "kind": "close",
+      "loud": 2.3,
+      "motion": 0.8,
+      "s": 220.62
+     }
+    ],
+    "title": "Game Of Thrones 8x01 Tyrion And Sansa   Jon And Arya Reunited Season 8 Episode 1 Opening Scene HD",
+    "updated": 1796416349,
+    "url": "https://youtu.be/8x9uDYQ6p9I"
+   }
+  },
+  "title": "Game of Thrones"
+ },
  "gladiator": {
   "sources": {
    "E8e1frSahkc": {
