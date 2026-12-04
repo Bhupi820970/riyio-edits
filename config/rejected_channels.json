@@ -56,6 +56,13 @@
       "example": "Cyberpunk 2077 — Official Trailer — Johnny Silverhand",
       "last": "2026-12-01"
     },
+    "dream time": {
+      "count": 1,
+      "channel": "DREAM TIME ",
+      "reason": "Gemini Pass 1 rejected: Spoken dialogue is Japanese rather than English dub, and the video is a stylized fan edit compilation with burned-in title text effects.",
+      "example": "Solo leveling All Arise scene || Season 1 & 2",
+      "last": "2026-12-04"
+    },
     "eliblack": {
       "count": 1,
       "channel": "Eliblack",
@@ -70,6 +77,13 @@
       "example": "FC BARCELONA 6-1 PSG | Match highlights",
       "last": "2026-11-23"
     },
+    "filmorium": {
+      "count": 1,
+      "channel": "FILMORIUM",
+      "reason": "Gemini Pass 1 rejected: Fan edit and concept clip with spliced audio and VFX.",
+      "example": "Eleven Vs Vecna Final Fight Scene(4K) | Vecna Death Scene | Stranger Things Season 5 Vol 3 | HDR |",
+      "last": "2026-12-04"
+    },
     "filmzone tv": {
       "channel": "FilmZone Tv",
       "reason": "Fan edit / compilation splicing animated film with live-action",
@@ -83,6 +97,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "haha picks": {
+      "count": 1,
+      "channel": "HaHa Picks",
+      "reason": "pre-screen: There is a yellow flower-like channel logo/watermark in the bottom-left corner of all the provided frames.",
+      "example": "Puss Fights for the Last Wish (Full Scene) | Puss in Boots: The Last Wish",
+      "last": "2026-12-04"
     },
     "its gyal": {
       "count": 1,
@@ -182,6 +203,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "sci-fi scene packs": {
+      "count": 1,
+      "channel": "Sci-Fi Scene Packs",
+      "reason": "Gemini Pass 1 rejected: Clip is a fan edit/compilation stitching multiple separate scenes.",
+      "example": "Death | Puss in Boots: The Last Wish | Scene Pack",
+      "last": "2026-12-04"
+    },
     "seasons clips": {
       "count": 1,
       "channel": "Seasons Clips",
@@ -201,6 +229,13 @@
       "channel": "Straight Up Facts",
       "reason": "pre-screen: The frames contain 'STRAIGHTUPFACTS' text overlays at the bottom, which indicate a fan edit or social media clip.",
       "example": "Messi’s Legendary Last-Minute Goal vs Real Madrid | Iconic Shirt Celebration | Ray Hudson Commentary",
+      "last": "2026-12-04"
+    },
+    "suits official": {
+      "count": 1,
+      "channel": "Suits Official",
+      "reason": "Gemini Pass 1 rejected: The clip is a compilation of scenes rather than a single continuous scene or episode segment.",
+      "example": "Harvey Specter Being a Badass in Season 1 | Suits",
       "last": "2026-12-04"
     },
     "trailer trash": {
