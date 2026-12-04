@@ -10,10 +10,13 @@ except ImportError:
     genai = None
     types = None
 
-KEYS = [os.environ.get("GEMINI_API_KEY_1"), os.environ.get("GEMINI_API_KEY_2"), os.environ.get("GEMINI_API_KEY")]
+KEYS = [os.environ.get("GEMINI_API_KEY_1"), os.environ.get("GEMINI_API_KEY_2"), os.environ.get("GEMINI_API_KEY_3"),
+        os.environ.get("GEMINI_API_KEY")]
 KEYS = [k for k in KEYS if k]
 # gemini-2.5-* now return 404 for these keys (Nov 2026); working 3.x models first, older fallbacks last.
-MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]  # 3.8-flash-lite / 2.0-flash: 404 (Nov 2026)
+MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview",
+          "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]  # BiBi Dec 5: one model out of quota -> next (each has its own quota)
+_OLD_MODELS_NOTE = None  # 3.8-flash-lite / 2.0-flash: 404 (Nov 2026)
 QC_MODELS = MODELS
 
 PROMPT = '''You are the director of a RIYIO cinematic short (vertical 4:5, the conversations + a ~6s montage, at most 60s). Genre: {genre}.
@@ -208,7 +211,36 @@ def _all_keys_dead(models=None) -> bool:
     return all(_key_dead(i, models) for i in range(len(KEYS)))
 
 
-def _generate(make_contents, prompt: str, models: list[str], tag: str) -> tuple[dict, str]:
+def _backup(prompt: str, tag: str, backup_ctx=None):
+    """Every Gemini key x model failed: OpenRouter (frames) then Groq (text). Returns (data, model) or None."""
+    try:
+        from . import llm_backup as LB
+    except Exception:
+        return None
+    if not LB.available():
+        return None
+    images, extra = [], ""
+    if backup_ctx is not None:
+        try:
+            images, extra = backup_ctx()
+        except Exception as e:
+            print(f"{tag}: backup context failed", repr(e)[:200], flush=True)
+    print(f"{tag}: no Gemini answer -> OpenRouter/Groq backup", flush=True)
+    out = LB.generate_json(prompt + extra, images, purpose=tag, temperature=0.3)
+    return (out, "backup") if isinstance(out, dict) else None
+
+
+def _generate(make_contents, prompt: str, models: list[str], tag: str, backup_ctx=None) -> tuple[dict, str]:
+    try:
+        return _generate_gemini(make_contents, prompt, models, tag)
+    except Exception:
+        got = _backup(prompt, tag, backup_ctx)
+        if got is not None:
+            return got
+        raise
+
+
+def _generate_gemini(make_contents, prompt: str, models: list[str], tag: str) -> tuple[dict, str]:
     """Try every live key x model. Busy / quota errors (503 / 429) move to the next model at once;
     only after a whole round fails do we back off (10s, then 25s) and go round again. A key refused with 403
     (free tier / billing) or a model that is 404 for a key is skipped for the rest of the run."""
@@ -276,7 +308,46 @@ def _ask(video: Path, prompt: str, models: list[str], tag: str) -> tuple[dict, s
             except Exception:
                 pass
         return [f], cleanup
-    return _generate(make, prompt, models, tag)
+    return _generate(make, prompt, models, tag, backup_ctx=lambda: _video_ctx(video))
+
+
+def _video_ctx(video: Path):
+    """Backup LLMs cannot watch video: 8 timed frames + the Whisper word-timed transcript instead."""
+    import subprocess, tempfile
+    d = Path(tempfile.mkdtemp(prefix="bk_"))
+    try:
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                    str(video)], capture_output=True, text=True, timeout=60).stdout.strip() or 0)
+    except Exception:
+        dur = 0.0
+    frames, stamps = [], []
+    for i in range(8):
+        t = dur * (i + 0.5) / 8 if dur else i * 5.0
+        fp = d / f"f{i}.jpg"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1",
+                        "-vf", "scale=-2:360", "-y", str(fp)], capture_output=True, timeout=60)
+        if fp.exists():
+            frames.append(fp); stamps.append(round(t, 1))
+    lines, cur = [], None
+    try:
+        from .audio_sync import whisper_words
+        for w in whisper_words(video):
+            ws, we, tx = float(w.get("start", w.get("s", 0))), float(w.get("end", w.get("e", 0))), str(w.get("word", "")).strip()
+            if cur and ws - cur[1] <= 0.7:
+                cur[1] = we; cur[2].append(tx)
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = [ws, we, [tx]]
+        if cur:
+            lines.append(cur)
+    except Exception as e:
+        print("backup transcript failed", repr(e)[:160], flush=True)
+    tr = "\n".join(f"[{a:.1f}-{b:.1f}] {' '.join(t)}" for a, b, t in lines)[:9000]
+    extra = (f"\n\nNOTE: you cannot watch this video ({dur:.0f}s). You get {len(frames)} frames taken at "
+             f"{stamps} s and the full Whisper transcript with times below. Use ONLY these times for start/end.\n"
+             f"TRANSCRIPT:\n{tr or '(no speech)'}")
+    return frames, extra
 
 
 SONG_PROMPT = """You choose the song for ONE RIYIO story edit (YouTube Shorts / Instagram Reels movie edit).
@@ -329,8 +400,9 @@ def prescreen(frames: list[Path]) -> dict:
     def make(client):
         parts = [types.Part.from_bytes(data=Path(fp).read_bytes(), mime_type="image/jpeg") for fp in frames]
         return parts, (lambda: None)
-    order = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"]
-    data, model = _generate(make, PRESCREEN_PROMPT.format(n=len(frames)), order, "PRESCREEN")
+    order = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.8-flash"]
+    data, model = _generate(make, PRESCREEN_PROMPT.format(n=len(frames)), order, "PRESCREEN",
+                            backup_ctx=lambda: (list(frames), ""))
     flags = [k for k in ("logo", "subtitles", "fan_edit") if data.get(k)]
     clean = bool(data.get("clean", not flags)) and not flags
     return {"clean": clean, "flags": flags, "reason": data.get("reason") or ", ".join(flags), "model": model}
