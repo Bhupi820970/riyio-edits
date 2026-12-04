@@ -3016,6 +3016,139 @@
  },
  "red dead redemption 2": {
   "sources": {
+   "UffkwCIv1_w": {
+    "channel": "SchizoCowboy",
+    "shots": [
+     {
+      "e": 29.57,
+      "energy": 5.0,
+      "hash": "6926589085497758259",
+      "kind": "close",
+      "loud": 1.0,
+      "motion": 2.8,
+      "s": 27.17
+     },
+     {
+      "e": 37.63,
+      "energy": 6.0,
+      "hash": "7147831776223695137",
+      "kind": "close",
+      "loud": 1.1,
+      "motion": 4.3,
+      "s": 34.62
+     },
+     {
+      "e": 206.88,
+      "energy": 8.0,
+      "hash": "4557400145389109051",
+      "kind": "hero",
+      "loud": 10.0,
+      "motion": 2.6,
+      "s": 203.37
+     },
+     {
+      "e": 314.75,
+      "energy": 7.0,
+      "hash": "4853576493764609683",
+      "kind": "hero",
+      "loud": 0.3,
+      "motion": 8.0,
+      "s": 312.62
+     }
+    ],
+    "title": "Arthur Morgan Being A Badass For Over 7 Minutes - Red Dead Redemption 2",
+    "updated": 1796419730,
+    "url": "https://youtu.be/UffkwCIv1_w"
+   },
+   "_evshA5EDUs": {
+    "channel": "\u0460\u00a1\u03fb",
+    "shots": [
+     {
+      "e": 16.55,
+      "energy": 8.0,
+      "hash": "14143920857428741643",
+      "kind": "hero",
+      "loud": 3.9,
+      "motion": 11.0,
+      "s": 14.09
+     },
+     {
+      "e": 33.91,
+      "energy": 6.0,
+      "hash": "1663823975014680323",
+      "kind": "wide",
+      "loud": 9.2,
+      "motion": 10.3,
+      "s": 31.52
+     },
+     {
+      "e": 45.9,
+      "energy": 6.0,
+      "hash": "10597981154127446272",
+      "kind": "wide",
+      "loud": 10.0,
+      "motion": 10.3,
+      "s": 43.5
+     },
+     {
+      "e": 61.25,
+      "energy": 0.0,
+      "hash": "3188283687274753853",
+      "kind": "",
+      "loud": 9.6,
+      "motion": 21.4,
+      "s": 58.37
+     },
+     {
+      "e": 64.13,
+      "energy": 0.0,
+      "hash": "6293592829299480403",
+      "kind": "",
+      "loud": 8.8,
+      "motion": 22.6,
+      "s": 61.25
+     },
+     {
+      "e": 109.83,
+      "energy": 5.0,
+      "hash": "9657267367034293516",
+      "kind": "close",
+      "loud": 6.8,
+      "motion": 11.5,
+      "s": 107.27
+     },
+     {
+      "e": 125.23,
+      "energy": 6.0,
+      "hash": "795463772357463837",
+      "kind": "wide",
+      "loud": 8.3,
+      "motion": 9.4,
+      "s": 122.75
+     },
+     {
+      "e": 135.11,
+      "energy": 6.0,
+      "hash": "5140676783395005255",
+      "kind": "wide",
+      "loud": 3.8,
+      "motion": 16.5,
+      "s": 132.64
+     },
+     {
+      "e": 147.47,
+      "energy": 6.0,
+      "hash": "6872404070599427847",
+      "kind": "wide",
+      "loud": 5.6,
+      "motion": 7.8,
+      "s": 145.0
+     }
+    ],
+    "title": "Red Dead Redemption 2: Arthur's last ride|That's the way it is (Low Honor & Most side missions done)",
+    "updated": 1796419730,
+    "url": "https://youtu.be/_evshA5EDUs"
+   },
    "nAwBpZXEE98": {
     "channel": "vanbur",
     "shots": [

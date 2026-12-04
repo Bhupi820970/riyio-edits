@@ -951,7 +951,9 @@
   "mood": "emotional",
   "bpm": 95.7,
   "rms": 0.1561,
-  "drop_s": 110.06
+  "drop_s": 110.06,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "emotional_30.mp3": {
   "mood": "emotional",
