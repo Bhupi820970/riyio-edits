@@ -1,24 +1,37 @@
 #!/usr/bin/env bash
-# riyio-edits box cron lines (separate from pro-edit's). Idempotent. Re-added from ~/.profile / ~/.bashrc on shell
-# start, because a box reset wipes the crontab.
+# riyio-edits box cron. ONLY the 30-second downloader loop, never the old 3-min x_fetch.sh cron.
+# BiBi Dec 4 2026: 30-s loop yes, 3-min must NOT also run. install never adds */3, and strips any
+# existing cron line that runs THIS repo's box/x_fetch.sh (does not match x_fetch_loop.sh).
+# Idempotent. Optional hook (not recommended) also calls install, so it cannot put 3-min back.
 #   bash box/ensure_cron.sh install | status | remove | hook
 set -u
 B="$(cd "$(dirname "$0")" && pwd)"
-P="PATH=$HOME/.local/bin:$HOME/.deno/bin:/usr/local/bin:/usr/bin:/bin"
 LINES=(
   "@reboot $B/x_fetch_loop.sh"                 # 30-s downloader loop at boot
   "* * * * * $B/x_fetch_loop.sh"               # watchdog: restarts the loop if it died (exits at once if running)
-  "*/3 * * * * $P $B/x_fetch.sh"               # backup: plain 3-min run (shares x_fetch.sh's lock)
 )
 MARK="riyio-edits-box-cron"
 HOOK_LINE="[ -x $B/ensure_cron.sh ] && $B/ensure_cron.sh install >/dev/null 2>&1"
+
+# Drop only this repo's x_fetch.sh cron lines. Fixed-string x_fetch.sh does not match x_fetch_loop.sh.
+strip_three_min() {
+  crontab -l 2>/dev/null | grep -vF "$B/x_fetch.sh" || true
+}
+
 case "${1:-install}" in
-  status) for l in "${LINES[@]}"; do crontab -l 2>/dev/null | grep -qxF "$l" && echo "on : $l" || echo "off: $l"; done ;;
+  status) for l in "${LINES[@]}"; do crontab -l 2>/dev/null | grep -qxF "$l" && echo "on : $l" || echo "off: $l"; done
+          if crontab -l 2>/dev/null | grep -qF "$B/x_fetch.sh"; then echo "BAD: 3-min x_fetch.sh still in crontab"; exit 1; fi ;;
   install)
     command -v crontab >/dev/null 2>&1 || { echo "cron is not installed"; exit 1; }
+    tmp="$(mktemp)"
+    strip_three_min > "$tmp"
     for l in "${LINES[@]}"; do
-      crontab -l 2>/dev/null | grep -qxF "$l" || { { crontab -l 2>/dev/null; echo "$l"; } | crontab -; echo "added: $l"; }
-    done ;;
+      grep -qxF "$l" "$tmp" || { echo "$l" >> "$tmp"; echo "added: $l"; }
+    done
+    crontab "$tmp"
+    rm -f "$tmp"
+    if crontab -l 2>/dev/null | grep -qF "$B/x_fetch.sh"; then echo "FAILED: 3-min x_fetch.sh still present"; exit 1; fi
+    echo "cron is 30-s loop + watchdog only" ;;
   remove)
     crontab -l 2>/dev/null | grep -vF "$B/x_fetch" | crontab -
     for f in "$HOME/.profile" "$HOME/.bashrc"; do
