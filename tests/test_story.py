@@ -291,11 +291,70 @@ def test_short_conversations_are_extended_inside_their_own_scene():
     assert order[1]["natural_len"] > order[0]["natural_len"]                    # the punch conversation gets more
     assert sum(r["natural_len"] for r in order) >= story.SUM_MIN_S
     assert all(q == "" for _, _, q in seen)                                    # window grows, quote check off
-    assert seen[0][1] == 55.0 and seen[1][1] == 104.0                          # ends stay: same scene, earlier lines
-    assert order[0]["ds"] < 50.0 and order[1]["ds"] < 100.0
+    assert seen[0][1] == 104.0 and all(e in (55.0, 104.0) for _, e, _ in seen)  # ends stay: same scene, earlier lines
+    assert order[1]["ds"] < 100.0
     big = [{**order[0], "natural_len": 20.0}, {**order[1], "natural_len": 20.0}]
     with mock.patch.object(R, "_prepare_conversation", side_effect=fake):
         assert R.extend_to_fit(big, {"main": sp}, 6) is False                  # long enough: untouched
+
+
+def test_small_leftover_need_still_grows_own_scene():
+    """Run 3: need was only ~1.9s and the old weighted split made every add < 1.5s, so nothing grew. Now the
+    punch conversation tries first with a few seconds of its own scene."""
+    sp = {"lo": 15.0, "path": Path("x.mp4"), "dur": 300.0, "ue": 280.0, "crop": "", "sung": [], "info": {}}
+    order = [{"src": "main", "place": "cab", "ds": 82.5, "win_end": 8.57, "natural_len": 8.57, "is_last": False,
+              "words_all": [], "quote": "q"},
+             {"src": "main", "place": "library", "ds": 219.0, "win_end": 17.56, "natural_len": 17.56,
+              "is_last": True, "words_all": [], "quote": "q", "punch_time": 236.0}]
+    seen = []
+
+    def fake(c, spx, mw):
+        seen.append((c["start"], c["end"]))
+        L = c["end"] - c["start"]
+        return {**c, "ds": c["start"], "words_all": [{"word": "w", "s": 0.5, "e": 0.9}], "win_end": L, "natural_len": L}
+    with mock.patch.object(R, "_prepare_conversation", side_effect=fake):
+        assert R.extend_to_fit(order, {"main": sp}, 6) is True
+    assert seen[0] == (219.0 - 3.0, 219.0 + 17.56) or seen[0][0] < 219.0      # the library scene, earlier lines
+    assert seen[0][1] == 219.0 + 17.56                                          # its end (the punch) stays
+    assert sum(r["natural_len"] for r in order) >= story.SUM_MIN_S
+
+
+def test_extend_never_grows_into_another_conversation_of_the_same_clip():
+    sp = {"lo": 15.0, "path": Path("x.mp4"), "dur": 300.0, "ue": 280.0, "crop": "", "sung": [], "info": {}}
+    a = {"src": "main", "place": "bar", "ds": 40.0, "win_end": 20.0, "natural_len": 20.0, "is_last": False,
+         "words_all": [], "quote": "q"}
+    b = {"src": "main", "place": "street", "ds": 61.0, "win_end": 4.0, "natural_len": 4.0, "is_last": True,
+         "words_all": [], "quote": "q", "punch_time": 64.0}
+    assert abs(R.own_scene_floor(b, [a, b], sp) - 60.3) < 1e-6
+    seen = []
+
+    def fake(c, spx, mw):
+        seen.append((c["start"], c["end"]))
+        L = c["end"] - c["start"]
+        return {**c, "ds": c["start"], "words_all": [], "win_end": L, "natural_len": L}
+    with mock.patch.object(R, "_prepare_conversation", side_effect=fake):
+        R.extend_to_fit([a, b], {"main": sp}, 6)
+    assert seen and all(st >= 15.0 for st, _ in seen)                           # never into the intro skip
+    assert all(st >= 60.3 - 1e-6 for st, e in seen if e == 65.0)                # b never reaches back into a
+    assert b["ds"] == 61.0 and a["ds"] < 40.0                                  # a grows in its own scene instead
+
+
+def test_two_conversations_are_enough_and_one_is_still_rejected():
+    assert "return len(story.arrange(main_ready, extra_ready)) >= 2" in RUN
+    assert "if len(order) < 2:" in RUN and "never one long scene" in RUN
+    assert "too short for a 35s video" not in RUN and "too short for a" not in Path(
+        R.__file__).with_name("pipeline_lib").joinpath("style.py").read_text()
+
+
+def test_one_continuous_conversation_is_never_two_scenes():
+    p = {"main_character": "John Wick", "conversations": [
+        conv(80.0, 92.0, "yellow cab", ("John Wick",), quote="you have to get me out"),
+        conv(92.1, 104.0, "yellow cab", ("John Wick",), quote="the high table", is_last=True)]}
+    convs, _ = story.parse_conversations(p, "main")
+    assert len(convs) == 1                                        # one continuous cab talk stays ONE conversation
+    raw = [story.parse_conversations({**p, "conversations": [c]}, "main")[0][0] for c in p["conversations"]]
+    assert story.same_conversation(raw[0], raw[1])
+    assert len(story.arrange(raw[:1], raw[1:])) == 1              # -> fewer than 2 -> rejected, never split
 
 
 def test_name_path_stays_on_the_title_longer():

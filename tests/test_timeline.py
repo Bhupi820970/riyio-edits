@@ -76,9 +76,9 @@ def test_three_conversations_like_ref1():
         assert 50.0 <= r["drop_s"] <= 54.0 and r["total_s"] <= 59.0
 
 
-def test_short_conversations_get_longer_outro_not_intro():
-    r = check(128, [8.0, 19.5], 0.5)
-    assert r["intro_s"] == 0.0 and r["outro_s"] >= 7.0
+def test_short_conversations_keep_the_6s_montage_and_no_intro():
+    r = check(128, [8.0, 19.5], 0.5)            # BiBi: never stretch the montage (or add an intro) to reach 35s
+    assert r["intro_s"] == 0.0 and abs(r["outro_s"] - style.OUTRO_TARGET_S) < 1e-6
 
 
 def test_jittery_beats():
@@ -105,12 +105,29 @@ def test_four_conversations_rejected():
 
 
 def test_too_short_or_too_long_raises():
-    for lens in ([5.0, 8.0], [30.0, 30.0]):
+    for lens in ([2.0, 4.0], [30.0, 30.0]):
         try:
             style.plan_story_timeline(_song(120), 45.0, 200.0, lens, lens[-1] - 0.5)
         except ValueError:
             continue
         raise AssertionError(f"{lens} must raise")
+
+
+def test_two_short_real_conversations_build_with_a_6s_montage():
+    """Run 3 near-miss (John Wick cab 8.57s + library 17.56s = 26.1s) was rejected as 'too short for a 35s video'.
+    Two separate conversations are enough: video = conversations + ~6s montage, montage NOT stretched."""
+    for bpm in (90, 120, 150):
+        tl = style.plan_story_timeline(_song(bpm), 45.0, 200.0, [8.57, 17.56], 17.0)
+        assert tl["intro_s"] == 0.0 and tl["flash_s"] == [8.57] and tl["hard_cut_s"] == []
+        assert abs(tl["outro_s"] - style.OUTRO_TARGET_S) < 1e-6
+        assert abs(tl["total_s"] - (26.13 + 6.0)) < 0.01 and not tl["end_card"]
+        assert abs(sum(d for d, _ in tl["outro_cuts"]) - tl["outro_s"]) < 0.01
+    try:
+        style.plan_story_timeline(_song(120), 45.0, 200.0, [26.0], 25.0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("one conversation is still not a story edit")
 
 
 def test_song_shorter_than_video_raises():

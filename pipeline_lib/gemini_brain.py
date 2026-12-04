@@ -16,7 +16,7 @@ KEYS = [k for k in KEYS if k]
 MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]  # 3.8-flash-lite / 2.0-flash: 404 (Nov 2026)
 QC_MODELS = MODELS
 
-PROMPT = '''You are the director of a RIYIO cinematic short (vertical 4:5, 35-60s total). Genre: {genre}.
+PROMPT = '''You are the director of a RIYIO cinematic short (vertical 4:5, the conversations + a ~6s montage, at most 60s). Genre: {genre}.
 Watch this source clip (360p preview, timestamps in seconds) and return ONLY valid JSON with these keys:
 {
   "reject": <bool>,
@@ -246,7 +246,7 @@ point; drop not on the last punch word or dead air before the montage; a montage
 framing; captions too big (covering much of the picture) or too small to read;
 a picture clearly darker / murkier than a normal movie frame (crushed blacks, faces lost in shadow, heavy vignette);
 an end card or "MADE BY" text; watermark missing, big / bold / opaque, or on the black/blurred bars; any logo other
-than RIYIO; total length outside 35-60 seconds;
+than RIYIO; total length over 60 seconds;
 ANY channel outro / end screen / "like & subscribe" graphic or promo speech ANYWHERE in the video (also mid-video),
 or captions showing words like SUBSCRIBE / CHANNEL / SUPPORT US.
 Return ONLY JSON:

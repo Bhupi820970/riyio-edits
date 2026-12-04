@@ -637,24 +637,38 @@ def _prepare_conversation(c, sp, min_words):
             "src_url": sp["info"].get("url", "")}
 
 
-def extend_to_fit(order, srcs, min_words):
-    """Real scene clips often give tight, short conversations (a few seconds each). When the conversations together
-    are shorter than a 35s video needs, give each more of ITS OWN scene: start earlier in the same clip (the lines
-    that lead up to it, so the last one builds to its punch longer). Same conversation, never a new one; every
-    guard (English, lyrics) runs again. Returns True when it grew."""
-    need = story.SUM_MIN_S + 1.0 - sum(r["natural_len"] for r in order)
-    if need <= 0:
-        return False
-    caps = [(story.LAST_MAX_S if r["is_last"] else story.CONV_MAX_S) - r["natural_len"] for r in order]
-    weights = [2.0 if r["is_last"] else 1.0 for r in order]
+def own_scene_floor(r, order, sp):
+    """Earliest start conversation r may grow back to: inside its own clip (after the intro skip) and never into
+    another conversation of the same clip that ends before it (one conversation never swallows another)."""
+    floor = sp["lo"]
+    for o in order:
+        if o is not r and o["src"] == r["src"]:
+            oe = o["ds"] + o.get("win_end", o.get("natural_len", 0.0))
+            if oe <= r["ds"] + 0.05:
+                floor = max(floor, oe + 0.3)
+    return floor
+
+
+def extend_to_fit(order, srcs, min_words, target=None):
+    """Real scene clips often give tight, short conversations. Give each more of ITS OWN scene: start earlier in
+    the same clip (the lines that lead up to it). Same conversation, never a new one, never into another chosen
+    conversation; every guard (English, lyrics) runs again. Tries the punch conversation first, then the others,
+    each with whatever own-scene time is left (at least a few seconds, so a small leftover need still grows).
+    Short is fine: the edit is built either way. Returns True when anything grew."""
+    target = story.SUM_MIN_S + 1.0 if target is None else target
     grew = False
-    for r, cap, wt in zip(order, caps, weights):
-        add = min(cap, need * wt / sum(weights), r["ds"] - srcs[r["src"]]["lo"])
-        if add < 1.5:
+    for r in sorted(order, key=lambda x: not x["is_last"]):
+        need = target - sum(x["natural_len"] for x in order)
+        if need <= 0.3:
+            break
+        cap = (story.LAST_MAX_S if r["is_last"] else story.CONV_MAX_S) - r["natural_len"]
+        room = r["ds"] - own_scene_floor(r, order, srcs[r["src"]])
+        add = min(cap, room, max(need + 1.0, 3.0))
+        if add < 0.8:
             continue
         c = {**r, "start": r["ds"] - add, "end": r["ds"] + r["win_end"], "quote": ""}
         new = _prepare_conversation(c, srcs[r["src"]], min_words)
-        if new and new["natural_len"] > r["natural_len"] + 1.0:
+        if new and new["natural_len"] > r["natural_len"] + 0.5:
             print(f"CONVERSATION extended: {r['place'] or '?'} {r['natural_len']:.1f}s -> {new['natural_len']:.1f}s "
                   f"(earlier lines of the same scene)", flush=True)
             r.update({k: new[k] for k in ("ds", "words_all", "win_end", "natural_len")})
@@ -717,9 +731,8 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
                "characters": plan.get("characters") or [], "mood": plan.get("mood") or "",
                "already_chosen_conversations": [{"place": r["place"], "quote": r["quote"][:160]} for r in main_ready]}
 
-    def enough():
-        rs = story.arrange(main_ready, extra_ready)
-        return len(rs) >= 3 or (len(rs) >= 2 and sum(r["natural_len"] for r in rs) >= story.SUM_MIN_S + 3)
+    def enough():          # BiBi: 2 SEPARATE conversations of the lead are enough (banked ones count); 3 optional
+        return len(story.arrange(main_ready, extra_ready)) >= 2
     bkeys = _bank_keys(info, plan, lead)
     for k, b in enumerate(bank_take(bkeys, {info.get("url", "")})):
         if enough():
@@ -957,7 +970,7 @@ def build_draft(src, info, dur, w, h, query, demo, cand, used_urls=None):
 
     total = dialogue_frames + sum(outro_lens)
     if not (TOTAL_MIN * FPS <= total <= 60 * FPS):
-        raise CandidateRejected(f"length {total / FPS:.1f}s outside 35-60s")
+        raise CandidateRejected(f"length {total / FPS:.1f}s outside {TOTAL_MIN:.0f}-60s")
 
     # ---- picture rect inside the 4:5 frame (for watermark + caption band) ----
     cw, ch = (w, h)
@@ -1708,8 +1721,8 @@ def main():
         run(["ffmpeg", "-y", "-i", str(draft), "-vf", "scale=-2:360", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28", "-c:a", "aac", "-b:a", "64k", str(qc360)])
         verdict = qc_inspect(qc360, facts)
         local = []
-        if not (TOTAL_MIN <= dlen <= 60.0):
-            local.append(f"length {dlen:.1f}s outside 35-60s")
+        if not (TOTAL_MIN - 0.5 <= dlen <= 60.0):
+            local.append(f"length {dlen:.1f}s outside {TOTAL_MIN:.0f}-60s")
         if blacks:
             local.append(f"black frames: {blacks[:3]}")
         if silences:

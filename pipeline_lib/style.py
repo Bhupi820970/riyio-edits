@@ -150,7 +150,10 @@ CONV_MIN, CONV_MAX = 2, 3     # conversations per video
 OUTRO_TARGET_S = 6.0          # post-drop montage (ref: ~6s)
 OUTRO_MIN_S, OUTRO_MAX_S = 5.0, 8.0
 TIMELINE_TARGET_S = 50.0
-TIMELINE_MIN_S, TIMELINE_MAX_S = 35.0, 59.0
+# BiBi Dec 4: 2 separate conversations of the lead are ENOUGH, whatever their length. The video is simply
+# conversations + ~6s montage (never a stretched montage to hit 35s). Only a floor for a broken plan and a ceiling.
+DIALOGUE_MIN_S = 8.0          # 2 conversations shorter than this together are not a story (3s + 5s minimum)
+TIMELINE_MIN_S, TIMELINE_MAX_S = DIALOGUE_MIN_S + OUTRO_MIN_S, 59.0
 END_PAT = [1, 1, 2, 1]            # vicestyle.py end_pat
 MIN_CUT_S = 0.35
 
@@ -210,7 +213,8 @@ def plan_story_timeline(song_beats: list[float], song_drop: float, song_len: flo
     """ref1 story timeline: conversation 1 starts at video 0 (intro_s = 0), the conversations play back to back
     (white flash + whoosh into conversation 2, a hard cut into conversation 3), the punch word of the LAST
     conversation (punch_rel seconds into it) is the music drop, then a ~6s beat-cut montage to the end.
-    song_beats / song_drop / song_len are song seconds. Raises ValueError if it cannot fit 35-59s."""
+    song_beats / song_drop / song_len are song seconds. Length = conversations + ~6s montage (no 35s floor); raises ValueError only for
+    under DIALOGUE_MIN_S of conversation or over 59s."""
     lens = [float(x) for x in conv_lens]
     if not (CONV_MIN <= len(lens) <= CONV_MAX):
         raise ValueError(f"{len(lens)} conversation(s): the story edit needs {CONV_MIN}-{CONV_MAX}")
@@ -227,12 +231,11 @@ def plan_story_timeline(song_beats: list[float], song_drop: float, song_len: flo
         starts.append(round(acc, 3))
         acc += x
     D_end = acc
-    if D_end + OUTRO_MAX_S < TIMELINE_MIN_S:
-        raise ValueError(f"conversations only {D_end:.1f}s: too short for a {TIMELINE_MIN_S:.0f}s video")
+    if D_end < DIALOGUE_MIN_S:
+        raise ValueError(f"conversations only {D_end:.1f}s together (need {DIALOGUE_MIN_S:.0f}s)")
     if D_end + OUTRO_MIN_S > TIMELINE_MAX_S:
         raise ValueError(f"conversations {D_end:.1f}s too long for {TIMELINE_MAX_S:.0f}s")
-    outro = min(OUTRO_MAX_S, max(OUTRO_TARGET_S, TIMELINE_MIN_S + 0.5 - D_end))
-    outro = min(outro, TIMELINE_MAX_S - 0.3 - D_end)
+    outro = min(OUTRO_TARGET_S, TIMELINE_MAX_S - 0.3 - D_end)     # ~6s montage; only shortened near the ceiling
     P = starts[-1] + punch_rel                 # punch word of the last line (= drop) in video time
     total = D_end + outro
     cands = [b for b in sb if b >= max(song_drop - 1e-3, P)] + [b for b in sb if P <= b < song_drop - 1e-3]
