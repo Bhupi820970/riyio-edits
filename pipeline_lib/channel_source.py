@@ -43,7 +43,8 @@ def score(v: dict) -> float:
     t = v["title"].lower()
     if any(k in t for k in SKIP):
         return -1
-    if not (90 <= (v["duration"] or 0) <= 720):
+    from pipeline_lib.sourcing import MAX_SOURCE_MIN     # channel videos download through RapidAPI: same limit
+    if not (90 <= (v["duration"] or 0) <= MAX_SOURCE_MIN * 60):
         return -1
     s = 1.0
     if re.search(r"[\"“”]", v["title"]):  # quoted line = dialogue moment

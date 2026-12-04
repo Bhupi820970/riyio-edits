@@ -23,6 +23,7 @@ from pipeline_lib import x_search as XS
 from pipeline_lib import dialogue_guard as DG
 from pipeline_lib import clip_reserve as CR
 from pipeline_lib import story
+from pipeline_lib import sourcing as SRC
 
 # No-repeat clip ledger (pipeline_lib/clip_reserve.py, branch clip-state): every source video is reserved
 # the moment this run picks it (main clip and montage extras), used for good once the video renders,
@@ -503,7 +504,7 @@ def fetch_extra_sources(info, plan, context, used_urls, mode="shots"):
             print("EXTRA channel listing error", repr(e)[:120], flush=True)
             continue
         same = [v for v in vids if key.lower() in v["title"].lower() and v["id"] != main_id
-                and v["url"] not in used_urls and 30 <= (v["duration"] or 0) <= 900]
+                and v["url"] not in used_urls and 30 <= (v["duration"] or 0) <= SRC.MAX_SOURCE_MIN * 60]
         cands += sorted(same, key=lambda v: -(v["views"] or 0))[:3]
     lead = str(plan.get("main_character") or "").strip()
     if dialogue:   # other conversations of the SAME lead: scene clips, never trailers (any genre)
@@ -650,10 +651,25 @@ def _prepare_conversation(c, sp, min_words):
     except CandidateRejected as ex:
         print("CONVERSATION dropped:", tag, ex, flush=True)
         return None
-    lyr = DG.lyric_reasons(words, s, c["quote"], sp["sung"], check_quote=bool(c["quote"]))
-    if len(words) < max(4, min_words - 2) or lyr:
-        print("CONVERSATION dropped (too few spoken words / lyrics):", tag, len(words), lyr, flush=True)
+    # Run 5 (BiBi Dec 4): real conversations were thrown away only because Whisper's words did not match Gemini's
+    # quote (Ellie hospital 6%, field 0%). Root causes: Gemini's window is often long / off (263-416s) and the
+    # 20-30s cut taken from it misses the quoted line, and Gemini's quote is often a paraphrase. So: (1) the hard
+    # reasons (music-marked words, sung-song part, lyric hooks, no / too little speech) still drop it; (2) a quote
+    # mismatch first LOOKS for the quoted line in the whole Gemini window and moves the cut there; (3) if the line
+    # is not found, the conversation is still kept: Gemini marked it as the lead's spoken dialogue and Whisper
+    # hears real speech, so the quote alone is never a reason to drop it.
+    hard = DG.lyric_reasons(words, s, "", sp["sung"], check_quote=False) + \
+        DG.speech_reasons(words, e - s, max(4, min_words - 2))
+    if hard:
+        print("CONVERSATION dropped (no real speech / lyrics):", tag, len(words), hard, flush=True)
         return None
+    ov = DG.quote_overlap(words, c["quote"]) if c.get("quote") else None
+    if ov is not None and ov < DG.QUOTE_MIN_OVERLAP and not c.get("_relocated"):
+        moved = _relocate_to_quote(c, sp, s, e, eof, min_words)
+        if moved is not None:
+            return moved
+        print(f"CONVERSATION kept: quote not heard (overlap {ov:.0%}) but Whisper hears real speech of the "
+              f"scene -> using Gemini's window: {tag}", flush=True)
     if words[0]["s"] > MAX_LEAD:     # first spoken word within ~1s (no silent lead-in)
         sh = words[0]["s"] - 0.5
         s += sh
@@ -661,6 +677,39 @@ def _prepare_conversation(c, sp, min_words):
     win_end = e - s
     return {**c, "ds": s, "words_all": words, "win_end": win_end, "natural_len": win_end,
             "src_url": sp["info"].get("url", "")}
+
+
+QUOTE_SEARCH_S = 240.0     # longest stretch of a Gemini window searched for its quoted line
+
+
+def _relocate_to_quote(c, sp, s, e, eof, min_words):
+    """Find Gemini's quoted line inside the whole (often long / shifted) Gemini window, +-10s, and prepare the
+    conversation there. None = the line is not heard anywhere (caller keeps the original window)."""
+    a = max(0.0, min(s, c["start"]) - 10.0)
+    b = min(eof, max(e, c["end"]) + 10.0)
+    if b - a > QUOTE_SEARCH_S:
+        mid = (s + e) / 2
+        a, b = max(0.0, mid - QUOTE_SEARCH_S / 2), min(eof, mid + QUOTE_SEARCH_S / 2)
+    if b - a <= (e - s) + 2.0:
+        return None
+    try:
+        allw, _ = transcribe_window(sp["path"], a, b - a)
+    except CandidateRejected:
+        return None
+    length = e - s
+    hit = DG.locate_quote(allw, c["quote"], length)
+    if not hit or hit[1] < DG.QUOTE_MIN_OVERLAP:
+        return None
+    ns = max(0.0, a + hit[0] - 1.5)
+    ne = min(eof, ns + length)
+    if abs(ns - s) < 1.0:
+        return None
+    print(f"CONVERSATION moved to its quoted line: {s:.1f}-{e:.1f}s -> {ns:.1f}-{ne:.1f}s "
+          f"(quote heard {hit[1]:.0%})", flush=True)
+    pt = c.get("punch_time")
+    keep_pt = pt if pt is not None and ns < pt < ne + 1.0 else None
+    return _prepare_conversation({**c, "start": ns, "end": ne, "punch_time": keep_pt, "_relocated": True},
+                                 sp, min_words)
 
 
 def own_scene_floor(r, order, sp):
@@ -1629,12 +1678,23 @@ def build_from_find(topic, used_urls, demo):
     return None
 
 
+def request_modes_on():
+    """BiBi Dec 4 11:41: the name / link / find modes are put ASIDE (code kept, inactive). The normal automatic
+    run is the main path. Turn them back on later with repo variable RIYIO_REQUEST_MODES=1."""
+    return os.environ.get("RIYIO_REQUEST_MODES", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def _preferred_source(tried, used_urls, demo):
     """BiBi's link and/or name first (YouTube + X each). Returns a build, or None -> the normal automatic
-    YouTube run (never raises). Only tried once per run (a QC retry goes straight to the normal path)."""
+    YouTube run (never raises). Only tried once per run (a QC retry goes straight to the normal path).
+    Paused unless request_modes_on()."""
     src_url = os.environ.get("SOURCE_URL", "").strip()
     src_name = re.sub(r"\s+", " ", os.environ.get("SOURCE_NAME", "")).strip()[:80]
     if not src_url and not src_name:
+        return None
+    if not request_modes_on():
+        print("source_url / source_name are PAUSED (set repo variable RIYIO_REQUEST_MODES=1 to use them) "
+              "-> normal automatic run", flush=True)
         return None
     if "__preferred__" in tried:
         return None
@@ -1679,6 +1739,10 @@ def build_with_candidates(tried, used_urls, demo):
     # 1c) workflow_dispatch find: Gemini searches YouTube + X right now (only when no source_url / source_name)
     if not (os.environ.get("SOURCE_URL", "").strip() or os.environ.get("SOURCE_NAME", "").strip()):
         find = re.sub(r"\s+", " ", os.environ.get("FIND", "")).strip()[:100]
+        if find and not request_modes_on():
+            print("find is PAUSED (set repo variable RIYIO_REQUEST_MODES=1 to use it) -> normal automatic run",
+                  flush=True)
+            find = ""
         if find:
             try:
                 ctx = build_from_find(find, used_urls, demo)

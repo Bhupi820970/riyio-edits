@@ -18,15 +18,15 @@ on:
         type: boolean
         default: true
       source_url:
-        description: "Optional. Link of the clip to edit: a YouTube link (youtube.com/watch?v=..., youtu.be/..., Shorts) or an X post link (x.com/<account>/status/<number>). Riyio tries this clip first, and if it is not usable it looks for the same scene on the other site (YouTube or X). An X video is downloaded by the box computer and the run waits up to about 17 min for it. Whatever works from your link is used. If nothing works the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. If you type a name here instead of a link it is used as the name. Leave empty for the normal automatic run."
+        description: "PAUSED (BiBi Dec 4: name / link / find are set aside; ignored unless repo variable RIYIO_REQUEST_MODES=1, the normal automatic run is used). Optional. Link of the clip to edit: a YouTube link (youtube.com/watch?v=..., youtu.be/..., Shorts) or an X post link (x.com/<account>/status/<number>). Riyio tries this clip first, and if it is not usable it looks for the same scene on the other site (YouTube or X). An X video is downloaded by the box computer and the run waits up to about 17 min for it. Whatever works from your link is used. If nothing works the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. If you type a name here instead of a link it is used as the name. Leave empty for the normal automatic run."
         type: string
         default: ""
       source_name:
-        description: "Optional. Movie / show / game name (for example: Iron Man). Riyio looks for a real scene with this name on YouTube and on X at the same time. A YouTube scene that passes is used right away; otherwise the run waits up to about 17 min for the X video to be downloaded by the box computer. If nothing works the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. If source_url is also filled, the link is tried first, then this name. Leave empty for the normal automatic run."
+        description: "PAUSED (BiBi Dec 4: name / link / find are set aside; ignored unless repo variable RIYIO_REQUEST_MODES=1, the normal automatic run is used). Optional. Movie / show / game name (for example: Iron Man). Riyio looks for a real scene with this name on YouTube and on X at the same time. A YouTube scene that passes is used right away; otherwise the run waits up to about 17 min for the X video to be downloaded by the box computer. If nothing works the run does NOT fail: it continues with the normal automatic YouTube run and still makes a video. If source_url is also filled, the link is tried first, then this name. Leave empty for the normal automatic run."
         type: string
         default: ""
       find:
-        description: "Optional. Topic for Gemini to search RIGHT NOW on YouTube and X (for example: Iron Man fight scene). YouTube links are downloaded here; X links are downloaded by the box computer within ~3-10 min while this run waits. Only runs when you fill it. Ignored when source_url or source_name is filled."
+        description: "PAUSED (BiBi Dec 4: name / link / find are set aside; ignored unless repo variable RIYIO_REQUEST_MODES=1, the normal automatic run is used). Optional. Topic for Gemini to search RIGHT NOW on YouTube and X (for example: Iron Man fight scene). YouTube links are downloaded here; X links are downloaded by the box computer within ~3-10 min while this run waits. Only runs when you fill it. Ignored when source_url or source_name is filled."
         type: string
         default: ""
       genre:
@@ -94,6 +94,10 @@ jobs:
       - name: Run pipeline
         env:
           DEMO_ONLY: ${{ steps.mode.outputs.demo_only }}
+          # name / link / find modes: OFF unless this repo variable is 1 (BiBi Dec 4: set aside, activate later)
+          RIYIO_REQUEST_MODES: ${{ vars.RIYIO_REQUEST_MODES }}
+          # RapidAPI max source minutes (default 12); raise only after a verified longer download
+          RIYIO_RAPID_MAX_MIN: ${{ vars.RIYIO_RAPID_MAX_MIN }}
           # branch runs: no git push, no clip-state ledger writes, no clip-pool / X queue writes
           RIYIO_NO_PUSH: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
           SOURCE_URL: ${{ inputs.source_url }}

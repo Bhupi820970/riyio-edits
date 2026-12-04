@@ -105,7 +105,20 @@ def parse_duration(v) -> float:
         return float(sec)
     return 0.0
 
-MAX_SOURCE_MIN = 12   # RapidAPI plan limit (longer videos always fail with http 400)
+# RapidAPI plan limit: longer videos fail with http 400 / "duration exceeds" (seen since commit 8ff5bcd). NOT raised
+# blindly (BiBi Dec 4): the key lives only in GitHub Secrets, so it could not be re-verified from the box. Long
+# official cutscenes (RDR2 25 min, TLOU 22-59 min) come through the clip pool instead: the box / newgrokbot
+# downloader takes X videos up to 30 min, and the normal run uses those ready box-x pool clips. After ONE verified
+# longer RapidAPI download, raise this with repo variable RIYIO_RAPID_MAX_MIN (no code change needed).
+def _max_source_min() -> int:
+    try:
+        v = int(os.environ.get("RIYIO_RAPID_MAX_MIN", "") or 12)
+    except ValueError:
+        v = 12
+    return max(1, min(v, 60))
+
+
+MAX_SOURCE_MIN = _max_source_min()
 
 
 def rapid_download(url: str, out: Path, fmt: str = "1080", max_minutes: int = MAX_SOURCE_MIN) -> dict:

@@ -78,13 +78,14 @@ def test_speech_scan_skips_sung_parts(monkeypatch):
 def test_transcription_uses_source_audio_only():
     src = (ROOT / "run_v2.py").read_text()
     assert 'Path("clips/dialogue.wav")' in src and "VOICE_BAND" in src
-    assert "DG.lyric_reasons(words, ds, quote, sung, check_quote=not bad_plan)" in src
-    assert "DG.filter_words(words, dialogue_frames / FPS, ds, sung, song_meta)" in src
+    # story edit (Dec 4): every conversation window is checked for lyrics / no speech; captions filtered per line
+    assert 'DG.lyric_reasons(words, s, "", sp["sung"], check_quote=False)' in src
+    assert 'DG.filter_words(r["words"], clen, r["ds"], srcs[r["src"]]["sung"], song_meta)' in src
     assert "captions look like song lyrics" in src
 
 
 def test_gemini_prompts_ask_for_spoken_lines():
-    assert "song_vocal_spans" in GB.PROMPT and "dialogue_quote" in GB.PROMPT and "never singing" in GB.PROMPT
+    assert "song_vocal_spans" in GB.PROMPT and '"quote": "<the exact words spoken' in GB.PROMPT and "never singing" in GB.PROMPT
     assert "captions_are_lyrics" in GB.QC_PROMPT and "caption_text" in GB.QC_PROMPT
     GB.QC_PROMPT.format(facts="{}")                   # still a valid format string
 

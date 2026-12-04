@@ -99,6 +99,37 @@ def lyric_reasons(words: list[dict], window_start: float = 0.0, quote: str = "",
     return why
 
 
+MIN_SPEECH_WPS = 0.2         # under 1 word per 5s is no spoken conversation (silence / music)
+
+
+def speech_reasons(words: list[dict], window_len: float, min_words: int = 4) -> list[str]:
+    """Why a transcribed window is not spoken dialogue at all (no speech / too little speech). [] = speech."""
+    if len(words) < min_words:
+        return [f"only {len(words)} spoken word(s)"]
+    if window_len > 0 and len(words) / window_len < MIN_SPEECH_WPS:
+        return [f"almost no speech ({len(words)} words in {window_len:.0f}s)"]
+    return []
+
+
+def locate_quote(words: list[dict], quote: str, length: float) -> tuple[float, float] | None:
+    """Where in a longer transcription Gemini's quoted line really is: (start s relative to the words, overlap)
+    of the `length`-second stretch whose words cover most of the quote's content words. None = no usable quote."""
+    q = set(content(tokens(quote)))
+    if len(q) < 3 or not words:
+        return None
+    best = (words[0]["s"], 0.0)
+    for i, w in enumerate(words):
+        heard = set()
+        for x in words[i:]:
+            if x["s"] > w["s"] + length:
+                break
+            heard |= set(content(tokens(str(x.get("word", "")))))
+        ov = len(q & heard) / len(q)
+        if ov > best[1] + 1e-9:
+            best = (w["s"], ov)
+    return best
+
+
 def song_ngrams(song_meta: dict | None) -> set[tuple[str, ...]]:
     """2-gram+ phrases of the chosen song's title / lyrics (catalog 'title' and optional 'lyrics')."""
     out: set[tuple[str, ...]] = set()

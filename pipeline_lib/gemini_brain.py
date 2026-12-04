@@ -79,7 +79,8 @@ Rules:
   (a cab and a library, a bar and a street), never the same bench / room / car twice. If this clip has only one conversation return just that one with is_last=true (more clips of
   the same lead are fetched for the others). Every conversation must feature the lead talking; never pick scenes
   of other characters without the lead. Each conversation: start about 0.5 second before its first word, end right
-  after its last word; opening ones 4-25s, the last one 6-30s; all together about 28-50 seconds. Never start
+  after its last word; opening ones 4-25s, the last one 6-30s; all together about 28-50 seconds (a single real
+  conversation may be shorter, 8-30s: never pad it with another scene). Never start
   before 15.0s if the clip is longer than 60s (skip YouTube intros / "Subscribe" / "Available in 4K" cards).
 - object: only when they talk about a visible thing (a car, a watch, a gun) and it is clearly shown somewhere;
   list_items: only when a character lists things one by one (the edit cuts to the listener's reaction on each);

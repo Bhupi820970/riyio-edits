@@ -103,6 +103,7 @@ class Harness:
 
     def run(self, env):
         base = {k: "" for k in ("SOURCE_URL", "SOURCE_NAME", "FIND", "GENRE", "QUERY")}
+        base["RIYIO_REQUEST_MODES"] = "1"     # these tests exercise the (paused by default) name / link / find code
         base.update(env)
         for p in self.patches:
             p.start()

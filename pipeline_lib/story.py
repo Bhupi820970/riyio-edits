@@ -109,13 +109,33 @@ def place_core(place: str) -> set[str]:
             for w in words if w not in _NOT_PLACE}
 
 
+# A distinct spot INSIDE / NEXT TO a bigger place: "office" vs "office hallway", "hospital" vs "hospital parking"
+# are two places (two conversations); "bench" vs "train station bench" is one (the extra words only say where the
+# bench is). Plain "room" is left out on purpose: "hospital" vs "hospital room" is usually the same sitting.
+SUB_LOCATIONS = {
+    "hallway", "hall", "corridor", "parking", "lot", "garage", "carpark", "roof", "rooftop", "lobby", "reception",
+    "kitchen", "bathroom", "restroom", "toilet", "bedroom", "basement", "cellar", "attic", "stair", "stairwell",
+    "staircase", "elevator", "lift", "entrance", "doorway", "gate", "yard", "backyard", "courtyard", "garden",
+    "balcony", "porch", "terrace", "patio", "cell", "ward", "cafeteria", "canteen", "alley", "alleyway", "street",
+    "sidewalk", "car", "truck", "van", "cab", "taxi", "platform", "tunnel", "bridge", "deck", "cockpit", "closet",
+    "office", "classroom", "gym", "locker", "pool", "bar", "diner", "booth", "waiting", "morgue", "chapel",
+    "field", "beach", "forest", "wood", "river", "lake", "cave", "tent", "camp", "barn", "stable", "dock", "pier"}
+
+
 def same_place(a: dict, b: dict) -> bool:
-    """Same physical place (time of day ignored). Unknown place on either side counts as the same place: a place
-    change has to be REAL and visible in the labels, otherwise it is not a separate conversation."""
+    """Same physical place (time of day / weather ignored: "bench at sunset" == "bench, day"). Unknown place on
+    either side counts as the same place: a place change has to be REAL and visible in the labels, otherwise it
+    is not a separate conversation. A distinct sub-location on one side only ("office" vs "office hallway",
+    "hospital" vs "hospital parking") is a different place; extra words that only locate the same spot
+    ("bench" vs "train station bench") are not."""
     pa, pb = place_core(a.get("place")), place_core(b.get("place"))
     if not pa or not pb:
         return True
-    if pa == pb or pa <= pb or pb <= pa:
+    if pa == pb:
+        return True
+    if (pa ^ pb) & SUB_LOCATIONS:
+        return False
+    if pa <= pb or pb <= pa:
         return True
     return len(pa & pb) / len(pa | pb) >= 0.5
 
