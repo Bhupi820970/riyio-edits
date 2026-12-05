@@ -1905,6 +1905,184 @@
  },
  "kung fu panda": {
   "sources": {
+   "AUM0G6EmNaw": {
+    "channel": "Big Screen Laughs",
+    "shots": [
+     {
+      "e": 125.63,
+      "energy": 8.0,
+      "hash": "7884869940899150835",
+      "kind": "action",
+      "loud": 1.1,
+      "motion": 0.3,
+      "s": 123.38
+     },
+     {
+      "e": 227.38,
+      "energy": 8.0,
+      "hash": "17280153095533901240",
+      "kind": "action",
+      "loud": 3.0,
+      "motion": 1.7,
+      "s": 224.37
+     },
+     {
+      "e": 234.38,
+      "energy": 9.0,
+      "hash": "3028367193683037645",
+      "kind": "action",
+      "loud": 2.0,
+      "motion": 14.3,
+      "s": 231.62
+     },
+     {
+      "e": 251.38,
+      "energy": 10.0,
+      "hash": "14912788258064982017",
+      "kind": "hero",
+      "loud": 2.3,
+      "motion": 9.6,
+      "s": 249.5
+     },
+     {
+      "e": 259.59,
+      "energy": 10.0,
+      "hash": "7468000950906366637",
+      "kind": "action",
+      "loud": 3.6,
+      "motion": 4.8,
+      "s": 257.02
+     },
+     {
+      "e": 269.88,
+      "energy": 9.0,
+      "hash": "4331509621042708479",
+      "kind": "wide",
+      "loud": 3.2,
+      "motion": 2.4,
+      "s": 267.31
+     },
+     {
+      "e": 275.63,
+      "energy": 10.0,
+      "hash": "12261666884570578976",
+      "kind": "action",
+      "loud": 4.1,
+      "motion": 11.8,
+      "s": 274.12
+     },
+     {
+      "e": 280.13,
+      "energy": 10.0,
+      "hash": "17578312080068908637",
+      "kind": "action",
+      "loud": 6.6,
+      "motion": 17.7,
+      "s": 279.62
+     },
+     {
+      "e": 284.94,
+      "energy": 10.0,
+      "hash": "3760570607470579471",
+      "kind": "hero",
+      "loud": 4.2,
+      "motion": 4.9,
+      "s": 282.37
+     },
+     {
+      "e": 332.88,
+      "energy": 10.0,
+      "hash": "7524720269599258941",
+      "kind": "action",
+      "loud": 0.5,
+      "motion": 7.4,
+      "s": 330.87
+     },
+     {
+      "e": 366.63,
+      "energy": 10.0,
+      "hash": "17864426704153296763",
+      "kind": "action",
+      "loud": 5.8,
+      "motion": 2.4,
+      "s": 366.37
+     },
+     {
+      "e": 375.38,
+      "energy": 10.0,
+      "hash": "2302451846707342991",
+      "kind": "action",
+      "loud": 6.3,
+      "motion": 16.8,
+      "s": 373.87
+     },
+     {
+      "e": 381.63,
+      "energy": 10.0,
+      "hash": "8301034013806509883",
+      "kind": "action",
+      "loud": 10.0,
+      "motion": 20.0,
+      "s": 379.37
+     },
+     {
+      "e": 388.13,
+      "energy": 10.0,
+      "hash": "15624110213039511027",
+      "kind": "hero",
+      "loud": 0.5,
+      "motion": 8.8,
+      "s": 386.87
+     },
+     {
+      "e": 421.88,
+      "energy": 8.0,
+      "hash": "11119499992612925182",
+      "kind": "hero",
+      "loud": 0.4,
+      "motion": 3.1,
+      "s": 419.87
+     }
+    ],
+    "title": "Shifu Trains Po With Chopsticks and Dumplings (full scene) | Kung Fu Panda",
+    "updated": 1796447752,
+    "url": "https://youtu.be/AUM0G6EmNaw"
+   },
+   "B-KrktB83c8": {
+    "channel": "TheUnusualShenFan",
+    "shots": [
+     {
+      "e": 174.88,
+      "energy": 0.0,
+      "hash": "7567460285283118369",
+      "kind": "",
+      "loud": 7.8,
+      "motion": 26.7,
+      "s": 174.62
+     },
+     {
+      "e": 254.37,
+      "energy": 7.0,
+      "hash": "3901918751649320827",
+      "kind": "hero",
+      "loud": 3.0,
+      "motion": 1.4,
+      "s": 251.87
+     },
+     {
+      "e": 256.88,
+      "energy": 7.0,
+      "hash": "3906351965352652603",
+      "kind": "close",
+      "loud": 0.6,
+      "motion": 1.1,
+      "s": 254.37
+     }
+    ],
+    "title": "Kung Fu Panda - Shifu vs Tai Lung | 4K",
+    "updated": 1796447752,
+    "url": "https://youtu.be/B-KrktB83c8"
+   },
    "IYvXg3bzN24": {
     "channel": "Damon's Clips",
     "shots": [
@@ -2181,6 +2359,149 @@
     "title": "Kung Fu Panda 3 Po Meets Oogway in the Spirit Realm",
     "updated": 1796207937,
     "url": "https://youtu.be/grCMf7M7M5w"
+   },
+   "sY-44LdbMKU": {
+    "channel": "MSK Movie Clips",
+    "shots": [
+     {
+      "e": 8.25,
+      "energy": 8.0,
+      "hash": "1809414036757728969",
+      "kind": "wide",
+      "loud": 0.6,
+      "motion": 6.3,
+      "s": 5.68
+     },
+     {
+      "e": 165.12,
+      "energy": 9.0,
+      "hash": "17280153078354032056",
+      "kind": "action",
+      "loud": 3.3,
+      "motion": 1.5,
+      "s": 162.12
+     },
+     {
+      "e": 174.88,
+      "energy": 9.0,
+      "hash": "6564054348633713581",
+      "kind": "action",
+      "loud": 2.7,
+      "motion": 11.0,
+      "s": 172.12
+     },
+     {
+      "e": 187.38,
+      "energy": 9.0,
+      "hash": "17542418523053746823",
+      "kind": "action",
+      "loud": 2.8,
+      "motion": 3.1,
+      "s": 185.37
+     },
+     {
+      "e": 197.34,
+      "energy": 10.0,
+      "hash": "7470217282813012653",
+      "kind": "action",
+      "loud": 3.0,
+      "motion": 4.7,
+      "s": 194.77
+     },
+     {
+      "e": 205.06,
+      "energy": 8.0,
+      "hash": "11321096242991202303",
+      "kind": "wide",
+      "loud": 3.2,
+      "motion": 3.9,
+      "s": 202.48
+     },
+     {
+      "e": 217.13,
+      "energy": 10.0,
+      "hash": "14757395327695506636",
+      "kind": "action",
+      "loud": 10.0,
+      "motion": 16.3,
+      "s": 215.12
+     },
+     {
+      "e": 222.75,
+      "energy": 10.0,
+      "hash": "3760570607470579215",
+      "kind": "hero",
+      "loud": 4.7,
+      "motion": 5.1,
+      "s": 220.12
+     },
+     {
+      "e": 255.13,
+      "energy": 10.0,
+      "hash": "17072298455146624730",
+      "kind": "action",
+      "loud": 3.0,
+      "motion": 2.1,
+      "s": 254.37
+     },
+     {
+      "e": 281.13,
+      "energy": 10.0,
+      "hash": "10326711920536010111",
+      "kind": "action",
+      "loud": 2.3,
+      "motion": 3.5,
+      "s": 280.87
+     },
+     {
+      "e": 303.88,
+      "energy": 10.0,
+      "hash": "2967640626471622471",
+      "kind": "action",
+      "loud": 4.6,
+      "motion": 6.0,
+      "s": 303.62
+     },
+     {
+      "e": 316.13,
+      "energy": 10.0,
+      "hash": "11041759726650977971",
+      "kind": "hero",
+      "loud": 4.5,
+      "motion": 1.5,
+      "s": 313.62
+     },
+     {
+      "e": 316.88,
+      "energy": 0.0,
+      "hash": "16590907766524476276",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 23.2,
+      "s": 316.37
+     },
+     {
+      "e": 319.38,
+      "energy": 0.0,
+      "hash": "3689066559038177063",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 19.3,
+      "s": 317.12
+     },
+     {
+      "e": 321.63,
+      "energy": 10.0,
+      "hash": "15340638170276380431",
+      "kind": "hero",
+      "loud": 2.3,
+      "motion": 18.4,
+      "s": 320.12
+     }
+    ],
+    "title": "Kung Fu Panda (2008) Scene : Po's Training",
+    "updated": 1796447752,
+    "url": "https://youtu.be/sY-44LdbMKU"
    }
   },
   "title": "Kung Fu Panda"

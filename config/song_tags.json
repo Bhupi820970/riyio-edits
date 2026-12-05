@@ -1645,7 +1645,9 @@
   "mood": "hype",
   "bpm": 152.0,
   "rms": 0.3001,
-  "drop_s": 132.86
+  "drop_s": 132.86,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "hype_15.mp3": {
   "mood": "hype",
