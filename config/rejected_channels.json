@@ -70,6 +70,13 @@
       "example": "THE WOLF OF WALL STREET (2013) | |Sell Me the Pen\" | Recruiting his Friends Scene 4K UHD",
       "last": "2026-11-23"
     },
+    "critic picks": {
+      "count": 1,
+      "channel": "Critic Picks",
+      "reason": "pre-screen: A channel logo/watermark is present in the lower left corner of each frame.",
+      "example": "\"My Name Is Maximus\" Iconic Scene | Gladiator",
+      "last": "2026-12-05"
+    },
     "cyberpunk 2077": {
       "count": 1,
       "channel": "Cyberpunk 2077",
@@ -112,6 +119,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "formula 1": {
+      "count": 1,
+      "channel": "FORMULA 1",
+      "reason": "pre-screen: The frames contain channel logos (F2 Formula 2 Championship in the top right), burned-in subtitles or text graphics (such as 'WOW! WOOOO!' and driver info boxes), and the overall video sho",
+      "example": "Formula 2's Top Overtakes Of 2024!",
+      "last": "2026-12-05"
+    },
     "gameclips": {
       "channel": "GameClips",
       "reason": "Channel watermark 'GameClips' and burned-in subtitles",
@@ -147,6 +161,13 @@
       "example": "Homelander Can't Escape | THE BOYS | Radioactive Scene (4K)",
       "last": "2026-11-26"
     },
+    "jubitips": {
+      "count": 1,
+      "channel": "Jubitips",
+      "reason": "pre-screen: Frames 1, 3, and 5 contain a 'Jubitips' logo in the top right corner. Frame 2 contains burned-in subtitles at the bottom.",
+      "example": "Daemon bends the knee to Rhaenyra Full Scene HD Version | House of the Dragon S02E08",
+      "last": "2026-12-05"
+    },
     "legitx": {
       "count": 1,
       "channel": "LegitX",
@@ -160,6 +181,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "moonkeyae": {
+      "count": 1,
+      "channel": "moonkeyae",
+      "reason": "Gemini Pass 1 rejected: The clip is a fan edit / compilation of scenes set to music.",
+      "example": "HOMELANDER | SCENE PACK 35 CLIPS TOPAZED | FACE TRACKED | 4K 60FPS DONWLOAD! |",
+      "last": "2026-12-05"
     },
     "movie clips kingdom": {
       "count": 1,
@@ -224,6 +252,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "peacock": {
+      "count": 1,
+      "channel": "Peacock",
+      "reason": "Gemini Pass 1 rejected: Compilation video with burned-in text overlays and episode titles.",
+      "example": "Suits | 10 Minutes of Harvey Specter Closing Deals",
+      "last": "2026-12-05"
+    },
     "playvade": {
       "count": 1,
       "channel": "PLAYVADE",
@@ -244,6 +279,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "scenes through time": {
+      "count": 1,
+      "channel": "Scenes Through Time",
+      "reason": "pre-screen: Logo 'PICTURE BOX FILMS' visible in top right corner of all frames.",
+      "example": "Maximus Reveals His True Identity | Gladiator (2000) | Scenes Through Time",
+      "last": "2026-12-05"
     },
     "sci-fi scene packs": {
       "count": 1,

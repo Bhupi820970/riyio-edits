@@ -569,7 +569,9 @@
   "mood": "dark",
   "bpm": 92.3,
   "rms": 0.0603,
-  "drop_s": 178.24
+  "drop_s": 178.24,
+  "ringtone": false,
+  "ringtone_score": 0.067
  },
  "dark_33.mp3": {
   "mood": "dark",
@@ -779,7 +781,9 @@
   "mood": "dark",
   "bpm": 92.3,
   "rms": 0.1403,
-  "drop_s": 197.81
+  "drop_s": 197.81,
+  "ringtone": false,
+  "ringtone_score": 0.05
  },
  "dark_64.mp3": {
   "mood": "dark",
