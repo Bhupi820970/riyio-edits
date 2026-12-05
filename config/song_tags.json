@@ -137,7 +137,9 @@
   "mood": "aggressive",
   "bpm": 129.2,
   "rms": 0.3188,
-  "drop_s": 53.82
+  "drop_s": 53.82,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "aggressive_30.mp3": {
   "mood": "aggressive",
@@ -1241,7 +1243,9 @@
   "mood": "epic",
   "bpm": 136.0,
   "rms": 0.1349,
-  "drop_s": 112.34
+  "drop_s": 112.34,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "epic_14.mp3": {
   "mood": "epic",
@@ -1295,7 +1299,9 @@
   "mood": "epic",
   "bpm": 117.5,
   "rms": 0.2372,
-  "drop_s": 123.07
+  "drop_s": 123.07,
+  "ringtone": false,
+  "ringtone_score": 0.05
  },
  "epic_22.mp3": {
   "mood": "epic",

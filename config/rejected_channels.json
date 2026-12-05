@@ -7,12 +7,26 @@
       "example": "$UICIDEBOY$&XXXTENTACION // Naruto vs Pain [Remaster 4k 60fps]",
       "last": "2026-12-04"
     },
+    "asparagas tv": {
+      "count": 1,
+      "channel": "Asparagas Tv",
+      "reason": "pre-screen: Frames 2, 3, 4, and 5 contain burned-in subtitles (captions).",
+      "example": "Joker(2019) - Murray Franklin Show (Türkçe Altyazılı)",
+      "last": "2026-12-05"
+    },
     "astar djehuty se hotep": {
       "count": 1,
       "channel": "aSTAR Djehuty Se Hotep",
       "reason": "pre-screen: There is a channel watermark/logo (HaSanMDD) present in the bottom-left corner of all frames.",
       "example": "The Lion King 1994   Remember Who You Are Full Scene 4k kok1",
       "last": "2026-11-26"
+    },
+    "astrotay": {
+      "count": 1,
+      "channel": "Astrotay",
+      "reason": "pre-screen: The frames contain burned-in subtitles at the bottom.",
+      "example": "(Audio) Oppenheimer meets Truman",
+      "last": "2026-12-05"
     },
     "bbc": {
       "channel": "BBC",
@@ -147,6 +161,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "movie clips kingdom": {
+      "count": 1,
+      "channel": "Movie Clips Kingdom",
+      "reason": "pre-screen: A small channel logo/watermark is present in the bottom-left corner of all frames.",
+      "example": "Joker, (2019) - Live with Murray Franklin. movieclipskingdom.",
+      "last": "2026-12-05"
+    },
     "movieclips": {
       "channel": "Movieclips",
       "reason": "Channel logo/watermark visible (RT Movieclips)",
@@ -245,6 +266,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "spectralguise": {
+      "count": 1,
+      "channel": "SpectralGuise",
+      "reason": "pre-screen: The frames contain the BBC logo in the top left corner and burned-in subtitle/text overlays at the bottom left ('SpectralGuise').",
+      "example": "Tommy Shelby's final speech | Peaky Blinders Ending | Season 6 Episode 6",
+      "last": "2026-12-05"
+    },
     "straight up facts": {
       "count": 1,
       "channel": "Straight Up Facts",
@@ -272,6 +300,13 @@
       "reason": "Gemini Pass 1 rejected: The video is a movie trailer containing burned-in text overlays, OTT branding, and music throughout, violating the clean edit and spoken-dialogue requirements.",
       "example": "SPIDER-MAN INTO THE SPIDER VERSE ''Leap Of Faith'' Movie Clip (4K ULTRA HD) 2018 trailer",
       "last": "2026-11-29"
+    },
+    "very important person": {
+      "count": 1,
+      "channel": "VERY IMPORTANT PERSON",
+      "reason": "Gemini Pass 1 rejected: The video is a fan edit / compilation clip pack without dialogue.",
+      "example": "HOMELANDER 4K SCENE PACK WITH CC | BY VERY IMPORTANT PERSON",
+      "last": "2026-12-05"
     },
     "wave clips": {
       "count": 1,
