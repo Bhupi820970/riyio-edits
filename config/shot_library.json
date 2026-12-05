@@ -4427,5 +4427,160 @@
    }
   },
   "title": "The Hunger Games: Mockingjay - Part 1"
+ },
+ "the wolf of wall street": {
+  "sources": {
+   "Ee8UQhRPeeg": {
+    "channel": "Commerce Unboxed",
+    "shots": [
+     {
+      "e": 53.46,
+      "energy": 7.0,
+      "hash": "2026355258156343040",
+      "kind": "wide",
+      "loud": 0.4,
+      "motion": 2.1,
+      "s": 50.94
+     },
+     {
+      "e": 105.38,
+      "energy": 9.0,
+      "hash": "14612080485651196672",
+      "kind": "hero",
+      "loud": 5.0,
+      "motion": 9.3,
+      "s": 103.04
+     }
+    ],
+    "title": "Final Scene (Sell Me This Pen) | The Wolf of Wall Street (2013)",
+    "updated": 1796466618,
+    "url": "https://youtu.be/Ee8UQhRPeeg"
+   },
+   "iawLbvCyGKw": {
+    "channel": "Part Time Trader",
+    "shots": [
+     {
+      "e": 8.13,
+      "energy": 8.0,
+      "hash": "16398692335519107891",
+      "kind": "hero",
+      "loud": 0.8,
+      "motion": 10.6,
+      "s": 5.37
+     },
+     {
+      "e": 24.25,
+      "energy": 7.0,
+      "hash": "16648059057323941262",
+      "kind": "close",
+      "loud": 0.3,
+      "motion": 17.2,
+      "s": 22.12
+     },
+     {
+      "e": 35.13,
+      "energy": 8.0,
+      "hash": "10037269763876873675",
+      "kind": "hero",
+      "loud": 0.9,
+      "motion": 9.6,
+      "s": 32.12
+     },
+     {
+      "e": 49.85,
+      "energy": 9.0,
+      "hash": "14620644086196561962",
+      "kind": "action",
+      "loud": 2.7,
+      "motion": 5.7,
+      "s": 47.37
+     },
+     {
+      "e": 57.27,
+      "energy": 8.0,
+      "hash": "16909528512879911018",
+      "kind": "hero",
+      "loud": 1.1,
+      "motion": 8.7,
+      "s": 54.8
+     },
+     {
+      "e": 101.88,
+      "energy": 8.0,
+      "hash": "11141178603577617717",
+      "kind": "close",
+      "loud": 1.6,
+      "motion": 1.1,
+      "s": 99.13
+     },
+     {
+      "e": 144.54,
+      "energy": 8.0,
+      "hash": "5488810607627800017",
+      "kind": "close",
+      "loud": 2.9,
+      "motion": 11.0,
+      "s": 141.98
+     }
+    ],
+    "title": "SELL ME THIS PEN | WOLF OF WALL STREET",
+    "updated": 1796466618,
+    "url": "https://youtu.be/iawLbvCyGKw"
+   },
+   "icMm7sRUl1A": {
+    "channel": "ShortClips&Scenes",
+    "shots": [
+     {
+      "e": 7.38,
+      "energy": 5.0,
+      "hash": "1594168561869477479",
+      "kind": "hero",
+      "loud": 1.4,
+      "motion": 2.8,
+      "s": 4.87
+     },
+     {
+      "e": 13.12,
+      "energy": 5.0,
+      "hash": "1591775483368267127",
+      "kind": "hero",
+      "loud": 4.8,
+      "motion": 5.5,
+      "s": 10.87
+     },
+     {
+      "e": 28.88,
+      "energy": 6.0,
+      "hash": "799981957357964043",
+      "kind": "action",
+      "loud": 0.5,
+      "motion": 2.4,
+      "s": 26.12
+     },
+     {
+      "e": 38.63,
+      "energy": 5.0,
+      "hash": "799981837098879755",
+      "kind": "hero",
+      "loud": 0.8,
+      "motion": 3.4,
+      "s": 37.87
+     },
+     {
+      "e": 52.38,
+      "energy": 6.0,
+      "hash": "1952903341705726731",
+      "kind": "action",
+      "loud": 2.5,
+      "motion": 0.9,
+      "s": 49.87
+     }
+    ],
+    "title": "Wolf of Wall Street-Max's Funniest Scene with Jordan Belfort-Leonardo DiCaprio and Rob Reiner",
+    "updated": 1796466618,
+    "url": "https://youtu.be/icMm7sRUl1A"
+   }
+  },
+  "title": "The Wolf of Wall Street"
  }
 }

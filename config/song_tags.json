@@ -1239,7 +1239,9 @@
   "mood": "epic",
   "bpm": 120.2,
   "rms": 0.0366,
-  "drop_s": 92.88
+  "drop_s": 92.88,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "epic_12.mp3": {
   "mood": "epic",
@@ -1289,7 +1291,9 @@
   "mood": "epic",
   "bpm": 136.0,
   "rms": 0.0911,
-  "drop_s": 230.74
+  "drop_s": 230.74,
+  "ringtone": false,
+  "ringtone_score": 0.117
  },
  "epic_2.mp3": {
   "mood": "epic",
@@ -1729,7 +1733,9 @@
   "mood": "hype",
   "bpm": 129.2,
   "rms": 0.3191,
-  "drop_s": 104.79
+  "drop_s": 104.79,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "hype_25.mp3": {
   "mood": "hype",
