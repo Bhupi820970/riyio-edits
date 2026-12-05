@@ -275,10 +275,11 @@
    "state": "reserved"
   },
   "yt:HmdpjkM3onk": {
-   "at": "2026-12-05T09:06:51+00:00",
+   "at": "2026-12-05T09:30:19+00:00",
    "owner": "47498308967-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "47498308967-1"
   },
   "yt:IXQ2xIasHIE": {
    "at": "2026-11-29T14:09:40+00:00",
@@ -904,10 +905,11 @@
    "state": "reserved"
   },
   "yt:mtGvNfvR3UY": {
-   "at": "2026-12-05T08:53:16+00:00",
+   "at": "2026-12-05T09:30:19+00:00",
    "owner": "47498308967-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "47498308967-1"
   },
   "yt:n8NZ6sulObQ": {
    "at": "2026-11-29T19:44:19+00:00",
