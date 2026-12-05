@@ -15,7 +15,9 @@
   "mood": "aggressive",
   "bpm": 117.5,
   "rms": 0.4517,
-  "drop_s": 161.59
+  "drop_s": 161.59,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "aggressive_12.mp3": {
   "mood": "aggressive",
@@ -41,7 +43,9 @@
   "mood": "aggressive",
   "bpm": 99.4,
   "rms": 0.6586,
-  "drop_s": 86.89
+  "drop_s": 86.89,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "aggressive_16.mp3": {
   "mood": "aggressive",
@@ -655,13 +659,17 @@
   "mood": "dark",
   "bpm": 117.5,
   "rms": 0.2115,
-  "drop_s": 136.32
+  "drop_s": 136.32,
+  "ringtone": true,
+  "ringtone_score": 0.167
  },
  "dark_47.mp3": {
   "mood": "dark",
   "bpm": 123.0,
   "rms": 0.1936,
-  "drop_s": 127.38
+  "drop_s": 127.38,
+  "ringtone": true,
+  "ringtone_score": 0.2
  },
  "dark_48.mp3": {
   "mood": "dark",
@@ -1307,7 +1315,9 @@
   "mood": "epic",
   "bpm": 112.3,
   "rms": 0.2243,
-  "drop_s": 116.89
+  "drop_s": 116.89,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "epic_23.mp3": {
   "mood": "epic",
