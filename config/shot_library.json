@@ -2248,6 +2248,103 @@
     "updated": 1795924913,
     "url": "https://youtu.be/4FDXYscS6OY"
    },
+   "MyQtlrwVMY4": {
+    "channel": "TNT",
+    "shots": [
+     {
+      "e": 4.13,
+      "energy": 8.0,
+      "hash": "3544742158510086187",
+      "kind": "close",
+      "loud": 0.2,
+      "motion": 0.4,
+      "s": 3.12
+     },
+     {
+      "e": 36.5,
+      "energy": 9.0,
+      "hash": "2596915713488070471",
+      "kind": "close",
+      "loud": 0.1,
+      "motion": 2.2,
+      "s": 34.12
+     },
+     {
+      "e": 105.88,
+      "energy": 7.0,
+      "hash": "4194665807303891567",
+      "kind": "close",
+      "loud": 0.1,
+      "motion": 10.3,
+      "s": 103.44
+     },
+     {
+      "e": 141.71,
+      "energy": 10.0,
+      "hash": "1645159153865725635",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 1.7,
+      "s": 139.12
+     },
+     {
+      "e": 253.63,
+      "energy": 0.0,
+      "hash": "5846073965777572982",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 18.9,
+      "s": 252.37
+     },
+     {
+      "e": 258.13,
+      "energy": 10.0,
+      "hash": "2169095036286135739",
+      "kind": "close",
+      "loud": 10.0,
+      "motion": 2.3,
+      "s": 256.62
+     }
+    ],
+    "title": "Arthur Fleck (Joaquin Phoenix) on the Murray Franklin Show: Interview Scene | Joker | TNT",
+    "updated": 1796533511,
+    "url": "https://youtu.be/MyQtlrwVMY4"
+   },
+   "dlue-wk9lXo": {
+    "channel": "FilmClipz4U",
+    "shots": [
+     {
+      "e": 117.62,
+      "energy": 10.0,
+      "hash": "1099752777901117259",
+      "kind": "wide",
+      "loud": 0.2,
+      "motion": 0.6,
+      "s": 115.12
+     },
+     {
+      "e": 130.13,
+      "energy": 8.0,
+      "hash": "5163262279567251359",
+      "kind": "wide",
+      "loud": 1.1,
+      "motion": 3.6,
+      "s": 127.63
+     },
+     {
+      "e": 201.63,
+      "energy": 9.0,
+      "hash": "7596839667105095953",
+      "kind": "close",
+      "loud": 0.5,
+      "motion": 4.3,
+      "s": 198.94
+     }
+    ],
+    "title": "Joker Kills Murray On Live TV Show [Joker / 2019] - Movie Clip HD",
+    "updated": 1796533511,
+    "url": "https://youtu.be/dlue-wk9lXo"
+   },
    "fMSPMk5GDXU": {
     "channel": "ReallyReallyBad",
     "shots": [
@@ -2371,6 +2468,77 @@
     "title": "Joker - Stand up Comedy scene.",
     "updated": 1795924913,
     "url": "https://youtu.be/tUf6JanYSws"
+   },
+   "uwGGjpcqW-s": {
+    "channel": "GrabYourPopcornTv",
+    "shots": [
+     {
+      "e": 5.5,
+      "energy": 5.0,
+      "hash": "2264515826308568927",
+      "kind": "wide",
+      "loud": 0.0,
+      "motion": 0.2,
+      "s": 3.12
+     },
+     {
+      "e": 21.08,
+      "energy": 6.0,
+      "hash": "4299153878348444563",
+      "kind": "reaction",
+      "loud": 0.7,
+      "motion": 3.8,
+      "s": 18.49
+     },
+     {
+      "e": 26.26,
+      "energy": 6.0,
+      "hash": "8752863118529632667",
+      "kind": "action",
+      "loud": 0.0,
+      "motion": 5.1,
+      "s": 23.67
+     },
+     {
+      "e": 34.04,
+      "energy": 6.0,
+      "hash": "16929788480994027299",
+      "kind": "medium",
+      "loud": 0.5,
+      "motion": 1.9,
+      "s": 31.45
+     },
+     {
+      "e": 48.63,
+      "energy": 7.0,
+      "hash": "15887357512005081883",
+      "kind": "reaction",
+      "loud": 10.0,
+      "motion": 6.8,
+      "s": 45.62
+     },
+     {
+      "e": 52.82,
+      "energy": 6.0,
+      "hash": "4281589895905367879",
+      "kind": "wide",
+      "loud": 2.1,
+      "motion": 1.9,
+      "s": 50.37
+     },
+     {
+      "e": 62.62,
+      "energy": 7.0,
+      "hash": "14870391232732486910",
+      "kind": "close",
+      "loud": 2.4,
+      "motion": 1.3,
+      "s": 60.17
+     }
+    ],
+    "title": "Murray makes fun of Arthur (Joker) scene | Joker (2019) Clips",
+    "updated": 1796533511,
+    "url": "https://youtu.be/uwGGjpcqW-s"
    }
   },
   "title": "Joker"
