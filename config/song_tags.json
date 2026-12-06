@@ -211,7 +211,9 @@
   "mood": "aggressive",
   "bpm": 117.5,
   "rms": 0.5785,
-  "drop_s": 71.1
+  "drop_s": 71.1,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "aggressive_40.mp3": {
   "mood": "aggressive",
@@ -699,7 +701,9 @@
   "mood": "dark",
   "bpm": 129.2,
   "rms": 0.2761,
-  "drop_s": 157.85
+  "drop_s": 157.85,
+  "ringtone": false,
+  "ringtone_score": 0.05
  },
  "dark_50.mp3": {
   "mood": "dark",

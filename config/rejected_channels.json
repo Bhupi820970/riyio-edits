@@ -1,5 +1,12 @@
 {
   "channels": {
+    "ani words": {
+      "count": 1,
+      "channel": "Ani Words",
+      "reason": "pre-screen: All frames contain a channel logo in the top left corner ('ANI WORDS') and burned-in subtitles at the bottom.",
+      "example": "Rengoku's words || Demon Slayer ||",
+      "last": "2026-12-06"
+    },
     "arthas 氏より育ち": {
       "count": 1,
       "channel": "Arthas 氏より育ち",
@@ -41,6 +48,13 @@
       "reason": "pre-screen: The frames contain a 'Binge Society' channel logo in the top left corner and copyright text burned-in at the bottom.",
       "example": "Gladiator (2000): My Name Is Maximus Scene",
       "last": "2026-11-23"
+    },
+    "boxoffice animation ☆ die besten filme auf deutsch": {
+      "count": 1,
+      "channel": "Boxoffice Animation ☆ Die Besten Filme auf Deutsch",
+      "reason": "pre-screen: A red logo box with the letter 'B' is present in the top-left corner of all frames.",
+      "example": "Tai Lung gegen Meister Shifu | Kung Fu Panda | German Deutsch Clip 🔥 4K",
+      "last": "2026-12-06"
     },
     "boxoffice animation ☆ movie scenes": {
       "count": 1,
@@ -119,6 +133,13 @@
       "example": "FC BARCELONA 6-1 PSG | Match highlights",
       "last": "2026-11-23"
     },
+    "filmclipz4u": {
+      "count": 1,
+      "channel": "FilmClipz4U",
+      "reason": "Gemini Pass 1 rejected: Burned-in subtitles are visible in the video clip.",
+      "example": "\"That F*cking Nobody Is John Wick\" [John Wick / 2014] - Movie Clip HD",
+      "last": "2026-12-06"
+    },
     "filmorium": {
       "count": 1,
       "channel": "FILMORIUM",
@@ -161,6 +182,13 @@
       "example": "Vecna Stranger Things Season 5 Scene Pack (pt3)",
       "last": "2026-11-30"
     },
+    "jez": {
+      "count": 1,
+      "channel": "jez",
+      "reason": "Gemini Pass 1 rejected: Fan edit with static image frame and audio overlay.",
+      "example": "People keep asking if I'm back...yeah, I'm thinkin' I'm back | Hensonn - Flare (slowed)",
+      "last": "2026-12-06"
+    },
     "joblo movie clips": {
       "count": 1,
       "channel": "JoBlo Movie Clips",
@@ -181,6 +209,13 @@
       "reason": "pre-screen: Frames 1, 3, and 5 contain a 'Jubitips' logo in the top right corner. Frame 2 contains burned-in subtitles at the bottom.",
       "example": "Daemon bends the knee to Rhaenyra Full Scene HD Version | House of the Dragon S02E08",
       "last": "2026-12-05"
+    },
+    "le stelpoul": {
+      "count": 1,
+      "channel": "Le Stelpoul",
+      "reason": "pre-screen: The frames contain burned-in subtitles at the bottom.",
+      "example": "Game of Thrones S06E10 Arya kills Walder Frey | HD",
+      "last": "2026-12-06"
     },
     "legitx": {
       "count": 1,
@@ -371,6 +406,13 @@
       "example": "SPIDER-MAN INTO THE SPIDER VERSE ''Leap Of Faith'' Movie Clip (4K ULTRA HD) 2018 trailer",
       "last": "2026-11-29"
     },
+    "ussen": {
+      "count": 1,
+      "channel": "Ussen",
+      "reason": "pre-screen: The frames contain burned-in subtitles and added text overlays characteristic of a fan edit.",
+      "example": "Rengoku Last Words!  | Demon Slayer",
+      "last": "2026-12-06"
+    },
     "vanbur": {
       "count": 1,
       "channel": "vanbur",
@@ -391,6 +433,13 @@
       "reason": "Gemini Pass 1 rejected: Video contains screen recording UI controls overlay and is a fan edit montage.",
       "example": "Stranger Things 5 Episode 4 Endings Scene",
       "last": "2026-11-29"
+    },
+    "words we carry": {
+      "count": 1,
+      "channel": "Words We Carry",
+      "reason": "pre-screen: The frames contain burned-in subtitles.",
+      "example": "Set Your Heart Ablaze - Rengoku's Last Words | Demon Slayer",
+      "last": "2026-12-06"
     }
   }
 }
