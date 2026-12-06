@@ -467,7 +467,9 @@
   "mood": "dark",
   "bpm": 89.1,
   "rms": 0.2449,
-  "drop_s": 68.08
+  "drop_s": 68.08,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "dark_18.mp3": {
   "mood": "dark",
@@ -479,7 +481,9 @@
   "mood": "dark",
   "bpm": 107.7,
   "rms": 0.2068,
-  "drop_s": 376.19
+  "drop_s": 376.19,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "dark_2.mp3": {
   "mood": "dark",
@@ -507,7 +511,9 @@
   "mood": "dark",
   "bpm": 123.0,
   "rms": 0.1134,
-  "drop_s": 73.61
+  "drop_s": 73.61,
+  "ringtone": false,
+  "ringtone_score": 0.067
  },
  "dark_23.mp3": {
   "mood": "dark",
@@ -789,7 +795,9 @@
   "mood": "dark",
   "bpm": 143.6,
   "rms": 0.2906,
-  "drop_s": 195.56
+  "drop_s": 195.56,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "dark_63.mp3": {
   "mood": "dark",

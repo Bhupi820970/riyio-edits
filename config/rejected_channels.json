@@ -273,6 +273,13 @@
       "example": "Shifu vs Tai Lung fight scene - Kung fu Panda 🐆🐼",
       "last": "2026-12-02"
     },
+    "mr strange": {
+      "count": 1,
+      "channel": "Mr Strange",
+      "reason": "pre-screen: The last frame contains YouTube end screen overlays with text ('MR STRANGE', 'Random Video', 'Latest Video', 'SUBSCRIBE!').",
+      "example": "Vecna Killing Max Mayfied Scene Stranger Things Season 4 Episode 9 HD",
+      "last": "2026-12-06"
+    },
     "noaue": {
       "count": 1,
       "channel": "Noaue",
@@ -328,6 +335,13 @@
       "reason": "pre-screen: There is a yellow flower-like channel logo watermark in the bottom-left corner of the frames.",
       "example": "\"My Name Is Maximus Decimus Meridius\" (Legendary Vengeance Scene) | Gladiator",
       "last": "2026-12-04"
+    },
+    "rabynogameclips": {
+      "count": 1,
+      "channel": "RABYNOGAMECLIPS",
+      "reason": "pre-screen: The last frame contains a YouTube channel overlay/banner with text ('CLIPS', 'SUBSCRIBE', 'MOVIE SERIES MORE MORE') and graphics.",
+      "example": "Puss in Boots: The Last Wish – Death Scene 2 💀 | The Wolf 4k 120fps",
+      "last": "2026-12-06"
     },
     "rotten tomatoes tv": {
       "channel": "Rotten Tomatoes TV",
