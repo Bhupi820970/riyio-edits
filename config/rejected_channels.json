@@ -84,12 +84,26 @@
       "example": "Cyberpunk 2077 — Official Trailer — Johnny Silverhand",
       "last": "2026-12-01"
     },
+    "dadunleh oltv": {
+      "count": 1,
+      "channel": "DaDunLeh olTV",
+      "reason": "pre-screen: The first frame contains a channel logo and name ('DaDunBen' with a TV icon) overlaid on the video.",
+      "example": "Kung Fu Panda ( 2008 ) == Peach...Tree ==",
+      "last": "2026-12-06"
+    },
     "dream time": {
       "count": 1,
       "channel": "DREAM TIME ",
       "reason": "Gemini Pass 1 rejected: Spoken dialogue is Japanese rather than English dub, and the video is a stylized fan edit compilation with burned-in title text effects.",
       "example": "Solo leveling All Arise scene || Season 1 & 2",
       "last": "2026-12-04"
+    },
+    "e-clips": {
+      "count": 1,
+      "channel": "E-CLIPS",
+      "reason": "pre-screen: The top-left corner of all frames contains a BBC channel network logo.",
+      "example": "Tommy's speech to the masses || Peaky Blinders season 6 episode 2",
+      "last": "2026-12-06"
     },
     "eliblack": {
       "count": 1,
@@ -259,6 +273,13 @@
       "example": "Suits | 10 Minutes of Harvey Specter Closing Deals",
       "last": "2026-12-05"
     },
+    "peaky blinders": {
+      "count": 1,
+      "channel": "Peaky Blinders",
+      "reason": "pre-screen: The BBC logo is present in the top left corner and the Peaky Blinders watermark is present in the top right corner across all frames.",
+      "example": "Thomas Shelby's Very First Scene | Peaky Blinders",
+      "last": "2026-12-06"
+    },
     "playvade": {
       "count": 1,
       "channel": "PLAYVADE",
@@ -301,6 +322,13 @@
       "example": "Best of Professor and Tokyo  | Lisbon's not dead | Money Heist | La Casa De Papel",
       "last": "2026-11-23"
     },
+    "sky sports retro": {
+      "count": 2,
+      "channel": "Sky Sports Retro",
+      "reason": "pre-screen: The frames contain network logos ('Sky Sports Retro'), live score overlays, and score/match status graphics ('Stoke 2-2 Bolton FULL TIME').",
+      "example": "Manchester City 3-2 QPR - As it happened on Soccer Saturday",
+      "last": "2026-12-06"
+    },
     "solo adventures gaming": {
       "channel": "Solo  Adventures Gaming",
       "reason": "Burned-in subtitles and channel watermark",
@@ -342,6 +370,13 @@
       "reason": "Gemini Pass 1 rejected: The video is a movie trailer containing burned-in text overlays, OTT branding, and music throughout, violating the clean edit and spoken-dialogue requirements.",
       "example": "SPIDER-MAN INTO THE SPIDER VERSE ''Leap Of Faith'' Movie Clip (4K ULTRA HD) 2018 trailer",
       "last": "2026-11-29"
+    },
+    "vanbur": {
+      "count": 1,
+      "channel": "vanbur",
+      "reason": "Gemini Pass 1 rejected: The video is a fan edit compilation of various Red Dead Redemption 2 cutscenes.",
+      "example": "Arthur Morgan Custom Shots Scenepack | 4k 60fps",
+      "last": "2026-12-06"
     },
     "very important person": {
       "count": 1,
