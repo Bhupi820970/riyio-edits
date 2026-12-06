@@ -1,5 +1,12 @@
 {
   "channels": {
+    "adushaiq": {
+      "count": 1,
+      "channel": "Adushaiq",
+      "reason": "pre-screen: Burned-in subtitles/dialogue text are visible at the bottom of multiple frames.",
+      "example": "Ghost of Yotei - JIN SAKAI Cutscene (Ghost of Tsushima Easter Egg)",
+      "last": "2026-12-06"
+    },
     "ani words": {
       "count": 1,
       "channel": "Ani Words",
@@ -307,6 +314,20 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "pawan bishnoi": {
+      "count": 1,
+      "channel": "Pawan Bishnoi",
+      "reason": "pre-screen: The bottom left corner contains a small colored channel logo/watermark overlay across all frames.",
+      "example": "Suits Harvey Specter life lesson First impressions last | Harvey quotes | Best Tv Moments",
+      "last": "2026-12-06"
+    },
+    "pd tv": {
+      "count": 1,
+      "channel": "PD TV",
+      "reason": "pre-screen: The fifth frame contains a 'PD-TV' channel logo in the upper left corner.",
+      "example": "Lawyer's New Secretary Defies Stereotypes with Wisdom! | Suits | PD TV",
+      "last": "2026-12-06"
     },
     "peacock": {
       "count": 1,
