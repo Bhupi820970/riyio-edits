@@ -135,7 +135,8 @@ def discover(genre: str, topic: str, n: int = 4) -> list[dict]:
                 client = genai.Client(api_key=key)
                 r = client.models.generate_content(
                     model=model, contents=DISCOVER_PROMPT.format(n=n, topic=topic),
-                    config=types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())]))
+                    config=types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())],
+                                                       http_options=types.HttpOptions(timeout=120000)))
                 txt = (r.text or "").strip()
                 m = re.search(r"\[.*\]", txt, re.S)
                 items = json.loads(m.group(0)) if m else []

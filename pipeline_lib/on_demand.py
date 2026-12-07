@@ -71,7 +71,8 @@ def search(topic: str, n: int = 6) -> tuple[list[dict], list[dict]]:
                 client = genai.Client(api_key=key)     # keep a reference: a temporary client is closed early
                 r = client.models.generate_content(
                     model=model, contents=PROMPT.format(n=n, topic=topic),
-                    config=types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())]))
+                    config=types.GenerateContentConfig(tools=[types.Tool(google_search=types.GoogleSearch())],
+                                                       http_options=types.HttpOptions(timeout=120000)))
                 yt, xs = parse(r.text or "", n)
                 print(f"find [{model}]: {len(yt)} YouTube + {len(xs)} X links", flush=True)
                 if yt or xs:

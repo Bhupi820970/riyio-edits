@@ -240,6 +240,11 @@ def _generate(make_contents, prompt: str, models: list[str], tag: str, backup_ct
         raise
 
 
+# One Gemini call may never hang the run: a reply slower than this moves on to the next model/key
+# (a stuck call used to hang 15-20 min and push riyio-v2 past its 150 min timeout).
+GEN_TIMEOUT_MS = int(os.environ.get("RIYIO_GEMINI_TIMEOUT_S", "180")) * 1000
+
+
 def _generate_gemini(make_contents, prompt: str, models: list[str], tag: str) -> tuple[dict, str]:
     """Try every live key x model. Busy / quota errors (503 / 429) move to the next model at once;
     only after a whole round fails do we back off (10s, then 25s) and go round again. A key refused with 403
@@ -273,7 +278,8 @@ def _generate_gemini(make_contents, prompt: str, models: list[str], tag: str) ->
                     try:
                         resp = client.models.generate_content(
                             model=model, contents=contents + [prompt],
-                            config=types.GenerateContentConfig(temperature=0.3, response_mime_type="application/json"),
+                            config=types.GenerateContentConfig(temperature=0.3, response_mime_type="application/json",
+                                                         http_options=types.HttpOptions(timeout=GEN_TIMEOUT_MS)),
                         )
                         print(f"{tag} RAW ({model}):", (resp.text or "")[:700], flush=True)
                         _WORKED.add((ki, model))
