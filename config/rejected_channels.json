@@ -70,6 +70,13 @@
       "example": "Tai Lung VS Master Shifu | Kung Fu Panda | CLIP 🔥 4K",
       "last": "2026-11-23"
     },
+    "boxoffice movie scenes": {
+      "count": 1,
+      "channel": "Boxoffice Movie Scenes",
+      "reason": "pre-screen: Red 'B' channel logo visible in the upper-left corner of all frames.",
+      "example": "\"My name is Maximus Decimus Meridius and I will have my vengeance\" | Gladiator | CLIP",
+      "last": "2026-12-07"
+    },
     "cade the videomaker": {
       "count": 1,
       "channel": "Cade The Videomaker",
@@ -97,6 +104,13 @@
       "reason": "pre-screen: A channel logo/watermark is present in the lower left corner of each frame.",
       "example": "\"My Name Is Maximus\" Iconic Scene | Gladiator",
       "last": "2026-12-05"
+    },
+    "cutv": {
+      "count": 1,
+      "channel": "CUTV",
+      "reason": "pre-screen: The frames contain the 'CU TV' logo in the top right corner.",
+      "example": "Joker 2019 Joker Kills Murray Franklin",
+      "last": "2026-12-07"
     },
     "cyberpunk 2077": {
       "count": 1,
@@ -139,6 +153,13 @@
       "reason": "pre-screen: The Barcelona club crest/logo watermark is visible in the top right corner of all frames.",
       "example": "FC BARCELONA 6-1 PSG | Match highlights",
       "last": "2026-11-23"
+    },
+    "film-verse": {
+      "count": 1,
+      "channel": "Film-Verse",
+      "reason": "Gemini Pass 1 rejected: Contains fan edit scene pack intro text card and watermarks.",
+      "example": "Death Scenepack (4K - Puss in Boots: The Last Wish)",
+      "last": "2026-12-07"
     },
     "filmclipz4u": {
       "count": 1,
@@ -216,6 +237,13 @@
       "reason": "pre-screen: Frames 1, 3, and 5 contain a 'Jubitips' logo in the top right corner. Frame 2 contains burned-in subtitles at the bottom.",
       "example": "Daemon bends the knee to Rhaenyra Full Scene HD Version | House of the Dragon S02E08",
       "last": "2026-12-05"
+    },
+    "justin flores": {
+      "count": 1,
+      "channel": "Justin Flores",
+      "reason": "pre-screen: Burned-in subtitles are present across multiple frames.",
+      "example": "Joker (2019) Arthur kills Murray Franklin on TV Show scene",
+      "last": "2026-12-07"
     },
     "le stelpoul": {
       "count": 1,
@@ -371,6 +399,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "saba's library 📚": {
+      "count": 1,
+      "channel": "Saba's Library  📚",
+      "reason": "pre-screen: Frames 1 and 5 contain burnt-in subtitle/caption overlays.",
+      "example": "Arya Stark Killing Walder Frey (GOT SCENE)",
+      "last": "2026-12-07"
+    },
     "scenes through time": {
       "count": 1,
       "channel": "Scenes Through Time",
@@ -384,6 +419,13 @@
       "reason": "Gemini Pass 1 rejected: Clip is a fan edit/compilation stitching multiple separate scenes.",
       "example": "Death | Puss in Boots: The Last Wish | Scene Pack",
       "last": "2026-12-04"
+    },
+    "screen bites": {
+      "count": 1,
+      "channel": "Screen Bites",
+      "reason": "pre-screen: Frames 2-5 contain the 'PICTURE BOX FILMS' logo watermark in the top right corner.",
+      "example": "My Name Is Maximus | Gladiator (2000) | Screen Bites",
+      "last": "2026-12-07"
     },
     "seasons clips": {
       "count": 1,
