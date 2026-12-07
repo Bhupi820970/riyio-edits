@@ -427,6 +427,13 @@
       "example": "Harvey Specter Being a Badass in Season 1 | Suits",
       "last": "2026-12-04"
     },
+    "the real puss in boots": {
+      "count": 1,
+      "channel": "The Real Puss In Boots",
+      "reason": "Gemini Pass 1 rejected: Clip is a compilation of multiple disconnected scenes from the movie.",
+      "example": "All Death Scenes - Puss in Boots The Last Wish",
+      "last": "2026-12-07"
+    },
     "trailer trash": {
       "channel": "TRAILER TRASH",
       "reason": "Visible OTT logo, hardcoded subtitles",
