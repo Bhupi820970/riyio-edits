@@ -505,7 +505,9 @@
   "mood": "dark",
   "bpm": 80.7,
   "rms": 0.0328,
-  "drop_s": 260.88
+  "drop_s": 260.88,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "dark_22.mp3": {
   "mood": "dark",
@@ -739,7 +741,9 @@
   "mood": "dark",
   "bpm": 95.7,
   "rms": 0.3371,
-  "drop_s": 112.13
+  "drop_s": 112.13,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "dark_55.mp3": {
   "mood": "dark",
@@ -1019,7 +1023,9 @@
   "mood": "emotional",
   "bpm": 71.8,
   "rms": 0.1231,
-  "drop_s": 107.42
+  "drop_s": 107.42,
+  "ringtone": false,
+  "ringtone_score": 0.036
  },
  "emotional_35.mp3": {
   "mood": "emotional",
@@ -1405,7 +1411,9 @@
   "mood": "epic",
   "bpm": 123.0,
   "rms": 0.1238,
-  "drop_s": 116.03
+  "drop_s": 116.03,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "epic_30.mp3": {
   "mood": "epic",
