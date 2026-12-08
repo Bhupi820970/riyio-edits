@@ -23,10 +23,13 @@ FONTS = {"anton": FONT_DIR / "Anton-Regular.ttf", "playfair": FONT_DIR / "Playfa
          "poppins": FONT_DIR / "Poppins-Black.ttf", "barlow": FONT_DIR / "BarlowCondensed-BlackItalic.ttf",
          "raleway": FONT_DIR / "Raleway-VF.ttf", "oswald": FONT_DIR / "Oswald-VF.ttf", "rubik": FONT_DIR / "Rubik-VF.ttf",
          "rubikdirt": FONT_DIR / "RubikDirt-Regular.ttf", "bangers": FONT_DIR / "Bangers-Regular.ttf",
-         "tiltneon": FONT_DIR / "TiltNeon-VF.ttf", "inter": FONT_DIR / "Inter-VF.ttf"}
+         "tiltneon": FONT_DIR / "TiltNeon-VF.ttf", "inter": FONT_DIR / "Inter-VF.ttf",
+         # BiBi Dec 8 approved caption set (same 10 styles as skywalker-shorts ref_caption_styles.py)
+         "quantico": FONT_DIR / "Quantico-BoldItalic.ttf", "chakra": FONT_DIR / "ChakraPetch-BoldItalic.ttf",
+         "poppinsi": FONT_DIR / "Poppins-SemiBoldItalic.ttf", "playfairi": FONT_DIR / "PlayfairDisplay-Italic-VF.ttf"}
 # variable-font axes used for measuring (must match the CSS fontWeight Remotion uses in JuraijEdit.tsx)
 FONT_AXES = {"playfair": [800], "fredoka": [700, 100], "montserrat": [800], "raleway": [300], "oswald": [700],
-             "rubik": [800], "inter": [32, 600], "tiltneon": [0, 0]}
+             "rubik": [800], "inter": [32, 600], "tiltneon": [0, 0], "playfairi": [400]}
 YUNET_URL = ("https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/"
              "face_detection_yunet_2023mar.onnx")
 
@@ -45,22 +48,22 @@ R00 = {"id": "R00", "name": "RIYIO reference glow (serif)", "y": [0.0], "gap": 0
 # treatment, rendered by Remotion (JuraijEdit.tsx lookStyle). Position / word count / palette still come from the
 # pro-edit pattern; the placement engine (beside the speaker, never on a face) is unchanged.
 #   case: how the words are written; ls: letter spacing (em); fmul/kmul: filler/key size multipliers.
+# BiBi Dec 8 2026 (t645u/t647u/t648u): the old 15 styles are removed. These are the 10 caption styles he approved
+# for skywalker (sharp letters, black outline, NO glow / haze, instant word pop, key words coloured, fillers white).
+# Ids P01-P10 keep their placement pattern from caption_patterns.py (beside the speaker, never on a face).
+_GOLD, _CYAN, _RED, _GREEN = (255, 196, 40), (40, 230, 255), (255, 45, 55), (90, 255, 120)
+_CREAM, _SGOLD, _WHITE = (255, 240, 190), (255, 180, 50), (255, 255, 255)
 TYPO = {
-    "P01": {"keys": [(250, 204, 21)], "name": "Heavy outline", "font": "archivo", "look": "outline", "case": "upper", "ls": 0.0},
-    "P02": {"keys": [(255, 255, 255), (232, 196, 104)], "name": "Tall condensed", "font": "bebas", "look": "condensed", "case": "upper", "ls": 0.06, "kmul": 1.2, "fmul": 1.15},
-    "P03": {"keys": [(236, 72, 153)], "name": "Rounded bubble", "font": "fredoka", "look": "rounded", "case": "lower", "ls": 0.0},
-    "P04": {"keys": [(250, 204, 21)], "name": "Handwritten brush", "font": "caveat", "look": "hand", "case": "title", "ls": 0.0, "kmul": 1.15, "fmul": 1.15},
-    "P05": {"keys": [(245, 236, 215)], "name": "Typewriter", "font": "courier", "look": "typewriter", "case": "lower", "ls": 0.0, "kmul": 0.8, "fmul": 0.95},
-    "P06": {"keys": [(239, 68, 68)], "name": "Word pills", "font": "montserrat", "look": "pill", "case": "upper", "ls": 0.0, "kmul": 0.78, "fmul": 0.95},
-    "P07": {"keys": [(52, 211, 153)], "name": "Karaoke", "font": "poppins", "look": "karaoke", "case": "upper", "ls": 0.0, "kmul": 0.85},
-    "P08": {"keys": [(255, 255, 255)], "name": "Italic dramatic", "font": "barlow", "look": "italic", "case": "upper", "ls": 0.02, "kmul": 1.1},
-    "P09": {"keys": [(147, 197, 253)], "name": "Thin modern", "font": "raleway", "look": "thin", "case": "lower", "ls": 0.16, "kmul": 0.8, "fmul": 0.95},
-    "P10": {"keys": [(244, 63, 94)], "name": "Stacked punch", "font": "oswald", "look": "stack", "case": "upper", "ls": 0.0, "kmul": 1.35, "fmul": 0.75},
-    "P11": {"keys": [(250, 204, 21)], "name": "Highlighter", "font": "rubik", "look": "marker", "case": "title", "ls": 0.0, "kmul": 0.85},
-    "P12": {"keys": [(239, 68, 68)], "name": "Rough stamp", "font": "rubikdirt", "look": "stamp", "case": "upper", "ls": 0.04, "kmul": 0.85},
-    "P13": {"keys": [(220, 38, 38)], "name": "Comic", "font": "bangers", "look": "comic", "case": "upper", "ls": 0.04, "kmul": 1.1},
-    "P14": {"keys": [(34, 211, 238)], "name": "Neon tube", "font": "tiltneon", "look": "neon", "case": "lower", "ls": 0.02, "kmul": 0.95},
-    "P15": {"keys": [(250, 204, 21)], "name": "Subtitle bar", "font": "inter", "look": "bar", "case": "sentence", "ls": 0.0, "kmul": 0.62, "fmul": 0.85},
+    "P01": {"keys": [_GOLD], "name": "Cyber gold", "font": "quantico", "look": "ref", "case": "upper", "ls": 0.0},
+    "P02": {"keys": [_CYAN], "name": "Cyber cyan", "font": "quantico", "look": "ref", "case": "upper", "ls": 0.0},
+    "P03": {"keys": [_GOLD, _RED], "name": "Keyword + white", "font": "archivo", "look": "ref", "case": "upper", "ls": 0.0},
+    "P04": {"keys": [_GOLD], "name": "Two line gold", "font": "quantico", "look": "ref", "case": "upper", "ls": 0.0, "kmul": 1.1},
+    "P05": {"keys": [_RED], "name": "Clean red key", "font": "poppinsi", "look": "ref", "case": "upper", "ls": 0.0},
+    "P06": {"keys": [_GREEN], "name": "Neon green", "font": "chakra", "look": "ref", "case": "upper", "ls": 0.0},
+    "P07": {"keys": [_RED], "name": "Climax red", "font": "archivo", "look": "ref", "case": "upper", "ls": 0.0, "kmul": 1.25},
+    "P08": {"keys": [_SGOLD, _CREAM], "name": "Serif gold words", "font": "playfairi", "look": "ref", "case": "title", "ls": 0.0, "kmul": 1.1},
+    "P09": {"keys": [_RED, _CREAM], "name": "Serif red words", "font": "playfairi", "look": "ref", "case": "title", "ls": 0.0, "kmul": 1.1},
+    "P10": {"keys": [_WHITE, _GOLD], "name": "Anime bold white", "font": "archivo", "look": "ref", "case": "upper", "ls": 0.0},
 }
 LOOKS = sorted({t["look"] for t in TYPO.values()})
 # looks that flow the words into short even lines (n words per line) instead of one key word per line
@@ -72,15 +75,16 @@ BLOCK_PAD = {"pill": 24, "bar": 30, "stamp": 30, "neon": 44, "hand": 30, "comic"
 
 STYLES = {"R00": R00}          # R00 stays defined only so old plans load; it is never picked (BANNED_STYLES)
 for _p in CP.PATTERNS:
-    STYLES[_p["id"]] = {**_p, **TYPO[_p["id"]]}
+    if _p["id"] in TYPO:      # P11-P15 retired Dec 8 (only the 10 approved styles exist)
+        STYLES[_p["id"]] = {**_p, **TYPO[_p["id"]]}
 
 # fitting styles per Gemini mood; the run rotates inside the list (all 15 styles P01-P15 are used, never R00)
 BY_MOOD = {
-    "dark_hype": ["P10", "P08", "P14"],
-    "cold_sigma": ["P01", "P09", "P06"],
-    "epic_cinematic": ["P04", "P12", "P07", "P11"],
-    "emotional_romance": ["P03", "P15", "P13"],
-    "hype": ["P05", "P02", "P11", "P06"],
+    "dark_hype": ["P07", "P09", "P03"],
+    "cold_sigma": ["P02", "P05", "P10"],
+    "epic_cinematic": ["P01", "P04", "P08"],
+    "emotional_romance": ["P08", "P04", "P10"],
+    "hype": ["P06", "P03", "P01"],
 }
 
 
@@ -94,7 +98,7 @@ BY_MOOD = {
 # BiBi Dec 4 14:3x (t611u): "Isko hata ye na aana chaye" -> R00 (serif glow) must NEVER be picked again. Its definition
 # stays only so old plans still load; nothing can select it (rotation, mood lists, old history, CAPTION_STYLE force).
 BANNED_STYLES = frozenset({"R00"})
-ROTATION = [p["id"] for p in CP.PATTERNS if p["id"] not in BANNED_STYLES]     # P01-P15 = 15 styles
+ROTATION = [p["id"] for p in CP.PATTERNS if p["id"] in TYPO and p["id"] not in BANNED_STYLES]   # P01-P10 (Dec 8)
 USED_STYLES = Path("config/used_caption_styles.json")
 USED_STYLES_KEEP = 200
 

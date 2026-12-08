@@ -68,6 +68,11 @@ const FONT_FACES: [string, string, FontFaceDescriptors][] = [
   ['RiyioBangers', 'fonts/Bangers-Regular.ttf', {weight: '400'}],
   ['RiyioTiltNeon', 'fonts/TiltNeon-VF.ttf', {weight: '400'}],
   ['RiyioInter', 'fonts/Inter-VF.ttf', {weight: '100 900'}],
+  // BiBi Dec 8 approved caption set
+  ['RiyioQuantico', 'fonts/Quantico-BoldItalic.ttf', {weight: '400', style: 'italic'}],
+  ['RiyioChakra', 'fonts/ChakraPetch-BoldItalic.ttf', {weight: '400', style: 'italic'}],
+  ['RiyioPoppinsI', 'fonts/Poppins-SemiBoldItalic.ttf', {weight: '400', style: 'italic'}],
+  ['RiyioPlayfairI', 'fonts/PlayfairDisplay-Italic-VF.ttf', {weight: '400 900', style: 'italic'}],
 ];
 if (typeof document !== 'undefined') {
   const handle = delayRender('riyio-fonts');
@@ -80,7 +85,12 @@ const FONT: Record<string, string> = {anton: '"RiyioAnton", "Anton", Impact, san
   caveat: '"RiyioCaveat", cursive', courier: '"RiyioCourier", monospace', montserrat: '"RiyioMontserrat", sans-serif',
   poppins: '"RiyioPoppins", sans-serif', barlow: '"RiyioBarlow", sans-serif', raleway: '"RiyioRaleway", sans-serif',
   oswald: '"RiyioOswald", sans-serif', rubik: '"RiyioRubik", sans-serif', rubikdirt: '"RiyioRubikDirt", sans-serif',
-  bangers: '"RiyioBangers", cursive', tiltneon: '"RiyioTiltNeon", sans-serif', inter: '"RiyioInter", sans-serif'};
+  bangers: '"RiyioBangers", cursive', tiltneon: '"RiyioTiltNeon", sans-serif', inter: '"RiyioInter", sans-serif',
+  quantico: '"RiyioQuantico", sans-serif', chakra: '"RiyioChakra", sans-serif', poppinsi: '"RiyioPoppinsI", sans-serif',
+  playfairi: '"RiyioPlayfairI", serif'};
+const ITALIC_FONTS = new Set(['quantico', 'chakra', 'poppinsi', 'playfairi']);
+// Dec 8 approved look: sharp letters, thin black outline + hard offset shadow, no glow / blur / haze
+const REF_OUTLINE = '0 0 1px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 2px 3px 0 rgba(0,0,0,0.9), 3px 4px 2px rgba(0,0,0,0.6)';
 // CSS weight per font (must match FONT_AXES in pipeline_lib/captions.py, which measures the same text)
 const WEIGHT: Record<string, number> = {fredoka: 700, montserrat: 800, raleway: 300, oswald: 700, rubik: 800, inter: 600};
 
@@ -90,6 +100,8 @@ const lookStyle = (look: string, w: CapWord, active: boolean, spoken: boolean, w
   const z = w.size;
   const c = w.small ? '#FFFFFF' : w.c;
   switch (look) {
+    case 'ref':          // BiBi Dec 8: key words coloured, fillers white, crisp outline, no glow
+      return {color: c, textShadow: REF_OUTLINE, WebkitTextStroke: `${Math.max(1, Math.round(z / 40))}px #000`, paintOrder: 'stroke fill'};
     case 'outline':      // heavy wide sans, thick hard black outline, no shadow
       return {color: c, WebkitTextStroke: `${Math.round(z / 8)}px #000`, paintOrder: 'stroke fill'};
     case 'condensed':    // tall condensed caps, tracked out, soft cinematic shadow, no outline
@@ -167,7 +179,7 @@ const Caption: React.FC<{ev: CapEvent; t: number; frame: number; fps: number; fo
   const glow = look === 'glow';
   // pro-edit pop 80% -> 100% (shadow looks); reference glow pops 1.2 -> 1.0
   const pop = spring({frame: frame - f0, fps, config: {damping: 13, stiffness: 280}, durationInFrames: glow ? 6 : 5});
-  const scale = glow ? 1.2 - 0.2 * pop : 0.8 + 0.2 * pop;
+  const scale = look === 'ref' ? 1 : glow ? 1.2 - 0.2 * pop : 0.8 + 0.2 * pop;   // ref: instant pop, no zoom
   const shake = ev.punch ? `translate(${Math.sin(frame * 2.3) * 5}px, ${Math.cos(frame * 3.1) * 4}px)` : '';
   const origin = ev.align === 'left' ? 'left center' : ev.align === 'right' ? 'right center' : 'center';
   return (
@@ -193,7 +205,7 @@ const Caption: React.FC<{ev: CapEvent; t: number; frame: number; fps: number; fo
             }
             return (
               <span key={wi} style={{fontFamily: font, fontWeight: WEIGHT[fontKey] || 400, fontSize: w.size, lineHeight: 1,
-                whiteSpace: 'nowrap', letterSpacing: `${ev.ls || 0}em`, ...style, opacity: visible ? 1 : 0}}>{txt}</span>
+                whiteSpace: 'nowrap', letterSpacing: `${ev.ls || 0}em`, fontStyle: ITALIC_FONTS.has(fontKey) ? 'italic' : 'normal', ...style, opacity: visible ? 1 : 0}}>{txt}</span>
             );
           })}
         </div>

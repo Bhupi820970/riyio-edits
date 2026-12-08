@@ -188,20 +188,21 @@ def test_qc_fails_the_httyd_kind_of_video():
 
 
 # ------------------------------------------------------------------ 5. caption styles rotate through P01-P15 (never R00)
-def test_caption_styles_never_repeat_until_all_15_were_used_and_r00_never_appears():
-    assert len(CP.PATTERNS) == 15 and len(C.ROTATION) == 15 and "R00" not in C.ROTATION
-    assert set(C.ROTATION) == {p["id"] for p in CP.PATTERNS}
+def test_caption_styles_never_repeat_until_all_10_were_used_and_r00_never_appears():
+    # BiBi Dec 8 2026: only the 10 approved styles rotate (P01-P10); P11-P15 retired
+    assert len(C.ROTATION) == 10 and "R00" not in C.ROTATION
+    assert set(C.ROTATION) == set(C.TYPO)
     with mock.patch.dict(os.environ, {"CAPTION_STYLE": ""}), tempfile.TemporaryDirectory() as d:
         p = Path(d) / "used.json"
         got = []
-        for i in range(45):
+        for i in range(30):
             mood = ["dark_hype", "hype", "epic_cinematic", "emotional_romance", "cold_sigma"][i % 5]
             st = C.pick_style(mood, f"seed{i}", state=C.load_style_state(p))
             C.mark_style_used(st["id"], p)
             got.append(st["id"])
         saved = json.loads(p.read_text())
-    for k in (0, 15, 30):
-        assert len(set(got[k:k + 15])) == 15, got[k:k + 15]                  # every style once per cycle
+    for k in (0, 10, 20):
+        assert len(set(got[k:k + 10])) == 10, got[k:k + 10]                  # every style once per cycle
     assert all(a != b for a, b in zip(got, got[1:]))
     assert "R00" not in got and saved["history"][-1] == got[-1]
 
@@ -269,31 +270,29 @@ def test_old_center_chin_spot_clears_the_face():
 
 
 # ------------------------------------------------------------------ 7. 15 REAL typography styles (not colour swaps)
-def test_every_rotating_style_is_its_own_font_and_letter_treatment():
+def test_every_rotating_style_is_an_approved_sharp_style():
+    # BiBi Dec 8 2026 (t645u): no glow / haze, sharp letters; 10 approved styles, Remotion knows every font
     rot = [C.STYLES[s] for s in C.ROTATION]
-    assert len(rot) == 15
-    fonts, looks = [s["font"] for s in rot], [s["look"] for s in rot]
-    assert len(set(fonts)) == 15 and len(set(looks)) == 15                   # no two styles share font or look
-    assert "playfair" not in fonts and "glow" not in looks and "anton" not in fonts and "shadow" not in looks
+    assert len(rot) == 10 and all(s["look"] == "ref" for s in rot)
+    assert "glow" not in {s["look"] for s in rot} and "playfair" not in {s["font"] for s in rot}
+    assert len({(s["font"], tuple(map(tuple, s["keys"])), s.get("kmul", 1)) for s in rot}) == 10      # no two styles identical
     tsx = (ROOT / "remotion" / "src" / "JuraijEdit.tsx").read_text()
+    assert "case 'ref':" in tsx and "look === 'ref' ? 1" in tsx                     # sharp outline + instant pop
+    ref = tsx[tsx.index("case 'ref':"):tsx.index("case 'outline':")]
+    assert "blur" not in ref and "0 0 1" not in ref.replace("0 0 1px #000", "")
     for s in rot:
-        assert C.FONTS[s["font"]].exists(), s["font"]                       # bundled font file
-        assert f"{s['font']}: '\"Riyio" in tsx, s["font"]                    # Remotion knows the font
-        assert f"case '{s['look']}':" in tsx, s["look"]                      # Remotion draws the treatment
-        fam = C.FONTS[s["font"]].name
-        assert f"fonts/{fam}'" in tsx, fam                                   # and loads the file
-    lic = {p.name.lower() for p in (ROOT / "remotion" / "public" / "fonts").glob("OFL-*.txt")}
-    assert len(lic) >= 16                                                    # OFL licence kept for every font
+        assert C.FONTS[s["font"]].exists(), s["font"]
+        assert f"{s['font']}: '\"Riyio" in tsx, s["font"]
+        assert f"fonts/{C.FONTS[s['font']].name}'" in tsx
 
 
 def test_text_is_written_the_style_s_own_way():
     assert C.apply_case("WHATEVER", "lower") == "whatever" and C.apply_case("KILL", "title") == "Kill"
     assert C.apply_case("YOU", "sentence", first=True) == "You" and C.apply_case("YOU", "sentence") == "you"
     ws = [{"word": w, "s": i * .3, "e": i * .3 + .25, "i": i} for i, w in enumerate(["whatever", "doesn't", "kill", "you"])]
-    items, _ = C.style_items(ws, C.STYLES["P10"], 600, 0, None)
-    assert sum(1 for it in items if not it["small"]) == 1                    # stacked punch: exactly ONE giant word
-    lines, bw, bh, pad = C.layout_block(*[C.style_items(ws, C.STYLES["P15"], 600, 0, None)[0]], "inter", "bar")
-    assert len(lines) <= 2 and bw <= C.FLOW_MAX_W + 2 * pad + 40              # subtitle bar flows words, stays narrow
+    items, _ = C.style_items(ws, C.STYLES["P03"], 600, 0, None)
+    assert [it["small"] for it in items] == [False, False, False, True]      # key words big + coloured, fillers white
+    assert items[-1]["c"] == "#FFFFFF" and items[0]["c"] != "#FFFFFF"
 
 
 if __name__ == "__main__":
