@@ -158,6 +158,10 @@ def _fake_genai(monkeypatch, behave, log):
         @staticmethod
         def GenerateContentConfig(**k):
             return k
+
+        @staticmethod
+        def HttpOptions(**k):
+            return k
     monkeypatch.setattr(G, "genai", type("g", (), {"Client": Client}))
     monkeypatch.setattr(G, "types", T)
     monkeypatch.setattr(G, "_DEAD_KEYS", set())
