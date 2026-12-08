@@ -168,6 +168,13 @@
       "example": "\"That F*cking Nobody Is John Wick\" [John Wick / 2014] - Movie Clip HD",
       "last": "2026-12-06"
     },
+    "filmonger tv": {
+      "count": 1,
+      "channel": "FilMonger TV",
+      "reason": "pre-screen: There is a channel logo visible in the top right corner of all frames.",
+      "example": "Homelander Takes REVENGE on His Creators! | The Boys | 4K Scene",
+      "last": "2026-12-08"
+    },
     "filmorium": {
       "count": 1,
       "channel": "FILMORIUM",
@@ -336,6 +343,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "oxnarrate": {
+      "count": 1,
+      "channel": "OxNarrate",
+      "reason": "Gemini Pass 1 rejected: The clip is a fan edit compilation without spoken dialogue.",
+      "example": "Homelander Ultimate Scene Pack | The Boys | 4K 60FPS | Twixtor + CC | No Watermark",
+      "last": "2026-12-08"
+    },
     "paul spacey": {
       "channel": "Paul Spacey",
       "reason": "Fan edit/compilation of multiple commentary feeds",
@@ -440,6 +454,13 @@
       "reason": "pre-screen: The frames contain network logos ('Sky Sports Retro'), live score overlays, and score/match status graphics ('Stoke 2-2 Bolton FULL TIME').",
       "example": "Manchester City 3-2 QPR - As it happened on Soccer Saturday",
       "last": "2026-12-06"
+    },
+    "slayerae": {
+      "count": 1,
+      "channel": "SlayerAE",
+      "reason": "Gemini Pass 1 rejected: The clip is a music-only fan edit without spoken dialogue.",
+      "example": "Homelander 4K Logoless Scenepack | The Boys - Season 4",
+      "last": "2026-12-08"
     },
     "solo adventures gaming": {
       "channel": "Solo  Adventures Gaming",
