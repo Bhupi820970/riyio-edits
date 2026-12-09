@@ -155,12 +155,28 @@ def test_one_mood_per_video_all_genres_have_a_list():
 def test_lists_match_what_edits_use_and_offer_phonk_and_instrumental():
     st = LISTS["styles"]
     L = {k: v["songs"] for k, v in LISTS["lists"].items()}
-    assert "emotional_31.mp3" in L["sad_emotional"]                # the Arthur goodbye song stays a match
+    old = {k: v.get("old_songs", v["songs"]) for k, v in LISTS["lists"].items()}
+    assert "emotional_31.mp3" in old["sad_emotional"]              # the Arthur goodbye song stays in the backup list
     assert any(st[f] == "phonk" for f in L["action"]) and any(st[f] == "phonk" for f in L["hype"])
     assert any(st[f] == "instrumental" for f in L["sad_emotional"]) and any(st[f] == "instrumental" for f in L["epic"])
     assert not any(f.startswith(("aggressive_", "hype_")) for f in L["sad_emotional"] + L["love_romance"])
     assert not any(f.startswith(("emotional_", "romance_")) for f in L["comedy"] + L["action"] + L["hype"])
-    assert json.loads(json.dumps(BGL.build(CAT)))["lists"] == LISTS["lists"]    # file is up to date with the script
+    built = json.loads(json.dumps(BGL.build([c for c in CAT if not c.get("bibi")])))["lists"]          # the script still rebuilds the old lists
+    assert {k: v["songs"] for k, v in built.items()} == old
+
+
+def test_bibi_song_list_replaces_old_lists_dec9():
+    """BiBi Dec 9: his own songs are the genre lists; the old list of each genre is kept as old_songs (backup)."""
+    bibi = set(LISTS.get("bibi_files") or [])
+    assert bibi and bibi <= {s["file"] for s in CAT}
+    for name, v in LISTS["lists"].items():
+        assert set(v["songs"]) <= bibi, name
+        assert v.get("old_songs"), name
+    # a slowed BiBi phonk (low BPM) is never dropped by the tempo filter
+    f = next(iter(sorted(bibi)))
+    pool = SM.rank_songs("hype", [{"file": f, "mood": "hype"}], {f: {"bpm": 60}},
+                         lists={"lists": {"hype": {"songs": [f]}}, "scene_to_list": {"hype": "hype"}, "bibi_files": [f]})
+    assert pool == [f]
 
 
 def test_lists_never_delete_songs_and_fallback_when_missing():

@@ -2502,6 +2502,265 @@
       "mood": "hype",
       "title": "GOOFY AHH BEAT",
       "artist": "Shmovin"
+    },
+    {
+      "file": "bibi_dracula_tame_impala.mp3",
+      "mood": "dark",
+      "title": "Dracula",
+      "artist": "Tame Impala",
+      "bibi": true
+    },
+    {
+      "file": "bibi_funk_power_extremely_slowed_yatashi.mp3",
+      "mood": "hype",
+      "title": "FUNK POWER (Extremely Slowed)",
+      "artist": "yatashi",
+      "bibi": true
+    },
+    {
+      "file": "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3",
+      "mood": "hype",
+      "title": "MONTAGEM ZORA (Ultra Slowed)",
+      "artist": "WUYS & KIT",
+      "bibi": true
+    },
+    {
+      "file": "bibi_headlights_slowed_alok_alan_walker.mp3",
+      "mood": "hype",
+      "title": "Headlights (Slowed)",
+      "artist": "Alok & Alan Walker",
+      "bibi": true
+    },
+    {
+      "file": "bibi_papaoutai_slowed_reverb_instrumental_dopuu.mp3",
+      "mood": "dark",
+      "title": "Papaoutai (Slowed Reverb Instrumental)",
+      "artist": "dopuu",
+      "bibi": true
+    },
+    {
+      "file": "bibi_sem_demora_slowed.mp3",
+      "mood": "hype",
+      "title": "SEM DEMORA (Slowed)",
+      "artist": "Dj Samir",
+      "bibi": true
+    },
+    {
+      "file": "bibi_can_t_stop_bare_up.mp3",
+      "mood": "hype",
+      "title": "Can't Stop",
+      "artist": "Bare Up",
+      "bibi": true
+    },
+    {
+      "file": "bibi_montagem_royal_slowed.mp3",
+      "mood": "hype",
+      "title": "MONTAGEM ROYAL (Slowed)",
+      "artist": "NUEKI",
+      "bibi": true
+    },
+    {
+      "file": "bibi_criminal_britney_spears.mp3",
+      "mood": "dark",
+      "title": "Criminal",
+      "artist": "Britney Spears",
+      "bibi": true
+    },
+    {
+      "file": "bibi_just_another_day_in_nyc.mp3",
+      "mood": "hype",
+      "title": "Just Another Day in NYC",
+      "artist": "BeyGaga",
+      "bibi": true
+    },
+    {
+      "file": "bibi_headlights_alok_alan_walker_ft_kiddo.mp3",
+      "mood": "hype",
+      "title": "Headlights",
+      "artist": "Alok & Alan Walker ft. KIDDO",
+      "bibi": true
+    },
+    {
+      "file": "bibi_interworld_metamorphosis_interworld.mp3",
+      "mood": "hype",
+      "title": "INTERWORLD - METAMORPHOSIS",
+      "artist": "INTERWORLD",
+      "bibi": true
+    },
+    {
+      "file": "bibi_theme_from_a_summer_place_percy_faith.mp3",
+      "mood": "romance",
+      "title": "Theme from A Summer Place",
+      "artist": "Percy Faith",
+      "bibi": true
+    },
+    {
+      "file": "bibi_moon_river_henry_mancini.mp3",
+      "mood": "romance",
+      "title": "Moon River",
+      "artist": "Henry Mancini",
+      "bibi": true
+    },
+    {
+      "file": "bibi_unchained_melody_the_righteous_brothers.mp3",
+      "mood": "romance",
+      "title": "Unchained Melody",
+      "artist": "The Righteous Brothers",
+      "bibi": true
+    },
+    {
+      "file": "bibi_what_a_wonderful_world_louis_armstrong.mp3",
+      "mood": "hype",
+      "title": "What a Wonderful World",
+      "artist": "Louis Armstrong",
+      "bibi": true
+    },
+    {
+      "file": "bibi_can_we_kiss_forever_kina_ft_adriana_proenza.mp3",
+      "mood": "romance",
+      "title": "Can We Kiss Forever?",
+      "artist": "Kina ft. Adriana Proenza",
+      "bibi": true
+    },
+    {
+      "file": "bibi_nothing_s_gonna_hurt_you_baby_cigarettes_after_sex.mp3",
+      "mood": "romance",
+      "title": "Nothing's Gonna Hurt You Baby",
+      "artist": "Cigarettes After Sex",
+      "bibi": true
+    },
+    {
+      "file": "bibi_funk_mandala_dj_samir_zericxxn_nulteex.mp3",
+      "mood": "hype",
+      "title": "FUNK MANDALA",
+      "artist": "dj Samir, Zericxxn & Nulteex",
+      "bibi": true
+    },
+    {
+      "file": "bibi_houdini_dua_lipa.mp3",
+      "mood": "hype",
+      "title": "Houdini",
+      "artist": "Dua Lipa",
+      "bibi": true
+    },
+    {
+      "file": "bibi_new_rules_dua_lipa.mp3",
+      "mood": "dark",
+      "title": "New Rules",
+      "artist": "Dua Lipa",
+      "bibi": true
+    },
+    {
+      "file": "bibi_physical_dua_lipa.mp3",
+      "mood": "hype",
+      "title": "Physical",
+      "artist": "Dua Lipa",
+      "bibi": true
+    },
+    {
+      "file": "bibi_dance_the_night_dua_lipa.mp3",
+      "mood": "romance",
+      "title": "Dance The Night",
+      "artist": "Dua Lipa",
+      "bibi": true
+    },
+    {
+      "file": "bibi_one_kiss_calvin_harris_dua_lipa.mp3",
+      "mood": "hype",
+      "title": "One Kiss",
+      "artist": "Calvin Harris & Dua Lipa",
+      "bibi": true
+    },
+    {
+      "file": "bibi_roar_katy_perry.mp3",
+      "mood": "epic",
+      "title": "Roar",
+      "artist": "Katy Perry",
+      "bibi": true
+    },
+    {
+      "file": "bibi_dark_horse_katy_perry.mp3",
+      "mood": "dark",
+      "title": "Dark Horse",
+      "artist": "Katy Perry",
+      "bibi": true
+    },
+    {
+      "file": "bibi_firework_katy_perry.mp3",
+      "mood": "epic",
+      "title": "Firework",
+      "artist": "Katy Perry",
+      "bibi": true
+    },
+    {
+      "file": "bibi_e_t_katy_perry.mp3",
+      "mood": "dark",
+      "title": "E.T.",
+      "artist": "Katy Perry",
+      "bibi": true
+    },
+    {
+      "file": "bibi_last_friday_night_t_g_i_f_katy_perry.mp3",
+      "mood": "hype",
+      "title": "Last Friday Night (T.G.I.F.)",
+      "artist": "Katy Perry",
+      "bibi": true
+    },
+    {
+      "file": "bibi_teenage_dream_katy_perry.mp3",
+      "mood": "romance",
+      "title": "Teenage Dream",
+      "artist": "Katy Perry",
+      "bibi": true
+    },
+    {
+      "file": "bibi_hot_n_cold_katy_perry.mp3",
+      "mood": "hype",
+      "title": "Hot N Cold",
+      "artist": "Katy Perry",
+      "bibi": true
+    },
+    {
+      "file": "bibi_attention_charlie_puth.mp3",
+      "mood": "dark",
+      "title": "Attention",
+      "artist": "Charlie Puth",
+      "bibi": true
+    },
+    {
+      "file": "bibi_we_don_t_talk_anymore_charlie_puth_ft_selena_gomez.mp3",
+      "mood": "romance",
+      "title": "We Don't Talk Anymore",
+      "artist": "Charlie Puth ft. Selena Gomez",
+      "bibi": true
+    },
+    {
+      "file": "bibi_one_call_away_charlie_puth.mp3",
+      "mood": "romance",
+      "title": "One Call Away",
+      "artist": "Charlie Puth",
+      "bibi": true
+    },
+    {
+      "file": "bibi_how_long_charlie_puth.mp3",
+      "mood": "romance",
+      "title": "How Long",
+      "artist": "Charlie Puth",
+      "bibi": true
+    },
+    {
+      "file": "bibi_light_switch_charlie_puth.mp3",
+      "mood": "hype",
+      "title": "Light Switch",
+      "artist": "Charlie Puth",
+      "bibi": true
+    },
+    {
+      "file": "bibi_left_and_right_charlie_puth_ft_jung_kook.mp3",
+      "mood": "romance",
+      "title": "Left And Right",
+      "artist": "Charlie Puth ft. Jung Kook",
+      "bibi": true
     }
   ]
 }

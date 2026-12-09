@@ -426,7 +426,44 @@
   "romance_67.mp3": "vocal",
   "romance_7.mp3": "vocal",
   "romance_8.mp3": "vocal",
-  "romance_9.mp3": "vocal"
+  "romance_9.mp3": "vocal",
+  "bibi_dracula_tame_impala.mp3": "vocal",
+  "bibi_funk_power_extremely_slowed_yatashi.mp3": "phonk",
+  "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3": "phonk",
+  "bibi_headlights_slowed_alok_alan_walker.mp3": "vocal",
+  "bibi_papaoutai_slowed_reverb_instrumental_dopuu.mp3": "instrumental",
+  "bibi_sem_demora_slowed.mp3": "phonk",
+  "bibi_can_t_stop_bare_up.mp3": "phonk",
+  "bibi_montagem_royal_slowed.mp3": "phonk",
+  "bibi_criminal_britney_spears.mp3": "vocal",
+  "bibi_just_another_day_in_nyc.mp3": "vocal",
+  "bibi_headlights_alok_alan_walker_ft_kiddo.mp3": "vocal",
+  "bibi_interworld_metamorphosis_interworld.mp3": "vocal",
+  "bibi_theme_from_a_summer_place_percy_faith.mp3": "instrumental",
+  "bibi_moon_river_henry_mancini.mp3": "vocal",
+  "bibi_unchained_melody_the_righteous_brothers.mp3": "vocal",
+  "bibi_what_a_wonderful_world_louis_armstrong.mp3": "vocal",
+  "bibi_can_we_kiss_forever_kina_ft_adriana_proenza.mp3": "vocal",
+  "bibi_nothing_s_gonna_hurt_you_baby_cigarettes_after_sex.mp3": "vocal",
+  "bibi_funk_mandala_dj_samir_zericxxn_nulteex.mp3": "phonk",
+  "bibi_houdini_dua_lipa.mp3": "vocal",
+  "bibi_new_rules_dua_lipa.mp3": "vocal",
+  "bibi_physical_dua_lipa.mp3": "vocal",
+  "bibi_dance_the_night_dua_lipa.mp3": "vocal",
+  "bibi_one_kiss_calvin_harris_dua_lipa.mp3": "vocal",
+  "bibi_roar_katy_perry.mp3": "vocal",
+  "bibi_dark_horse_katy_perry.mp3": "vocal",
+  "bibi_firework_katy_perry.mp3": "vocal",
+  "bibi_e_t_katy_perry.mp3": "vocal",
+  "bibi_last_friday_night_t_g_i_f_katy_perry.mp3": "vocal",
+  "bibi_teenage_dream_katy_perry.mp3": "vocal",
+  "bibi_hot_n_cold_katy_perry.mp3": "vocal",
+  "bibi_attention_charlie_puth.mp3": "vocal",
+  "bibi_we_don_t_talk_anymore_charlie_puth_ft_selena_gomez.mp3": "vocal",
+  "bibi_one_call_away_charlie_puth.mp3": "vocal",
+  "bibi_how_long_charlie_puth.mp3": "vocal",
+  "bibi_light_switch_charlie_puth.mp3": "vocal",
+  "bibi_left_and_right_charlie_puth_ft_jung_kook.mp3": "vocal"
  },
  "lists": {
   "sad_emotional": {
@@ -441,6 +478,21 @@
     "https://clippingcalc.com/guides/movie-and-tv-edits-guide"
    ],
    "songs": [
+    "bibi_theme_from_a_summer_place_percy_faith.mp3",
+    "emotional_4.mp3",
+    "emotional_29.mp3",
+    "romance_1.mp3",
+    "romance_2.mp3",
+    "romance_8.mp3",
+    "emotional_32.mp3",
+    "epic_10.mp3"
+   ],
+   "styles": {
+    "phonk": 0,
+    "instrumental": 24,
+    "vocal": 61
+   },
+   "old_songs": [
     "emotional_1.mp3",
     "emotional_2.mp3",
     "emotional_3.mp3",
@@ -526,12 +578,7 @@
     "epic_55.mp3",
     "epic_58.mp3",
     "epic_59.mp3"
-   ],
-   "styles": {
-    "phonk": 0,
-    "instrumental": 24,
-    "vocal": 61
-   }
+   ]
   },
   "love_romance": {
    "what_edits_use": "longing slow-burn indie, dreamy or swelling strings, tender ballads; glances, the ache, the almost-touch",
@@ -545,6 +592,31 @@
     "https://indiemono.com/playlist/tiktok-love-romantic-songs/"
    ],
    "songs": [
+    "bibi_theme_from_a_summer_place_percy_faith.mp3",
+    "bibi_moon_river_henry_mancini.mp3",
+    "bibi_unchained_melody_the_righteous_brothers.mp3",
+    "romance_20.mp3",
+    "romance_4.mp3",
+    "romance_1.mp3",
+    "romance_2.mp3",
+    "romance_8.mp3",
+    "bibi_can_we_kiss_forever_kina_ft_adriana_proenza.mp3",
+    "romance_3.mp3",
+    "emotional_32.mp3",
+    "bibi_nothing_s_gonna_hurt_you_baby_cigarettes_after_sex.mp3",
+    "bibi_dance_the_night_dua_lipa.mp3",
+    "bibi_teenage_dream_katy_perry.mp3",
+    "bibi_we_don_t_talk_anymore_charlie_puth_ft_selena_gomez.mp3",
+    "bibi_one_call_away_charlie_puth.mp3",
+    "bibi_how_long_charlie_puth.mp3",
+    "bibi_left_and_right_charlie_puth_ft_jung_kook.mp3"
+   ],
+   "styles": {
+    "phonk": 0,
+    "instrumental": 5,
+    "vocal": 81
+   },
+   "old_songs": [
     "dark_7.mp3",
     "dark_10.mp3",
     "dark_30.mp3",
@@ -631,12 +703,7 @@
     "romance_65.mp3",
     "romance_66.mp3",
     "romance_67.mp3"
-   ],
-   "styles": {
-    "phonk": 0,
-    "instrumental": 5,
-    "vocal": 81
-   }
+   ]
   },
   "action": {
    "what_edits_use": "aggressive bass-heavy phonk or hard rock / metal with a clear drop; fights and chases cut on the beat",
@@ -649,6 +716,29 @@
     "https://www.editlibrary.com/en/guides/sound-by-edit-type"
    ],
    "songs": [
+    "epic_61.mp3",
+    "bibi_funk_power_extremely_slowed_yatashi.mp3",
+    "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3",
+    "bibi_headlights_slowed_alok_alan_walker.mp3",
+    "bibi_sem_demora_slowed.mp3",
+    "bibi_can_t_stop_bare_up.mp3",
+    "bibi_montagem_royal_slowed.mp3",
+    "bibi_headlights_alok_alan_walker_ft_kiddo.mp3",
+    "bibi_interworld_metamorphosis_interworld.mp3",
+    "bibi_funk_mandala_dj_samir_zericxxn_nulteex.mp3",
+    "epic_46.mp3",
+    "hype_31.mp3",
+    "bibi_houdini_dua_lipa.mp3",
+    "bibi_physical_dua_lipa.mp3",
+    "bibi_roar_katy_perry.mp3",
+    "bibi_firework_katy_perry.mp3"
+   ],
+   "styles": {
+    "phonk": 25,
+    "instrumental": 16,
+    "vocal": 75
+   },
+   "old_songs": [
     "aggressive_1.mp3",
     "aggressive_2.mp3",
     "aggressive_3.mp3",
@@ -765,12 +855,7 @@
     "hype_58.mp3",
     "hype_66.mp3",
     "hype_67.mp3"
-   ],
-   "styles": {
-    "phonk": 25,
-    "instrumental": 16,
-    "vocal": 75
-   }
+   ]
   },
   "comedy": {
    "what_edits_use": "a track whose drop (or a sudden stop) lands right on the punchline: brega-funk / phonk / montagem drops, bouncy party tracks, or mock-epic for absurd moments",
@@ -784,6 +869,26 @@
     "https://giveupinternet.com/w/dung-ding-brega/"
    ],
    "songs": [
+    "bibi_funk_power_extremely_slowed_yatashi.mp3",
+    "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3",
+    "bibi_sem_demora_slowed.mp3",
+    "bibi_can_t_stop_bare_up.mp3",
+    "bibi_montagem_royal_slowed.mp3",
+    "bibi_just_another_day_in_nyc.mp3",
+    "bibi_what_a_wonderful_world_louis_armstrong.mp3",
+    "bibi_funk_mandala_dj_samir_zericxxn_nulteex.mp3",
+    "hype_30.mp3",
+    "bibi_one_kiss_calvin_harris_dua_lipa.mp3",
+    "bibi_last_friday_night_t_g_i_f_katy_perry.mp3",
+    "bibi_hot_n_cold_katy_perry.mp3",
+    "bibi_light_switch_charlie_puth.mp3"
+   ],
+   "styles": {
+    "phonk": 3,
+    "instrumental": 0,
+    "vocal": 32
+   },
+   "old_songs": [
     "aggressive_9.mp3",
     "aggressive_10.mp3",
     "aggressive_45.mp3",
@@ -819,12 +924,7 @@
     "hype_81.mp3",
     "hype_82.mp3",
     "hype_83.mp3"
-   ],
-   "styles": {
-    "phonk": 3,
-    "instrumental": 0,
-    "vocal": 32
-   }
+   ]
   },
   "dark_villain": {
    "what_edits_use": "dark, slow, gothic / darkwave / moody alt, or dark phonk; cold confident villain or anti-hero moments, long holds",
@@ -837,6 +937,29 @@
     "https://www.reddit.com/r/SpotifyPlaylists/comments/rq67hl/songs_that_give_off_villain_energy_the_1975_lana/"
    ],
    "songs": [
+    "bibi_dracula_tame_impala.mp3",
+    "epic_61.mp3",
+    "bibi_papaoutai_slowed_reverb_instrumental_dopuu.mp3",
+    "bibi_criminal_britney_spears.mp3",
+    "dark_7.mp3",
+    "dark_34.mp3",
+    "epic_1.mp3",
+    "dark_5.mp3",
+    "epic_10.mp3",
+    "epic_46.mp3",
+    "bibi_new_rules_dua_lipa.mp3",
+    "bibi_roar_katy_perry.mp3",
+    "bibi_dark_horse_katy_perry.mp3",
+    "bibi_firework_katy_perry.mp3",
+    "bibi_e_t_katy_perry.mp3",
+    "bibi_attention_charlie_puth.mp3"
+   ],
+   "styles": {
+    "phonk": 25,
+    "instrumental": 4,
+    "vocal": 65
+   },
+   "old_songs": [
     "aggressive_1.mp3",
     "aggressive_2.mp3",
     "aggressive_3.mp3",
@@ -931,12 +1054,7 @@
     "epic_57.mp3",
     "hype_66.mp3",
     "hype_67.mp3"
-   ],
-   "styles": {
-    "phonk": 25,
-    "instrumental": 4,
-    "vocal": 65
-   }
+   ]
   },
   "epic": {
    "what_edits_use": "orchestral / cinematic instrumental build-ups (film scores) for heroic, legendary, against-all-odds moments",
@@ -948,6 +1066,23 @@
     "https://clippingcalc.com/guides/movie-and-tv-edits-guide"
    ],
    "songs": [
+    "bibi_dracula_tame_impala.mp3",
+    "epic_61.mp3",
+    "bibi_headlights_slowed_alok_alan_walker.mp3",
+    "bibi_headlights_alok_alan_walker_ft_kiddo.mp3",
+    "bibi_interworld_metamorphosis_interworld.mp3",
+    "epic_1.mp3",
+    "epic_10.mp3",
+    "epic_46.mp3",
+    "bibi_roar_katy_perry.mp3",
+    "bibi_firework_katy_perry.mp3"
+   ],
+   "styles": {
+    "phonk": 0,
+    "instrumental": 37,
+    "vocal": 39
+   },
+   "old_songs": [
     "dark_54.mp3",
     "dark_56.mp3",
     "emotional_1.mp3",
@@ -1024,12 +1159,7 @@
     "epic_64.mp3",
     "epic_65.mp3",
     "epic_66.mp3"
-   ],
-   "styles": {
-    "phonk": 0,
-    "instrumental": 37,
-    "vocal": 39
-   }
+   ]
   },
   "hype": {
    "what_edits_use": "Brazilian funk / drift phonk / aggressive phonk and rap bangers; strong from the start, the big moment on the drop (sports, gym, flex, anime fights)",
@@ -1041,6 +1171,25 @@
     "https://www.editlibrary.com/en/guides/sound-by-edit-type"
    ],
    "songs": [
+    "bibi_funk_power_extremely_slowed_yatashi.mp3",
+    "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3",
+    "bibi_headlights_slowed_alok_alan_walker.mp3",
+    "bibi_sem_demora_slowed.mp3",
+    "bibi_can_t_stop_bare_up.mp3",
+    "bibi_montagem_royal_slowed.mp3",
+    "bibi_headlights_alok_alan_walker_ft_kiddo.mp3",
+    "bibi_interworld_metamorphosis_interworld.mp3",
+    "bibi_funk_mandala_dj_samir_zericxxn_nulteex.mp3",
+    "hype_31.mp3",
+    "bibi_houdini_dua_lipa.mp3",
+    "bibi_physical_dua_lipa.mp3"
+   ],
+   "styles": {
+    "phonk": 25,
+    "instrumental": 0,
+    "vocal": 71
+   },
+   "old_songs": [
     "aggressive_1.mp3",
     "aggressive_2.mp3",
     "aggressive_3.mp3",
@@ -1137,12 +1286,65 @@
     "hype_75.mp3",
     "hype_79.mp3",
     "hype_82.mp3"
-   ],
-   "styles": {
-    "phonk": 25,
-    "instrumental": 0,
-    "vocal": 71
-   }
+   ]
   }
- }
+ },
+ "bibi_files": [
+  "bibi_dracula_tame_impala.mp3",
+  "epic_61.mp3",
+  "bibi_funk_power_extremely_slowed_yatashi.mp3",
+  "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3",
+  "bibi_headlights_slowed_alok_alan_walker.mp3",
+  "bibi_papaoutai_slowed_reverb_instrumental_dopuu.mp3",
+  "bibi_sem_demora_slowed.mp3",
+  "bibi_can_t_stop_bare_up.mp3",
+  "bibi_montagem_royal_slowed.mp3",
+  "bibi_criminal_britney_spears.mp3",
+  "bibi_just_another_day_in_nyc.mp3",
+  "bibi_headlights_alok_alan_walker_ft_kiddo.mp3",
+  "bibi_interworld_metamorphosis_interworld.mp3",
+  "bibi_theme_from_a_summer_place_percy_faith.mp3",
+  "bibi_moon_river_henry_mancini.mp3",
+  "bibi_unchained_melody_the_righteous_brothers.mp3",
+  "romance_20.mp3",
+  "bibi_what_a_wonderful_world_louis_armstrong.mp3",
+  "romance_4.mp3",
+  "dark_7.mp3",
+  "emotional_4.mp3",
+  "emotional_29.mp3",
+  "dark_34.mp3",
+  "epic_1.mp3",
+  "dark_5.mp3",
+  "romance_1.mp3",
+  "romance_2.mp3",
+  "romance_8.mp3",
+  "bibi_can_we_kiss_forever_kina_ft_adriana_proenza.mp3",
+  "romance_3.mp3",
+  "emotional_32.mp3",
+  "epic_10.mp3",
+  "bibi_nothing_s_gonna_hurt_you_baby_cigarettes_after_sex.mp3",
+  "bibi_funk_mandala_dj_samir_zericxxn_nulteex.mp3",
+  "epic_46.mp3",
+  "hype_30.mp3",
+  "hype_31.mp3",
+  "bibi_houdini_dua_lipa.mp3",
+  "bibi_new_rules_dua_lipa.mp3",
+  "bibi_physical_dua_lipa.mp3",
+  "bibi_dance_the_night_dua_lipa.mp3",
+  "bibi_one_kiss_calvin_harris_dua_lipa.mp3",
+  "bibi_roar_katy_perry.mp3",
+  "bibi_dark_horse_katy_perry.mp3",
+  "bibi_firework_katy_perry.mp3",
+  "bibi_e_t_katy_perry.mp3",
+  "bibi_last_friday_night_t_g_i_f_katy_perry.mp3",
+  "bibi_teenage_dream_katy_perry.mp3",
+  "bibi_hot_n_cold_katy_perry.mp3",
+  "bibi_attention_charlie_puth.mp3",
+  "bibi_we_don_t_talk_anymore_charlie_puth_ft_selena_gomez.mp3",
+  "bibi_one_call_away_charlie_puth.mp3",
+  "bibi_how_long_charlie_puth.mp3",
+  "bibi_light_switch_charlie_puth.mp3",
+  "bibi_left_and_right_charlie_puth_ft_jung_kook.mp3"
+ ],
+ "bibi_note": "BiBi's own song list (Dec 9 2026). Only these songs are used while any exist; the old songs stay in the release as backup. Audio is on the release (never in git). Added by the box script bibi-songs/add_all.py. old_songs in each list = the previous list (backup)."
 }

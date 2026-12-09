@@ -149,7 +149,7 @@ def test_meme_titles_and_tagged_ringtones_are_skipped_but_never_deleted():
     assert tags["hype_83.mp3"]["ringtone"] is True                           # measured: 0.45 (real songs <= 0.05)
     assert any(x.get("file") == "hype_83.mp3" for x in SM.load_catalog())     # file + list untouched
     lists = json.loads((ROOT / "config" / "genre_song_lists.json").read_text())
-    assert "hype_83.mp3" in lists["lists"]["comedy"]["songs"]
+    assert "hype_83.mp3" in lists["lists"]["comedy"].get("old_songs", lists["lists"]["comedy"]["songs"])
 
 
 def test_song_taggers_never_wipe_the_ringtone_verdict():

@@ -117,6 +117,8 @@ def rank_songs(scene: str, songs: list[dict], tags: dict, rng: random.Random | N
     last = {f: i for i, f in enumerate(recent or [])}     # higher index = used more recently
     prefs = ALLOWED.get(scene, ALLOWED["dark"])
     in_list = set(genre_list(scene, lists).get("songs") or [])
+    lists = load_genre_lists() if lists is None else lists
+    bibi = set(lists.get("bibi_files") or [])            # BiBi's own song list (Dec 9 2026)
     cands = []
     for s in songs:
         f, m = s.get("file") or "", s.get("mood") or ""
@@ -126,10 +128,19 @@ def rank_songs(scene: str, songs: list[dict], tags: dict, rng: random.Random | N
             m = prefs[0]
         t = tags.get(f) or {}
         fit = tempo_fit(t.get("bpm") or 0, scene)
-        if t.get("bpm") and fit > 30:          # far off-tempo (e.g. a 60 BPM ballad on a hype scene): skip
+        if t.get("bpm") and fit > 30 and f not in bibi:   # far off-tempo: skip (never BiBi's own picks, Dec 9)
             continue
         cands.append((prefs.index(m), last.get(f, -1), min(fit, 20.0) // 10, rng.random(), f))
-    if not cands and in_list:     # the genre's list songs are not in the bank right now: allowed moods instead
+    if not cands and in_list:
+        gl = genre_list(scene, lists)
+        if gl.get("old_songs") and set(gl["old_songs"]) != in_list:   # BiBi's songs missing: the old list (backup)
+            name = gl.get("name") or scene
+            back = {**(lists or {}), "bibi_files": [],
+                    "lists": {**((lists or {}).get("lists") or {}), name: {**gl, "songs": gl["old_songs"]}}}
+            got = rank_songs(scene, songs, tags, rng, recent, lists=back)
+            if got:
+                return got
+        # the genre's list songs are not in the bank right now: allowed moods instead
         return rank_songs(scene, songs, tags, rng, recent, lists={})
     return [f for *_, f in sorted(cands)]
 
