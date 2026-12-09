@@ -2129,6 +2129,30 @@ def silent_segments(video):
     return [ln.split("]")[-1].strip() for ln in r.stderr.splitlines() if "silence_start" in ln]
 
 
+def tail_freeze(video, dlen):
+    """Local last-frame freeze check (BIBI: no last-frame freeze): any frozen picture >= 0.6s in the last 3s."""
+    st = max(0.0, dlen - 3.0)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{st:.2f}", "-i", str(video), "-vf",
+                        "freezedetect=n=0.003:d=0.6", "-an", "-f", "null", "-"], capture_output=True, text=True)
+    return [ln.split("]")[-1].strip() for ln in r.stderr.splitlines() if "freeze_start" in ln]
+
+
+LOCAL_QC = os.environ.get("RIYIO_LOCAL_QC", "1") != "0"
+
+
+def strict_local_verdict(verdict, local):
+    """Gemini Pass 2 unavailable (quota/429): the strict local checks are the gate (BIBI Dec 9). Pass only when
+    every local check ran clean; any issue = reject + fresh clip. Off with RIYIO_LOCAL_QC=0."""
+    v = dict(verdict or {})
+    err = v.pop("qc_error", None)
+    v["qc_via"] = f"local (Gemini unavailable: {str(err)[:80]})"
+    v["pass"] = not local
+    v["issues"] = list(local)
+    v["retry_new_clip"] = bool(local)
+    v["trim_start"] = v["trim_end"] = 0
+    return v
+
+
 def preflight():
     """Fail early with a clear message instead of 30 minutes of rejected candidates."""
     if not rapid_available():
@@ -2222,6 +2246,15 @@ def main():
             local.append(f"ending sounds like a ringtone (high repeating beep, score {tone_sc})")
         if pl.get("lyric_check"):
             local.append(f"captions look like song lyrics: {pl['lyric_check']}")
+        try:
+            fz = tail_freeze(draft, dlen)
+        except Exception as e:
+            fz = [f"freeze check could not run: {type(e).__name__}"]
+        if fz:
+            local.append(f"last-frame freeze: {fz[:2]}")
+        if verdict.get("qc_error") and LOCAL_QC:
+            print("QC: Gemini Pass 2 unavailable -> strict local QC is the gate", flush=True)
+            verdict = strict_local_verdict(verdict, local)
         if verdict.get("captions_lyrics"):
             verdict["retry_new_clip"] = True
         if local:
