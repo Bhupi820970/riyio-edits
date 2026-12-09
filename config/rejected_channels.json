@@ -266,6 +266,13 @@
       "example": "JIN SAKAI KILLS KHOTUN KHAN! Final Battle & Ending | Ghost of Tsushima | (4k 60fps Max Graphics)",
       "last": "2026-12-04"
     },
+    "liverpool fc": {
+      "count": 1,
+      "channel": "Liverpool FC",
+      "reason": "pre-screen: The frames contain both the channel logo ('LFCTV' in the top right corner) and burned-in scoreboard/subtitle graphics ('LIV 1-0 BAR', 'LIV 2-0 BAR', 'LIV 4-0 BAR' in the top left corner).",
+      "example": "Reds complete miracle comeback against Barca: Liverpool 4-0 Barcelona | Champions League",
+      "last": "2026-12-09"
+    },
     "madd gamer": {
       "channel": "Madd Gamer",
       "reason": "Burned-in subtitles visible throughout",
@@ -412,6 +419,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "rt movieclips": {
+      "count": 1,
+      "channel": "RT MovieClips",
+      "reason": "Gemini Pass 1 rejected: The clip is a fan compilation splicing two separate scenes from different parts of the movie (the diner scene and the ending seminar scene).",
+      "example": "Sell me this pen scene (Both Scenes) - The Wolf of Wall Street- HD clip",
+      "last": "2026-12-09"
     },
     "saba's library 📚": {
       "count": 1,
