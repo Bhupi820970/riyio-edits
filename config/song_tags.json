@@ -411,6 +411,228 @@
   "ringtone": false,
   "ringtone_score": 0.0
  },
+ "bibi_attention_charlie_puth.mp3": {
+  "mood": "dark",
+  "bpm": 99.4,
+  "rms": 0.2783,
+  "drop_s": 110.27
+ },
+ "bibi_can_t_stop_bare_up.mp3": {
+  "mood": "hype",
+  "bpm": 172.3,
+  "rms": 0.4684,
+  "drop_s": 135.14
+ },
+ "bibi_can_we_kiss_forever_kina_ft_adriana_proenza.mp3": {
+  "mood": "romance",
+  "bpm": 112.3,
+  "rms": 0.1295,
+  "drop_s": 71.42
+ },
+ "bibi_criminal_britney_spears.mp3": {
+  "mood": "dark",
+  "bpm": 107.7,
+  "rms": 0.2437,
+  "drop_s": 174.29
+ },
+ "bibi_dance_the_night_dua_lipa.mp3": {
+  "mood": "romance",
+  "bpm": 112.3,
+  "rms": 0.2958,
+  "drop_s": 122.32
+ },
+ "bibi_dark_horse_katy_perry.mp3": {
+  "mood": "dark",
+  "bpm": 129.2,
+  "rms": 0.2804,
+  "drop_s": 139.09
+ },
+ "bibi_dracula_tame_impala.mp3": {
+  "mood": "dark",
+  "bpm": 117.5,
+  "rms": 0.1881,
+  "drop_s": 83.66
+ },
+ "bibi_e_t_katy_perry.mp3": {
+  "mood": "dark",
+  "bpm": 152.0,
+  "rms": 0.2332,
+  "drop_s": 97.13
+ },
+ "bibi_firework_katy_perry.mp3": {
+  "mood": "epic",
+  "bpm": 123.0,
+  "rms": 0.201,
+  "drop_s": 107.79
+ },
+ "bibi_funk_mandala_dj_samir_zericxxn_nulteex.mp3": {
+  "mood": "hype",
+  "bpm": 117.5,
+  "rms": 0.4513,
+  "drop_s": 45.16
+ },
+ "bibi_funk_power_extremely_slowed_yatashi.mp3": {
+  "mood": "hype",
+  "bpm": 95.7,
+  "rms": 0.4699,
+  "drop_s": 159.94
+ },
+ "bibi_headlights_alok_alan_walker_ft_kiddo.mp3": {
+  "mood": "hype",
+  "bpm": 99.4,
+  "rms": 0.2401,
+  "drop_s": 94.3
+ },
+ "bibi_headlights_slowed_alok_alan_walker.mp3": {
+  "mood": "hype",
+  "bpm": 86.1,
+  "rms": 0.258,
+  "drop_s": 107.28
+ },
+ "bibi_hot_n_cold_katy_perry.mp3": {
+  "mood": "hype",
+  "bpm": 129.2,
+  "rms": 0.2923,
+  "drop_s": 161.8
+ },
+ "bibi_houdini_dua_lipa.mp3": {
+  "mood": "hype",
+  "bpm": 117.5,
+  "rms": 0.2834,
+  "drop_s": 172.64
+ },
+ "bibi_how_long_charlie_puth.mp3": {
+  "mood": "romance",
+  "bpm": 112.3,
+  "rms": 0.2484,
+  "drop_s": 107.07
+ },
+ "bibi_interworld_metamorphosis_interworld.mp3": {
+  "mood": "hype",
+  "bpm": 172.3,
+  "rms": 0.3241,
+  "drop_s": 98.8
+ },
+ "bibi_just_another_day_in_nyc.mp3": {
+  "mood": "hype",
+  "bpm": 83.4,
+  "rms": 0.067,
+  "drop_s": 118.61
+ },
+ "bibi_last_friday_night_t_g_i_f_katy_perry.mp3": {
+  "mood": "hype",
+  "bpm": 123.0,
+  "rms": 0.3231,
+  "drop_s": 105.67
+ },
+ "bibi_left_and_right_charlie_puth_ft_jung_kook.mp3": {
+  "mood": "romance",
+  "bpm": 99.4,
+  "rms": 0.2878,
+  "drop_s": 84.1
+ },
+ "bibi_light_switch_charlie_puth.mp3": {
+  "mood": "hype",
+  "bpm": 92.3,
+  "rms": 0.18,
+  "drop_s": 184.25
+ },
+ "bibi_montagem_royal_slowed.mp3": {
+  "mood": "hype",
+  "bpm": 117.5,
+  "rms": 0.4957,
+  "drop_s": 152.86
+ },
+ "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3": {
+  "mood": "hype",
+  "bpm": 89.1,
+  "rms": 0.5304,
+  "drop_s": 100.05
+ },
+ "bibi_moon_river_henry_mancini.mp3": {
+  "mood": "romance",
+  "bpm": 92.3,
+  "rms": 0.0976,
+  "drop_s": 110.94
+ },
+ "bibi_new_rules_dua_lipa.mp3": {
+  "mood": "dark",
+  "bpm": 117.5,
+  "rms": 0.1861,
+  "drop_s": 172.66
+ },
+ "bibi_nothing_s_gonna_hurt_you_baby_cigarettes_after_sex.mp3": {
+  "mood": "romance",
+  "bpm": 95.7,
+  "rms": 0.1614,
+  "drop_s": 115.94
+ },
+ "bibi_one_call_away_charlie_puth.mp3": {
+  "mood": "romance",
+  "bpm": 92.3,
+  "rms": 0.1289,
+  "drop_s": 96.62
+ },
+ "bibi_one_kiss_calvin_harris_dua_lipa.mp3": {
+  "mood": "hype",
+  "bpm": 123.0,
+  "rms": 0.2041,
+  "drop_s": 216.41
+ },
+ "bibi_papaoutai_slowed_reverb_instrumental_dopuu.mp3": {
+  "mood": "dark",
+  "bpm": 129.2,
+  "rms": 0.2361,
+  "drop_s": 66.94
+ },
+ "bibi_physical_dua_lipa.mp3": {
+  "mood": "hype",
+  "bpm": 143.6,
+  "rms": 0.3207,
+  "drop_s": 159.87
+ },
+ "bibi_roar_katy_perry.mp3": {
+  "mood": "epic",
+  "bpm": 89.1,
+  "rms": 0.1049,
+  "drop_s": 103.26
+ },
+ "bibi_sem_demora_slowed.mp3": {
+  "mood": "hype",
+  "bpm": 112.3,
+  "rms": 0.4637,
+  "drop_s": 98.92
+ },
+ "bibi_teenage_dream_katy_perry.mp3": {
+  "mood": "romance",
+  "bpm": 117.5,
+  "rms": 0.2251,
+  "drop_s": 84.82
+ },
+ "bibi_theme_from_a_summer_place_percy_faith.mp3": {
+  "mood": "romance",
+  "bpm": 92.3,
+  "rms": 0.0883,
+  "drop_s": 61.23
+ },
+ "bibi_unchained_melody_the_righteous_brothers.mp3": {
+  "mood": "romance",
+  "bpm": 99.4,
+  "rms": 0.1243,
+  "drop_s": 115.89
+ },
+ "bibi_we_don_t_talk_anymore_charlie_puth_ft_selena_gomez.mp3": {
+  "mood": "romance",
+  "bpm": 99.4,
+  "rms": 0.2346,
+  "drop_s": 89.56
+ },
+ "bibi_what_a_wonderful_world_louis_armstrong.mp3": {
+  "mood": "hype",
+  "bpm": 71.8,
+  "rms": 0.0522,
+  "drop_s": 84.01
+ },
  "dark_1.mp3": {
   "mood": "dark",
   "bpm": 161.5,
@@ -1271,7 +1493,9 @@
   "mood": "epic",
   "bpm": 99.4,
   "rms": 0.2001,
-  "drop_s": 217.69
+  "drop_s": 217.69,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "epic_10.mp3": {
   "mood": "epic",
@@ -1639,7 +1863,9 @@
   "mood": "epic",
   "bpm": 136.0,
   "rms": 0.2111,
-  "drop_s": 65.71
+  "drop_s": 65.71,
+  "ringtone": false,
+  "ringtone_score": 0.017
  },
  "epic_62.mp3": {
   "mood": "epic",
