@@ -357,6 +357,13 @@
       "example": "The Boys [Homelander] Scene Pack 4k Like Quality Motion Tracking ",
       "last": "2026-11-26"
     },
+    "nozlio anime": {
+      "count": 1,
+      "channel": "Nozlio ANIME",
+      "reason": "pre-screen: Image 3 contains burned-in subtitle/caption text saying 'ENGLISH DUB'.",
+      "example": "\"I'm here to save you!\" Gojo Satoru Japanese & English Dub Scene - Jujutsu Kaisen | NO SUBTITLES",
+      "last": "2026-12-09"
+    },
     "nyx xade": {
       "count": 1,
       "channel": "Nyx Xade",
@@ -551,6 +558,13 @@
       "channel": "TopMovieClips",
       "reason": "pre-screen: The final frame contains end-screen overlays typical of YouTube videos, including subscription circles and watch-more boxes, making it a fan edit/compilation video format.",
       "example": "Joker Interrogation Scene - The Dark Knight (2008) Movie CLIP HD",
+      "last": "2026-12-09"
+    },
+    "toto g": {
+      "count": 1,
+      "channel": "Toto G",
+      "reason": "Gemini Pass 1 rejected: The clip is a fan edit/composite video featuring spliced footage and synthetic AI dialogue.",
+      "example": "Homelander takes V1 | The Boys 5x6 | HD",
       "last": "2026-12-09"
     },
     "trailer trash": {

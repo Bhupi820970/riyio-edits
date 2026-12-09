@@ -511,7 +511,9 @@
   "mood": "hype",
   "bpm": 172.3,
   "rms": 0.3241,
-  "drop_s": 98.8
+  "drop_s": 98.8,
+  "ringtone": false,
+  "ringtone_score": 0.0
  },
  "bibi_just_another_day_in_nyc.mp3": {
   "mood": "hype",
