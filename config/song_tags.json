@@ -1501,7 +1501,9 @@
   "mood": "epic",
   "bpm": 80.7,
   "rms": 0.2284,
-  "drop_s": 118.0
+  "drop_s": 118.0,
+  "ringtone": false,
+  "ringtone_score": 0.083
  },
  "epic_11.mp3": {
   "mood": "epic",

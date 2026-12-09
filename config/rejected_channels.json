@@ -98,6 +98,13 @@
       "example": "THE WOLF OF WALL STREET (2013) | |Sell Me the Pen\" | Recruiting his Friends Scene 4K UHD",
       "last": "2026-11-23"
     },
+    "clip": {
+      "count": 1,
+      "channel": "Clip",
+      "reason": "pre-screen: There is a channel logo present in the top right corner of the video frames.",
+      "example": "Heisenberg's Iconic \"Say My Name\" Moment - BREAKING BAD Clip | Bryan Cranston, Aaron Paul",
+      "last": "2026-12-09"
+    },
     "critic picks": {
       "count": 1,
       "channel": "Critic Picks",
@@ -301,12 +308,26 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "moviemonks": {
+      "count": 1,
+      "channel": "MovieMonks",
+      "reason": "pre-screen: The video frames contain burned-in screenplay text subtitles at the bottom of each image.",
+      "example": "Script To Screen: The Dark Knight Joker Interrogation Scene 4k",
+      "last": "2026-12-09"
+    },
     "movies official": {
       "count": 1,
       "channel": "MOVIES OFFICIAL",
       "reason": "pre-screen: Subtitle present in the second frame ('[crowd chanting] Professor! Professor!')",
       "example": "Finally Professor Enter The Bank Of Spain - Money Heist Scenes (Season 5)",
       "last": "2026-11-23"
+    },
+    "moving pictures": {
+      "count": 1,
+      "channel": "Moving Pictures",
+      "reason": "pre-screen: The frames contain a 'MOVING PICTURES' logo watermark in the bottom-left corner.",
+      "example": "\"Say My Name\" | Breaking Bad (Bryan Cranston)",
+      "last": "2026-12-09"
     },
     "mr alien": {
       "count": 1,
@@ -413,6 +434,13 @@
       "example": "Puss in Boots: The Last Wish – Death Scene 2 💀 | The Wolf 4k 120fps",
       "last": "2026-12-06"
     },
+    "ramon vermij": {
+      "count": 1,
+      "channel": "Ramon Vermij",
+      "reason": "pre-screen: Frames 2 and 3 contain burned-in subtitles at the bottom of the screen.",
+      "example": "Kung Fu Panda - Peach Tree of Wisdom",
+      "last": "2026-12-09"
+    },
     "rotten tomatoes tv": {
       "channel": "Rotten Tomatoes TV",
       "reason": "Hardcoded platform watermark ('Rotten Tomatoes TV')",
@@ -518,6 +546,13 @@
       "example": "Naruto vs pain full fight english dub | The Most Epic Fight In Anime History: Naruto Vs. Pain | 😮🤯💥",
       "last": "2026-12-09"
     },
+    "topmovieclips": {
+      "count": 1,
+      "channel": "TopMovieClips",
+      "reason": "pre-screen: The final frame contains end-screen overlays typical of YouTube videos, including subscription circles and watch-more boxes, making it a fan edit/compilation video format.",
+      "example": "Joker Interrogation Scene - The Dark Knight (2008) Movie CLIP HD",
+      "last": "2026-12-09"
+    },
     "trailer trash": {
       "channel": "TRAILER TRASH",
       "reason": "Visible OTT logo, hardcoded subtitles",
@@ -559,6 +594,13 @@
       "reason": "Gemini Pass 1 rejected: Video contains screen recording UI controls overlay and is a fan edit montage.",
       "example": "Stranger Things 5 Episode 4 Endings Scene",
       "last": "2026-11-29"
+    },
+    "wise words by": {
+      "count": 1,
+      "channel": "Wise Words By",
+      "reason": "pre-screen: The images contain a 'VEED.IO' watermark in the top right corner and burned-in subtitles at the bottom of each frame.",
+      "example": "Peach Tree | Master Oogway's Profound Guidance | Kung Fu Panda",
+      "last": "2026-12-09"
     },
     "words we carry": {
       "count": 1,
