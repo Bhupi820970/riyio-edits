@@ -7,6 +7,13 @@
       "example": "Ghost of Yotei - JIN SAKAI Cutscene (Ghost of Tsushima Easter Egg)",
       "last": "2026-12-06"
     },
+    "ai enhancer": {
+      "count": 1,
+      "channel": "AI Enhancer",
+      "reason": "Gemini Pass 1 rejected: The clip is a fan edit/music video with background track and voiceovers.",
+      "example": "Spider-Man: Into The Spider Verse – \"Leap of Faith\" Movie Clip (8K) (Remastered)",
+      "last": "2026-12-10"
+    },
     "amdgameryt": {
       "count": 1,
       "channel": "AMDGamerYT",
@@ -20,6 +27,13 @@
       "reason": "pre-screen: All frames contain a channel logo in the top left corner ('ANI WORDS') and burned-in subtitles at the bottom.",
       "example": "Rengoku's words || Demon Slayer ||",
       "last": "2026-12-06"
+    },
+    "anime dubbed": {
+      "count": 1,
+      "channel": "Anime dubbed",
+      "reason": "pre-screen: The images contain a UI overlay (system notification box) in the final frame.",
+      "example": "“Arise” jin-woo vs igris dubbed (solo leveling ep 12)",
+      "last": "2026-12-10"
     },
     "arthas 氏より育ち": {
       "count": 1,
@@ -111,6 +125,13 @@
       "reason": "Gemini Pass 1 rejected: Burned-in text watermark ('Oppenheimer Universal Pictures') present on screen.",
       "example": "\"Oppenheimer\" clip: Robert Downey Jr. and Cillian Murphy",
       "last": "2026-12-01"
+    },
+    "chimichangadas": {
+      "count": 1,
+      "channel": "Chimichangadas",
+      "reason": "pre-screen: There is a watermark text overlay 'youtube.com/chimichangud' with channel branding icons in the bottom right corner of the frames.",
+      "example": "Johnny Silverhand takes V to see Night City | Night City Cutscene V — Cyberpunk 2077 (4k) (60fps)",
+      "last": "2026-12-10"
     },
     "cinematico": {
       "count": 1,
@@ -217,6 +238,13 @@
       "example": "Eleven Vs Vecna Final Fight Scene(4K) | Vecna Death Scene | Stranger Things Season 5 Vol 3 | HDR |",
       "last": "2026-12-04"
     },
+    "filmspot trailer": {
+      "count": 1,
+      "channel": "FilmSpot Trailer",
+      "reason": "pre-screen: The 'FILMSPOT' logo is present in the bottom left corner of all frames.",
+      "example": "Batman Meets The Joker - Deleted Scene | THE BATMAN (NEW 2022) Movie CLIP 4K",
+      "last": "2026-12-10"
+    },
     "filmzone tv": {
       "channel": "FilmZone Tv",
       "reason": "Fan edit / compilation splicing animated film with live-action",
@@ -230,6 +258,13 @@
       "reason": "pre-screen: The frames contain channel logos (F2 Formula 2 Championship in the top right), burned-in subtitles or text graphics (such as 'WOW! WOOOO!' and driver info boxes), and the overall video sho",
       "example": "Formula 2's Top Overtakes Of 2024!",
       "last": "2026-12-05"
+    },
+    "formula maximale": {
+      "count": 1,
+      "channel": "Formula Maximale",
+      "reason": "pre-screen: The images contain graphic overlays, a picture-in-picture insert, and statistical text boxes.",
+      "example": "Max Verstappen & GP's LAST EVER Victory Team Radio! | 2026 Abu Dhabi GP",
+      "last": "2026-12-10"
     },
     "gameclips": {
       "channel": "GameClips",
@@ -245,11 +280,25 @@
       "example": "Puss Fights for the Last Wish (Full Scene) | Puss in Boots: The Last Wish",
       "last": "2026-12-04"
     },
+    "hd film tributes": {
+      "count": 1,
+      "channel": "HD Film Tributes",
+      "reason": "Gemini Pass 1 rejected: The video is a fan edit/tribute compilation featuring a channel logo intro and background music throughout.",
+      "example": "Fight Club • Where Is My Mind • Pixies",
+      "last": "2026-12-10"
+    },
     "ign movie trailers": {
       "count": 1,
       "channel": "IGN Movie Trailers",
       "reason": "pre-screen: The frames contain a copyright watermark in the top right corner ('©Solo Leveling Animation Partners').",
       "example": "Solo Leveling - Official Episode 6 Clip (English Dub) | IGN Fan Fest 2024",
+      "last": "2026-12-10"
+    },
+    "inextreme全能": {
+      "count": 1,
+      "channel": "Inextreme全能",
+      "reason": "pre-screen: Frames 1 and 2 contain burned-in subtitles at the bottom ('For real, real.' and 'The true essence of cursed energy!').",
+      "example": "\"Throughout Heaven and Earth, I Alone Am The Honored One\" - Gojo Satoru",
       "last": "2026-12-10"
     },
     "its gyal": {
@@ -293,6 +342,13 @@
       "reason": "pre-screen: Burned-in subtitles are present across multiple frames.",
       "example": "Joker (2019) Arthur kills Murray Franklin on TV Show scene",
       "last": "2026-12-07"
+    },
+    "kinas official": {
+      "count": 1,
+      "channel": "KiNAS Official ",
+      "reason": "pre-screen: An [adult swim] watermark is present in the bottom right corner across all frames.",
+      "example": "Eren apologize to Ramzi ‐ Attack on Titan Final Chapter Eng Dub (1080p)",
+      "last": "2026-12-10"
     },
     "le stelpoul": {
       "count": 1,
@@ -356,6 +412,13 @@
       "reason": "pre-screen: Subtitle present in the second frame ('[crowd chanting] Professor! Professor!')",
       "example": "Finally Professor Enter The Bank Of Spain - Money Heist Scenes (Season 5)",
       "last": "2026-11-23"
+    },
+    "moviesnova": {
+      "count": 1,
+      "channel": "Moviesnova",
+      "reason": "Gemini Pass 1 rejected: Burned-in subtitles are visible on screen.",
+      "example": "Funeral of Tommy Shelby Scene  | The Immortal Man  Peaky Blinders Emotional Moment ",
+      "last": "2026-12-10"
     },
     "moving pictures": {
       "count": 1,
@@ -462,6 +525,13 @@
       "example": "Jin Sakai Cutscene - Ghost of Yōtei | PLAYVADE | 4K Cutscenes",
       "last": "2026-11-23"
     },
+    "point zero": {
+      "count": 1,
+      "channel": "Point Zero",
+      "reason": "pre-screen: The frames contain both burned-in subtitles at the bottom and a 'Point Zero' channel logo in the top right corner of the first frame.",
+      "example": "Johnny Silverhand visits his Grave - Correct Dialogue for Secret Ending | Cyberpunk 2077 [4K]",
+      "last": "2026-12-10"
+    },
     "popcorn picks": {
       "count": 1,
       "channel": "Popcorn Picks",
@@ -482,6 +552,13 @@
       "reason": "pre-screen: Frames 2 and 3 contain burned-in subtitles at the bottom of the screen.",
       "example": "Kung Fu Panda - Peach Tree of Wisdom",
       "last": "2026-12-09"
+    },
+    "reelmood": {
+      "count": 1,
+      "channel": "Reelmood",
+      "reason": "pre-screen: Burned-in subtitles are visible at the bottom of frame 2 ('child die.').",
+      "example": "I'm Here Now, Murph | Emotional Goodbye Scene | Interstellar (2014)",
+      "last": "2026-12-10"
     },
     "rotten tomatoes tv": {
       "channel": "Rotten Tomatoes TV",
@@ -623,6 +700,13 @@
       "example": "SPIDER-MAN INTO THE SPIDER VERSE ''Leap Of Faith'' Movie Clip (4K ULTRA HD) 2018 trailer",
       "last": "2026-11-29"
     },
+    "trendi": {
+      "count": 1,
+      "channel": "Trendi",
+      "reason": "pre-screen: The first frame contains burned-in subtitles ('INFACT YOU ARE LOOKING AT THE BEST CLOSER').",
+      "example": "Harvey Specter Edit (The Best Closer)",
+      "last": "2026-12-10"
+    },
     "ussen": {
       "count": 1,
       "channel": "Ussen",
@@ -643,6 +727,13 @@
       "reason": "Gemini Pass 1 rejected: The video is a fan edit / compilation clip pack without dialogue.",
       "example": "HOMELANDER 4K SCENE PACK WITH CC | BY VERY IMPORTANT PERSON",
       "last": "2026-12-05"
+    },
+    "vtm studios": {
+      "count": 1,
+      "channel": "VTM Studios",
+      "reason": "pre-screen: Frames contain a network logo ('vtm') in the upper left corner and burned-in subtitles/credits at the bottom.",
+      "example": "The Professor Puts On a Clown Disguise | Money Heist | VTM",
+      "last": "2026-12-10"
     },
     "wave clips": {
       "count": 1,

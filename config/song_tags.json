@@ -543,7 +543,9 @@
   "mood": "hype",
   "bpm": 117.5,
   "rms": 0.4957,
-  "drop_s": 152.86
+  "drop_s": 152.86,
+  "ringtone": false,
+  "ringtone_score": 0.05
  },
  "bibi_montagem_zora_ultra_slowed_wuys_kit.mp3": {
   "mood": "hype",
