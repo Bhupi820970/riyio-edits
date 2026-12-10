@@ -7,6 +7,13 @@
       "example": "Ghost of Yotei - JIN SAKAI Cutscene (Ghost of Tsushima Easter Egg)",
       "last": "2026-12-06"
     },
+    "amdgameryt": {
+      "count": 1,
+      "channel": "AMDGamerYT",
+      "reason": "pre-screen: Frames contain a LibertyCity channel logo watermark in the top right corner and 'Missing Scene' title text overlays.",
+      "example": "GTA 5 deleted cutscene of Michael & Trevor",
+      "last": "2026-12-10"
+    },
     "ani words": {
       "count": 1,
       "channel": "Ani Words",
@@ -56,6 +63,13 @@
       "example": "Gladiator (2000): My Name Is Maximus Scene",
       "last": "2026-11-23"
     },
+    "bloody haseo": {
+      "count": 1,
+      "channel": "Bloody Haseo",
+      "reason": "pre-screen: Subtitles are present at the bottom of the frames.",
+      "example": "GTA V cutscene (Michael and Trevor)",
+      "last": "2026-12-10"
+    },
     "boxoffice animation ☆ die besten filme auf deutsch": {
       "count": 1,
       "channel": "Boxoffice Animation ☆ Die Besten Filme auf Deutsch",
@@ -84,6 +98,13 @@
       "example": "Kung Fu Panda (2008) Master Shifu Vs. Tai Lung Scene (Full Screen Version) ",
       "last": "2026-11-28"
     },
+    "canada box office 🍁": {
+      "count": 1,
+      "channel": "Canada Box Office 🍁",
+      "reason": "pre-screen: The images contain a channel logo/watermark in the bottom-left corner ('CanadaBoxOffice').",
+      "example": "“Remember Who You Are” — Mufasa’s Message to Simba | The Lion King (2019)",
+      "last": "2026-12-10"
+    },
     "cbs sunday morning": {
       "count": 1,
       "channel": "CBS Sunday Morning",
@@ -104,6 +125,13 @@
       "reason": "pre-screen: There is a channel logo present in the top right corner of the video frames.",
       "example": "Heisenberg's Iconic \"Say My Name\" Moment - BREAKING BAD Clip | Bryan Cranston, Aaron Paul",
       "last": "2026-12-09"
+    },
+    "codoii": {
+      "count": 1,
+      "channel": "Codoii",
+      "reason": "Gemini Pass 1 rejected: The video contains a copyright disclaimer text overlay and watermarks at the beginning, and lacks a clean, continuous English conversation exchange fitting the RIYIO structure.",
+      "example": "Stranger Things 2 - Eleven Closes Gate / Monster Trapped Scene",
+      "last": "2026-12-10"
     },
     "critic picks": {
       "count": 1,
@@ -216,6 +244,13 @@
       "reason": "pre-screen: There is a yellow flower-like channel logo/watermark in the bottom-left corner of all the provided frames.",
       "example": "Puss Fights for the Last Wish (Full Scene) | Puss in Boots: The Last Wish",
       "last": "2026-12-04"
+    },
+    "ign movie trailers": {
+      "count": 1,
+      "channel": "IGN Movie Trailers",
+      "reason": "pre-screen: The frames contain a copyright watermark in the top right corner ('©Solo Leveling Animation Partners').",
+      "example": "Solo Leveling - Official Episode 6 Clip (English Dub) | IGN Fan Fest 2024",
+      "last": "2026-12-10"
     },
     "its gyal": {
       "count": 1,
@@ -539,6 +574,13 @@
       "example": "Harvey Specter Being a Badass in Season 1 | Suits",
       "last": "2026-12-04"
     },
+    "the .joker": {
+      "count": 1,
+      "channel": "The .Joker",
+      "reason": "pre-screen: The frames contain a television news network logo ('GCN') and a news ticker/subtitle reading 'BREAKING NEWS BATMAN DEAD?' at the bottom of the screen in the last two frames.",
+      "example": "The Dark Knight: TV scene  HD",
+      "last": "2026-12-10"
+    },
     "the real puss in boots": {
       "count": 1,
       "channel": "The Real Puss In Boots",
@@ -622,6 +664,13 @@
       "reason": "pre-screen: The frames contain burned-in subtitles.",
       "example": "Set Your Heart Ablaze - Rengoku's Last Words | Demon Slayer",
       "last": "2026-12-06"
+    },
+    "zelexfps": {
+      "count": 1,
+      "channel": "ZelexFPS",
+      "reason": "pre-screen: Frames contain a channel/studio logo (ZELEX FPS) in the corner and burned-in subtitles at the bottom.",
+      "example": "GTA 5 Enhanced Michael & Trevor Reunion Scene With x2 DLSS 5",
+      "last": "2026-12-10"
     }
   }
 }
