@@ -1,5 +1,12 @@
 {
   "channels": {
+    "ackeroff": {
+      "count": 1,
+      "channel": "ackeroff",
+      "reason": "pre-screen: The frames contain custom stylized text overlays ('dad?', 'I DON'T KNOW HOW TO BE LIKE YOU', 'NO, SIMBA', 'AND NEVER WILL') as well as a watermark ('aCKeΓOFF'), indicating it is a fan edit",
+      "example": "\"Remember Who You Are\" | The Lion King | #mufasa #lionking #edit #foryou",
+      "last": "2026-12-11"
+    },
     "adushaiq": {
       "count": 1,
       "channel": "Adushaiq",
@@ -105,6 +112,13 @@
       "example": "\"My name is Maximus Decimus Meridius and I will have my vengeance\" | Gladiator | CLIP",
       "last": "2026-12-07"
     },
+    "boxoffice | die besten filmmomente": {
+      "count": 1,
+      "channel": "Boxoffice | Die Besten Filmmomente",
+      "reason": "pre-screen: There is a red channel logo box with the letter 'B' in the top left corner of every frame.",
+      "example": "Sagen Sie meinen Namen | Breaking Bad | German Deutsch Clip",
+      "last": "2026-12-11"
+    },
     "cade the videomaker": {
       "count": 1,
       "channel": "Cade The Videomaker",
@@ -146,6 +160,13 @@
       "reason": "pre-screen: There is a channel logo present in the top right corner of the video frames.",
       "example": "Heisenberg's Iconic \"Say My Name\" Moment - BREAKING BAD Clip | Bryan Cranston, Aaron Paul",
       "last": "2026-12-09"
+    },
+    "clips & chill": {
+      "count": 1,
+      "channel": "Clips & Chill",
+      "reason": "pre-screen: There is a 'CLIPS CHILL' watermark/logo visible in the top right corner of all frames.",
+      "example": "“Say My Name!\" Heisenberg Intimidates His Competition | Breaking Bad (Bryan Cranston, Aaron Paul)",
+      "last": "2026-12-11"
     },
     "codoii": {
       "count": 1,
@@ -202,6 +223,13 @@
       "reason": "Gemini Pass 1 rejected: The video is a compilation of multiple cutscenes from throughout the game.",
       "example": "Kratos Scene Pack | God Of War 2018 (no subtitles)",
       "last": "2026-11-27"
+    },
+    "family movie picks": {
+      "count": 1,
+      "channel": "Family Movie Picks",
+      "reason": "pre-screen: There is a popcorn bucket logo watermark in the bottom-left corner of all frames.",
+      "example": "Master Shifu Battles Tai Lung | Kung Fu Panda",
+      "last": "2026-12-11"
     },
     "fc barcelona": {
       "count": 1,
@@ -580,6 +608,13 @@
       "reason": "pre-screen: Frames 1 and 5 contain burnt-in subtitle/caption overlays.",
       "example": "Arya Stark Killing Walder Frey (GOT SCENE)",
       "last": "2026-12-07"
+    },
+    "sanjum pathan": {
+      "count": 1,
+      "channel": "SANJUM PATHAN",
+      "reason": "pre-screen: The frames contain the watermark 'SANJUMPATHAN' overlaid in the center of the image.",
+      "example": "Jujutsu Kaisen Season 2 | SaturoGojo Dub | Episode - 4 and 5 | English Dubbed  💜💙",
+      "last": "2026-12-11"
     },
     "scenes through time": {
       "count": 1,
