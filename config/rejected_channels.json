@@ -497,6 +497,13 @@
       "example": "LEAVE ONE WOLF ALIVE: Arya Stark Revenge On House Frey  | 4K | Game Of Thrones S7",
       "last": "2026-11-29"
     },
+    "osiam films": {
+      "count": 1,
+      "channel": "OSIAM FILMS",
+      "reason": "pre-screen: Burned-in subtitles are present in frames 1 and 3.",
+      "example": "JOKER - Rehearsing For Murray Franklin Show (1080p)",
+      "last": "2026-12-11"
+    },
     "otaku gaming": {
       "channel": "Otaku Gaming",
       "reason": "Channel watermark overlay in the bottom right corner",
@@ -790,6 +797,13 @@
       "reason": "pre-screen: The frames contain burned-in subtitles.",
       "example": "Set Your Heart Ablaze - Rengoku's Last Words | Demon Slayer",
       "last": "2026-12-06"
+    },
+    "zanar": {
+      "count": 1,
+      "channel": "Zanar",
+      "reason": "pre-screen: The frames contain burned-in subtitles.",
+      "example": "Red Dead Redemption 2 - Arthur Tells Sister He's Dying & Is Afraid (Very Sad Cutscene)",
+      "last": "2026-12-11"
     },
     "zelexfps": {
       "count": 1,
