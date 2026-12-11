@@ -518,6 +518,13 @@
       "example": "Vecna Killing Max Mayfied Scene Stranger Things Season 4 Episode 9 HD",
       "last": "2026-12-06"
     },
+    "msvd": {
+      "count": 1,
+      "channel": "MSVD",
+      "reason": "pre-screen: The frames contain the television broadcast graphics, race leaderboards, and network watermark bugs.",
+      "example": "Chinese commentators react to Zhou overtake and point finish in F1",
+      "last": "2026-12-11"
+    },
     "noaue": {
       "count": 1,
       "channel": "Noaue",
@@ -867,6 +874,13 @@
       "reason": "pre-screen: Frames contain a channel/studio logo (ZELEX FPS) in the corner and burned-in subtitles at the bottom.",
       "example": "GTA 5 Enhanced Michael & Trevor Reunion Scene With x2 DLSS 5",
       "last": "2026-12-10"
+    },
+    "「 battleeditz 」": {
+      "count": 1,
+      "channel": "「 BattleEditz 」",
+      "reason": "Gemini Pass 1 rejected: Fan edit clip with music and no spoken English dialogue.",
+      "example": "Arthur Morgan Scene Pack for Edits | 4K no CC",
+      "last": "2026-12-11"
     }
   }
 }

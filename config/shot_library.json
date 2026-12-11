@@ -3045,6 +3045,158 @@
  },
  "john wick": {
   "sources": {
+   "6E5ZgjOXgNU": {
+    "channel": "John Wick",
+    "shots": [
+     {
+      "e": 282.88,
+      "energy": 0.0,
+      "hash": "4919150981678594646",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 17.7,
+      "s": 282.37
+     },
+     {
+      "e": 288.88,
+      "energy": 10.0,
+      "hash": "506390590209855247",
+      "kind": "action",
+      "loud": 2.7,
+      "motion": 0.2,
+      "s": 288.62
+     },
+     {
+      "e": 302.31,
+      "energy": 10.0,
+      "hash": "16855260236912126041",
+      "kind": "action",
+      "loud": 4.7,
+      "motion": 12.4,
+      "s": 299.75
+     },
+     {
+      "e": 313.13,
+      "energy": 10.0,
+      "hash": "2988535729338270988",
+      "kind": "action",
+      "loud": 4.4,
+      "motion": 7.6,
+      "s": 310.37
+     },
+     {
+      "e": 320.88,
+      "energy": 0.0,
+      "hash": "2632717114419384079",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 22.3,
+      "s": 319.37
+     },
+     {
+      "e": 331.75,
+      "energy": 10.0,
+      "hash": "17628925958509074584",
+      "kind": "action",
+      "loud": 3.7,
+      "motion": 11.6,
+      "s": 329.37
+     },
+     {
+      "e": 339.13,
+      "energy": 0.0,
+      "hash": "1746338088742632510",
+      "kind": "",
+      "loud": 8.3,
+      "motion": 25.6,
+      "s": 338.87
+     },
+     {
+      "e": 354.03,
+      "energy": 10.0,
+      "hash": "17497270440397554387",
+      "kind": "action",
+      "loud": 5.5,
+      "motion": 11.0,
+      "s": 351.68
+     },
+     {
+      "e": 378.93,
+      "energy": 10.0,
+      "hash": "72481468942741809",
+      "kind": "action",
+      "loud": 3.7,
+      "motion": 8.0,
+      "s": 376.32
+     },
+     {
+      "e": 395.88,
+      "energy": 9.0,
+      "hash": "6433788409166719081",
+      "kind": "hero",
+      "loud": 10.0,
+      "motion": 22.9,
+      "s": 395.37
+     },
+     {
+      "e": 403.88,
+      "energy": 10.0,
+      "hash": "18068653639324977320",
+      "kind": "action",
+      "loud": 3.0,
+      "motion": 15.5,
+      "s": 403.62
+     },
+     {
+      "e": 411.13,
+      "energy": 0.0,
+      "hash": "13568577521793718744",
+      "kind": "",
+      "loud": 7.9,
+      "motion": 26.8,
+      "s": 410.87
+     },
+     {
+      "e": 415.13,
+      "energy": 10.0,
+      "hash": "5825437151188349938",
+      "kind": "action",
+      "loud": 10.0,
+      "motion": 17.1,
+      "s": 412.62
+     },
+     {
+      "e": 417.63,
+      "energy": 10.0,
+      "hash": "4473864624106439943",
+      "kind": "action",
+      "loud": 10.0,
+      "motion": 14.9,
+      "s": 415.37
+     },
+     {
+      "e": 423.75,
+      "energy": 10.0,
+      "hash": "361991154915969448",
+      "kind": "action",
+      "loud": 6.0,
+      "motion": 15.9,
+      "s": 420.87
+     },
+     {
+      "e": 437.23,
+      "energy": 10.0,
+      "hash": "3907533037769503563",
+      "kind": "hero",
+      "loud": 5.6,
+      "motion": 6.7,
+      "s": 434.62
+     }
+    ],
+    "title": "John Wick 1 | I'm Thinking I'm Back Scene",
+    "updated": 1797013478,
+    "url": "https://youtu.be/6E5ZgjOXgNU"
+   },
    "Ib21sMpp8yo": {
     "channel": "Lionsgate Movies",
     "shots": [
@@ -3185,6 +3337,167 @@
     "title": "John Wick - 4K | Yeah! I'm thinking I'm back | Your son took that from me | John Wick #14",
     "updated": 1796616579,
     "url": "https://youtu.be/VvOjBgldoO8"
+   },
+   "WSxY5q4S5J0": {
+    "channel": "SPSMedia.",
+    "shots": [
+     {
+      "e": 8.52,
+      "energy": 8.0,
+      "hash": "1389298119154304775",
+      "kind": "close",
+      "loud": 4.7,
+      "motion": 1.5,
+      "s": 5.82
+     },
+     {
+      "e": 16.63,
+      "energy": 8.0,
+      "hash": "7306357261594753914",
+      "kind": "hero",
+      "loud": 8.0,
+      "motion": 5.3,
+      "s": 13.93
+     },
+     {
+      "e": 28.88,
+      "energy": 8.0,
+      "hash": "17938102164453384416",
+      "kind": "close",
+      "loud": 7.3,
+      "motion": 17.9,
+      "s": 26.88
+     },
+     {
+      "e": 59.79,
+      "energy": 10.0,
+      "hash": "3726353128651287772",
+      "kind": "action",
+      "loud": 7.0,
+      "motion": 10.3,
+      "s": 57.35
+     },
+     {
+      "e": 104.38,
+      "energy": 0.0,
+      "hash": "7292793658138789331",
+      "kind": "",
+      "loud": 8.4,
+      "motion": 21.6,
+      "s": 103.62
+     },
+     {
+      "e": 109.63,
+      "energy": 8.0,
+      "hash": "10430552084831261633",
+      "kind": "hero",
+      "loud": 6.7,
+      "motion": 10.3,
+      "s": 108.37
+     },
+     {
+      "e": 117.75,
+      "energy": 8.0,
+      "hash": "13004824154937127731",
+      "kind": "close",
+      "loud": 6.2,
+      "motion": 15.4,
+      "s": 115.12
+     },
+     {
+      "e": 124.13,
+      "energy": 10.0,
+      "hash": "1272425431382094839",
+      "kind": "action",
+      "loud": 7.1,
+      "motion": 15.9,
+      "s": 120.87
+     },
+     {
+      "e": 147.5,
+      "energy": 9.0,
+      "hash": "4334758690817061362",
+      "kind": "hero",
+      "loud": 3.2,
+      "motion": 12.2,
+      "s": 145.62
+     },
+     {
+      "e": 158.13,
+      "energy": 10.0,
+      "hash": "2277586750270582148",
+      "kind": "action",
+      "loud": 7.5,
+      "motion": 12.2,
+      "s": 157.12
+     },
+     {
+      "e": 161.63,
+      "energy": 0.0,
+      "hash": "6568543174084331795",
+      "kind": "",
+      "loud": 9.8,
+      "motion": 26.1,
+      "s": 161.37
+     },
+     {
+      "e": 170.13,
+      "energy": 0.0,
+      "hash": "17393290095493198908",
+      "kind": "",
+      "loud": 8.5,
+      "motion": 22.8,
+      "s": 169.37
+     },
+     {
+      "e": 175.63,
+      "energy": 0.0,
+      "hash": "17070304945764660310",
+      "kind": "",
+      "loud": 8.1,
+      "motion": 22.3,
+      "s": 175.37
+     },
+     {
+      "e": 183.38,
+      "energy": 0.0,
+      "hash": "5484289336081683990",
+      "kind": "",
+      "loud": 9.2,
+      "motion": 22.2,
+      "s": 181.87
+     },
+     {
+      "e": 184.38,
+      "energy": 0.0,
+      "hash": "13452517053914015205",
+      "kind": "",
+      "loud": 7.7,
+      "motion": 25.7,
+      "s": 184.12
+     },
+     {
+      "e": 186.63,
+      "energy": 0.0,
+      "hash": "15332173800250966658",
+      "kind": "",
+      "loud": 7.6,
+      "motion": 26.6,
+      "s": 186.12
+     },
+     {
+      "e": 203.88,
+      "energy": 10.0,
+      "hash": "15300238054178239925",
+      "kind": "action",
+      "loud": 6.8,
+      "motion": 15.2,
+      "s": 201.37
+     }
+    ],
+    "title": "Kaleida - Think John Wick Club Scene OST (Sound Boosted)",
+    "updated": 1797013478,
+    "url": "https://youtu.be/WSxY5q4S5J0"
    },
    "WqUaRZequXU": {
     "channel": "The FHQ",
@@ -5258,95 +5571,6 @@
  },
  "naruto shippuden": {
   "sources": {
-   "18foq__Yut0": {
-    "channel": "Peliconious",
-    "shots": [
-     {
-      "e": 17.75,
-      "energy": 9.0,
-      "hash": "5891765775734368055",
-      "kind": "close",
-      "loud": 4.0,
-      "motion": 0.5,
-      "s": 15.12
-     },
-     {
-      "e": 26.13,
-      "energy": 8.0,
-      "hash": "12087873339995287841",
-      "kind": "close",
-      "loud": 9.4,
-      "motion": 0.1,
-      "s": 23.38
-     },
-     {
-      "e": 33.13,
-      "energy": 9.0,
-      "hash": "13706599704208241272",
-      "kind": "close",
-      "loud": 5.3,
-      "motion": 0.2,
-      "s": 31.62
-     },
-     {
-      "e": 57.56,
-      "energy": 10.0,
-      "hash": "14955773294949142431",
-      "kind": "close",
-      "loud": 2.3,
-      "motion": 0.9,
-      "s": 54.87
-     },
-     {
-      "e": 103.13,
-      "energy": 10.0,
-      "hash": "16620396998961334053",
-      "kind": "close",
-      "loud": 3.7,
-      "motion": 0.8,
-      "s": 100.87
-     },
-     {
-      "e": 128.88,
-      "energy": 9.0,
-      "hash": "6190448172349909416",
-      "kind": "close",
-      "loud": 5.1,
-      "motion": 0.8,
-      "s": 126.63
-     },
-     {
-      "e": 142.0,
-      "energy": 10.0,
-      "hash": "8198686327619292823",
-      "kind": "close",
-      "loud": 0.6,
-      "motion": 6.7,
-      "s": 139.87
-     },
-     {
-      "e": 220.29,
-      "energy": 10.0,
-      "hash": "3769742412858200866",
-      "kind": "close",
-      "loud": 7.6,
-      "motion": 0.5,
-      "s": 218.21
-     },
-     {
-      "e": 250.04,
-      "energy": 9.0,
-      "hash": "11991207371773236211",
-      "kind": "close",
-      "loud": 6.2,
-      "motion": 0.1,
-      "s": 247.37
-     }
-    ],
-    "title": "Pain's Cycle of Hatred (English Dub)",
-    "updated": 1796801848,
-    "url": "https://youtu.be/18foq__Yut0"
-   },
    "3p9AcQchYK0": {
     "channel": "\u300cTakaHoro\u300d",
     "shots": [
@@ -5400,49 +5624,112 @@
     "updated": 1796977639,
     "url": "https://youtu.be/3p9AcQchYK0"
    },
-   "C1GNe6LdG4g": {
-    "channel": "Shreyash Darade",
+   "MiF-VdpiNbI": {
+    "channel": "AnimeFAM",
     "shots": [
      {
-      "e": 40.94,
-      "energy": 4.0,
-      "hash": "10570849320208372503",
-      "kind": "hero",
-      "loud": 3.0,
-      "motion": 1.4,
-      "s": 38.37
-     },
-     {
-      "e": 135.88,
+      "e": 34.63,
       "energy": 8.0,
-      "hash": "15550169106862370831",
+      "hash": "11110672082516987470",
       "kind": "hero",
-      "loud": 1.6,
-      "motion": 2.1,
-      "s": 133.21
+      "loud": 3.3,
+      "motion": 3.3,
+      "s": 32.87
      },
      {
-      "e": 150.13,
+      "e": 142.38,
+      "energy": 0.0,
+      "hash": "17922277114035222680",
+      "kind": "",
+      "loud": 8.8,
+      "motion": 27.3,
+      "s": 142.12
+     },
+     {
+      "e": 143.38,
+      "energy": 0.0,
+      "hash": "1446688315719488933",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 18.7,
+      "s": 142.62
+     },
+     {
+      "e": 230.38,
+      "energy": 4.0,
+      "hash": "5810503939122138629",
+      "kind": "hero",
+      "loud": 0.8,
+      "motion": 0.7,
+      "s": 227.12
+     },
+     {
+      "e": 285.63,
+      "energy": 0.0,
+      "hash": "3772393294032069470",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 19.1,
+      "s": 282.12
+     },
+     {
+      "e": 292.71,
+      "energy": 4.0,
+      "hash": "13017521162556904080",
+      "kind": "wide",
+      "loud": 1.2,
+      "motion": 2.6,
+      "s": 290.54
+     },
+     {
+      "e": 322.63,
       "energy": 10.0,
-      "hash": "4702782297614608560",
-      "kind": "action",
-      "loud": 0.6,
-      "motion": 0.0,
-      "s": 148.37
+      "hash": "7371986374794554460",
+      "kind": "hero",
+      "loud": 5.2,
+      "motion": 0.3,
+      "s": 319.12
      },
      {
-      "e": 210.38,
-      "energy": 5.0,
-      "hash": "10062072146287317105",
+      "e": 339.13,
+      "energy": 10.0,
+      "hash": "14983440086547251007",
+      "kind": "action",
+      "loud": 1.5,
+      "motion": 3.0,
+      "s": 336.71
+     },
+     {
+      "e": 352.13,
+      "energy": 10.0,
+      "hash": "12079650953206971420",
+      "kind": "action",
+      "loud": 8.1,
+      "motion": 1.3,
+      "s": 349.25
+     },
+     {
+      "e": 412.13,
+      "energy": 9.0,
+      "hash": "13455254571604158130",
       "kind": "hero",
-      "loud": 1.1,
-      "motion": 0.3,
-      "s": 207.87
+      "loud": 3.6,
+      "motion": 0.5,
+      "s": 409.79
+     },
+     {
+      "e": 443.38,
+      "energy": 5.0,
+      "hash": "11140243119881858598",
+      "kind": "reveal",
+      "loud": 2.1,
+      "motion": 0.4,
+      "s": 439.87
      }
     ],
-    "title": "Naruto Shippuden EP:261 Gaara's Speech",
-    "updated": 1796801848,
-    "url": "https://youtu.be/C1GNe6LdG4g"
+    "title": "Kakashi Carries Naruto, Pain(Nagato) uses rinne rebirth English Dub 1080p",
+    "updated": 1797011990,
+    "url": "https://youtu.be/MiF-VdpiNbI"
    },
    "TKiKh0rjqBU": {
     "channel": "Ronin Legacy",
@@ -5567,9 +5854,53 @@
     "updated": 1796940489,
     "url": "https://youtu.be/kQxG1ef9mHw"
    },
+   "lk_wrYfXUt8": {
+    "channel": "Iulian Negu\u0163",
+    "shots": [
+     {
+      "e": 8.09,
+      "energy": 6.0,
+      "hash": "12910429314138971670",
+      "kind": "hero",
+      "loud": 1.0,
+      "motion": 1.4,
+      "s": 5.6
+     },
+     {
+      "e": 57.73,
+      "energy": 6.0,
+      "hash": "14665276225862994819",
+      "kind": "close",
+      "loud": 6.2,
+      "motion": 0.0,
+      "s": 55.25
+     }
+    ],
+    "title": "Nagato's Final Words after Gedo Art of Rinne Rebirth",
+    "updated": 1797011990,
+    "url": "https://youtu.be/lk_wrYfXUt8"
+   },
    "sovrPfDRV40": {
     "channel": "Anime Prime HD",
     "shots": [
+     {
+      "e": 48.88,
+      "energy": 9.0,
+      "hash": "8248476003369578054",
+      "kind": "hero",
+      "loud": 0.0,
+      "motion": 16.9,
+      "s": 46.87
+     },
+     {
+      "e": 50.38,
+      "energy": 10.0,
+      "hash": "5424969053753249543",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 18.4,
+      "s": 50.12
+     },
      {
       "e": 51.88,
       "energy": 10.0,
@@ -5641,6 +5972,15 @@
       "loud": 4.9,
       "motion": 17.2,
       "s": 232.37
+     },
+     {
+      "e": 236.63,
+      "energy": 8.0,
+      "hash": "8659468425260165967",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 16.1,
+      "s": 235.62
      },
      {
       "e": 238.63,
@@ -5716,9 +6056,9 @@
      },
      {
       "e": 276.63,
-      "energy": 0.0,
+      "energy": 5.0,
       "hash": "16493418197276870358",
-      "kind": "",
+      "kind": "library",
       "loud": 7.4,
       "motion": 24.3,
       "s": 275.87
@@ -5742,6 +6082,33 @@
       "s": 303.12
      },
      {
+      "e": 318.13,
+      "energy": 10.0,
+      "hash": "7021127810561022859",
+      "kind": "action",
+      "loud": 1.8,
+      "motion": 2.3,
+      "s": 316.12
+     },
+     {
+      "e": 348.13,
+      "energy": 10.0,
+      "hash": "5936698083187043131",
+      "kind": "action",
+      "loud": 2.6,
+      "motion": 0.1,
+      "s": 346.04
+     },
+     {
+      "e": 353.13,
+      "energy": 10.0,
+      "hash": "7885219042316938854",
+      "kind": "action",
+      "loud": 6.1,
+      "motion": 6.3,
+      "s": 351.62
+     },
+     {
       "e": 363.63,
       "energy": 5.0,
       "hash": "3197308479234145356",
@@ -5752,12 +6119,21 @@
      },
      {
       "e": 367.38,
-      "energy": 0.0,
+      "energy": 5.0,
       "hash": "12753319898397716566",
-      "kind": "",
+      "kind": "library",
       "loud": 8.1,
       "motion": 22.2,
       "s": 366.87
+     },
+     {
+      "e": 400.13,
+      "energy": 10.0,
+      "hash": "14906032819083847407",
+      "kind": "action",
+      "loud": 0.8,
+      "motion": 4.0,
+      "s": 398.87
      },
      {
       "e": 403.63,
@@ -5769,6 +6145,15 @@
       "s": 402.12
      },
      {
+      "e": 405.13,
+      "energy": 10.0,
+      "hash": "16277585714973833446",
+      "kind": "action",
+      "loud": 8.0,
+      "motion": 16.3,
+      "s": 404.12
+     },
+     {
       "e": 438.38,
       "energy": 10.0,
       "hash": "538023413679203215",
@@ -5778,6 +6163,15 @@
       "s": 436.62
      },
      {
+      "e": 444.38,
+      "energy": 9.0,
+      "hash": "8260533473459410839",
+      "kind": "action",
+      "loud": 2.8,
+      "motion": 12.0,
+      "s": 442.37
+     },
+     {
       "e": 446.13,
       "energy": 10.0,
       "hash": "5101704149119445687",
@@ -5785,6 +6179,15 @@
       "loud": 8.3,
       "motion": 2.8,
       "s": 444.62
+     },
+     {
+      "e": 511.63,
+      "energy": 9.0,
+      "hash": "654484804873741299",
+      "kind": "close",
+      "loud": 4.4,
+      "motion": 5.5,
+      "s": 509.37
      },
      {
       "e": 518.63,
@@ -5797,7 +6200,7 @@
      }
     ],
     "title": "Naruto VS Pain English Dub High Quality Part 1",
-    "updated": 1796977639,
+    "updated": 1797011990,
     "url": "https://youtu.be/sovrPfDRV40"
    },
    "tJ-19y_Dfgs": {
