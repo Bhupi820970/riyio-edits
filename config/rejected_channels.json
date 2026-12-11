@@ -119,6 +119,13 @@
       "example": "Sagen Sie meinen Namen | Breaking Bad | German Deutsch Clip",
       "last": "2026-12-11"
     },
+    "breaking bad & beyond": {
+      "count": 1,
+      "channel": "Breaking Bad & Beyond",
+      "reason": "pre-screen: The last frame features a YouTube outro screen layout with text overlays 'Subscribe' and 'More Videos'.",
+      "example": "\"Say My Name\" | Say My Name | Breaking Bad",
+      "last": "2026-12-11"
+    },
     "cade the videomaker": {
       "count": 1,
       "channel": "Cade The Videomaker",
@@ -231,6 +238,13 @@
       "example": "Master Shifu Battles Tai Lung | Kung Fu Panda",
       "last": "2026-12-11"
     },
+    "farah": {
+      "count": 1,
+      "channel": "FARAH",
+      "reason": "pre-screen: The first image contains burned-in subtitle text ('Soldier: Hands in the fucking air!').",
+      "example": "The Last of Us Part 1 Remake - Joel Kills Firefly Ethan BADASS Cutscene",
+      "last": "2026-12-11"
+    },
     "fc barcelona": {
       "count": 1,
       "channel": "FC Barcelona",
@@ -251,6 +265,13 @@
       "reason": "Gemini Pass 1 rejected: Burned-in subtitles are visible in the video clip.",
       "example": "\"That F*cking Nobody Is John Wick\" [John Wick / 2014] - Movie Clip HD",
       "last": "2026-12-06"
+    },
+    "filmonger animation": {
+      "count": 1,
+      "channel": "FilMonger Animation",
+      "reason": "pre-screen: A channel logo watermark is visible in the top right corner across all frames.",
+      "example": "Miles Becomes Spider-Man & Leap of Faith Scene  | Spider-Man: Into the Spider-Verse | 4K",
+      "last": "2026-12-11"
     },
     "filmonger tv": {
       "count": 1,
@@ -280,6 +301,13 @@
       "last": "2026-11-22",
       "count": 1
     },
+    "foot n talks": {
+      "count": 1,
+      "channel": "FOOT N TALKS",
+      "reason": "pre-screen: The frames contain channel watermarks/logos (e.g., 'Foot Talks' / 'N3 Talks'), burned-in video title text ('YOUTUBE | FOOT N TALKS'), and one frame features a split-screen layout (fan edit",
+      "example": "The history made at \"93:20\"🔥 Agueroooo..Manchester City 2011-12 Premier League title",
+      "last": "2026-12-11"
+    },
     "formula 1": {
       "count": 1,
       "channel": "FORMULA 1",
@@ -300,6 +328,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "gamer's little playground": {
+      "count": 1,
+      "channel": "Gamer's Little Playground",
+      "reason": "pre-screen: Subtitles are present in frames 2 and 4.",
+      "example": "“I Won’t Let You Take Her” - Joel Rescues Ellie From The Hospital Full Scene The Last Of Us Remake",
+      "last": "2026-12-11"
     },
     "haha picks": {
       "count": 1,
@@ -405,6 +440,13 @@
       "example": "",
       "last": "2026-11-22",
       "count": 1
+    },
+    "mike meehan": {
+      "count": 1,
+      "channel": "Mike Meehan",
+      "reason": "pre-screen: The AMC HD logo is present in the bottom right corner of all frames.",
+      "example": "Original \"Say my name\" scene from Breaking Bad - Uncut",
+      "last": "2026-12-11"
     },
     "moonkeyae": {
       "count": 1,
@@ -623,6 +665,13 @@
       "example": "Jujutsu Kaisen Season 2 | SaturoGojo Dub | Episode - 4 and 5 | English Dubbed  💜💙",
       "last": "2026-12-11"
     },
+    "scene - verse": {
+      "count": 1,
+      "channel": "Scene - Verse  ",
+      "reason": "Gemini Pass 1 rejected: Fan edit compilation clip containing burned-in subtitles.",
+      "example": "Daemon Targaryen Scenepack | House of the dragon (season-1) | Twixtor, 4K 60fps",
+      "last": "2026-12-11"
+    },
     "scenes through time": {
       "count": 1,
       "channel": "Scenes Through Time",
@@ -706,6 +755,13 @@
       "reason": "Gemini Pass 1 rejected: Clip is a compilation of multiple disconnected scenes from the movie.",
       "example": "All Death Scenes - Puss in Boots The Last Wish",
       "last": "2026-12-07"
+    },
+    "the shotsmith": {
+      "count": 1,
+      "channel": "The Shotsmith",
+      "reason": "pre-screen: The frames contain burned-in subtitles.",
+      "example": "Po’s Moment of Awakening Under the Peach Tree 🍑💫 | Kung Fu Panda’s Most Peaceful Scene #movie",
+      "last": "2026-12-11"
     },
     "throttleverse": {
       "count": 1,
