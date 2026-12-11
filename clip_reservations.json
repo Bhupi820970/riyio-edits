@@ -321,10 +321,11 @@
    "state": "reserved"
   },
   "yt:6E5ZgjOXgNU": {
-   "at": "2026-12-11T18:06:04+00:00",
+   "at": "2026-12-11T18:43:38+00:00",
    "owner": "48836821901-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "48836821901-1"
   },
   "yt:6FAKdBs5rzM": {
    "at": "2026-12-09T10:22:34+00:00",
@@ -1773,10 +1774,11 @@
    "state": "reserved"
   },
   "yt:WSxY5q4S5J0": {
-   "at": "2026-12-11T18:11:29+00:00",
+   "at": "2026-12-11T18:43:38+00:00",
    "owner": "48836821901-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "48836821901-1"
   },
   "yt:WWNrPCakd2I": {
    "at": "2026-12-06T12:30:35+00:00",
@@ -2357,10 +2359,11 @@
    "state": "reserved"
   },
   "yt:fpDXF8Fuvy0": {
-   "at": "2026-12-11T18:21:23+00:00",
+   "at": "2026-12-11T18:43:38+00:00",
    "owner": "48836821901-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "48836821901-1"
   },
   "yt:g5UT-3OuSKU": {
    "at": "2026-12-10T22:58:14+00:00",
