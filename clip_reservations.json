@@ -25,10 +25,11 @@
    "state": "reserved"
   },
   "yt:-HkGkPXpA40": {
-   "at": "2026-12-11T18:56:53+00:00",
+   "at": "2026-12-11T19:11:49+00:00",
    "owner": "48836824694-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "48836824694-1"
   },
   "yt:-_DnDP64YWM": {
    "at": "2026-12-07T06:45:03+00:00",
@@ -913,10 +914,11 @@
    "state": "reserved"
   },
   "yt:HVBaW_S80s8": {
-   "at": "2026-12-11T18:55:18+00:00",
+   "at": "2026-12-11T19:11:49+00:00",
    "owner": "48836824694-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "48836824694-1"
   },
   "yt:HekGm_4weC8": {
    "at": "2026-12-05T07:20:15+00:00",
@@ -2656,10 +2658,11 @@
    "state": "reserved"
   },
   "yt:l358QV4Vy1M": {
-   "at": "2026-12-11T19:00:21+00:00",
+   "at": "2026-12-11T19:11:49+00:00",
    "owner": "48836824694-1",
    "platform": "riyio-v2",
-   "state": "reserved"
+   "state": "used",
+   "video": "48836824694-1"
   },
   "yt:l9EzK-719aE": {
    "at": "2026-12-09T06:59:26+00:00",
@@ -3222,6 +3225,13 @@
    "owner": "47608369591-1",
    "platform": "riyio-v2",
    "state": "reserved"
+  },
+  "yt:vZgnDcD8XFw": {
+   "at": "2026-12-11T19:11:49+00:00",
+   "owner": "48836824694-1",
+   "platform": "riyio-v2",
+   "state": "used",
+   "video": "48836824694-1"
   },
   "yt:vdySG-vEPes": {
    "at": "2026-12-10T10:05:07+00:00",
