@@ -5347,6 +5347,59 @@
     "updated": 1796801848,
     "url": "https://youtu.be/18foq__Yut0"
    },
+   "3p9AcQchYK0": {
+    "channel": "\u300cTakaHoro\u300d",
+    "shots": [
+     {
+      "e": 79.88,
+      "energy": 8.0,
+      "hash": "9095787572737112660",
+      "kind": "close",
+      "loud": 1.3,
+      "motion": 1.3,
+      "s": 78.37
+     },
+     {
+      "e": 101.38,
+      "energy": 7.0,
+      "hash": "12370151515734827843",
+      "kind": "reaction",
+      "loud": 9.2,
+      "motion": 1.1,
+      "s": 100.12
+     },
+     {
+      "e": 123.88,
+      "energy": 9.0,
+      "hash": "10127485152597482527",
+      "kind": "close",
+      "loud": 2.5,
+      "motion": 0.9,
+      "s": 120.37
+     },
+     {
+      "e": 137.88,
+      "energy": 8.0,
+      "hash": "11910885936162418535",
+      "kind": "close",
+      "loud": 5.4,
+      "motion": 4.2,
+      "s": 135.88
+     },
+     {
+      "e": 164.88,
+      "energy": 9.0,
+      "hash": "4990349066305589456",
+      "kind": "action",
+      "loud": 3.6,
+      "motion": 0.3,
+      "s": 162.12
+     }
+    ],
+    "title": "\u300cCycle of Hatred\u300d- Pain's Speech | Naruto: Shippuden / \u30ca\u30eb\u30c8\u75be\u98a8\u4f1d (ENG DUB)",
+    "updated": 1796977639,
+    "url": "https://youtu.be/3p9AcQchYK0"
+   },
    "C1GNe6LdG4g": {
     "channel": "Shreyash Darade",
     "shots": [
@@ -5407,6 +5460,68 @@
     "title": "When Itachi Met Naruto\u2026 Emotional Scene",
     "updated": 1796801848,
     "url": "https://youtu.be/TKiKh0rjqBU"
+   },
+   "ay2FmEH1R2I": {
+    "channel": "SoZo",
+    "shots": [
+     {
+      "e": 3.55,
+      "energy": 9.0,
+      "hash": "15272534207318143345",
+      "kind": "reveal",
+      "loud": 8.0,
+      "motion": 25.0,
+      "s": 3.29
+     },
+     {
+      "e": 16.05,
+      "energy": 8.0,
+      "hash": "17057508065878492431",
+      "kind": "hero",
+      "loud": 1.2,
+      "motion": 2.8,
+      "s": 13.79
+     },
+     {
+      "e": 20.55,
+      "energy": 9.0,
+      "hash": "6014672996007767622",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 15.0,
+      "s": 18.79
+     },
+     {
+      "e": 22.05,
+      "energy": 10.0,
+      "hash": "5426094962249371463",
+      "kind": "reveal",
+      "loud": 0.0,
+      "motion": 24.6,
+      "s": 21.79
+     },
+     {
+      "e": 24.3,
+      "energy": 10.0,
+      "hash": "7160144138576620584",
+      "kind": "hero",
+      "loud": 5.2,
+      "motion": 6.4,
+      "s": 23.79
+     },
+     {
+      "e": 27.92,
+      "energy": 10.0,
+      "hash": "17898115168659147949",
+      "kind": "wide",
+      "loud": 10.0,
+      "motion": 6.7,
+      "s": 26.04
+     }
+    ],
+    "title": "Sage naruto vs pain: Naruto's badass entrance",
+    "updated": 1796977639,
+    "url": "https://youtu.be/ay2FmEH1R2I"
    },
    "kQxG1ef9mHw": {
     "channel": "MrSweetsweetdream",
@@ -5478,7 +5593,7 @@
       "energy": 10.0,
       "hash": "4853606301393580403",
       "kind": "action",
-      "loud": 6.3,
+      "loud": 6.4,
       "motion": 9.2,
       "s": 196.62
      },
@@ -5492,11 +5607,20 @@
       "s": 200.87
      },
      {
+      "e": 206.13,
+      "energy": 9.0,
+      "hash": "945499830600804147",
+      "kind": "reaction",
+      "loud": 9.3,
+      "motion": 11.2,
+      "s": 203.37
+     },
+     {
       "e": 210.13,
       "energy": 8.0,
       "hash": "15031110908834389213",
       "kind": "hero",
-      "loud": 3.4,
+      "loud": 3.5,
       "motion": 4.1,
       "s": 206.87
      },
@@ -5505,7 +5629,7 @@
       "energy": 10.0,
       "hash": "2769891796840008888",
       "kind": "action",
-      "loud": 6.7,
+      "loud": 6.8,
       "motion": 6.3,
       "s": 229.12
      },
@@ -5514,16 +5638,16 @@
       "energy": 10.0,
       "hash": "2031812157334651088",
       "kind": "action",
-      "loud": 4.8,
+      "loud": 4.9,
       "motion": 17.2,
       "s": 232.37
      },
      {
       "e": 238.63,
-      "energy": 0.0,
+      "energy": 5.0,
       "hash": "10752083657618098189",
-      "kind": "",
-      "loud": 8.4,
+      "kind": "library",
+      "loud": 8.5,
       "motion": 25.5,
       "s": 237.12
      },
@@ -5541,7 +5665,7 @@
       "energy": 10.0,
       "hash": "9440537704930018051",
       "kind": "action",
-      "loud": 9.3,
+      "loud": 9.5,
       "motion": 20.8,
       "s": 242.12
      },
@@ -5550,16 +5674,25 @@
       "energy": 10.0,
       "hash": "1880326124468476178",
       "kind": "action",
-      "loud": 3.8,
+      "loud": 3.9,
       "motion": 11.6,
       "s": 249.37
+     },
+     {
+      "e": 251.63,
+      "energy": 10.0,
+      "hash": "114581472992629523",
+      "kind": "action",
+      "loud": 4.5,
+      "motion": 14.0,
+      "s": 249.87
      },
      {
       "e": 259.13,
       "energy": 9.0,
       "hash": "1455953472815156426",
       "kind": "action",
-      "loud": 2.4,
+      "loud": 2.5,
       "motion": 21.5,
       "s": 258.62
      },
@@ -5574,21 +5707,57 @@
      },
      {
       "e": 271.38,
-      "energy": 0.0,
+      "energy": 5.0,
       "hash": "1030794483444145489",
-      "kind": "",
-      "loud": 7.5,
+      "kind": "library",
+      "loud": 7.6,
       "motion": 24.6,
       "s": 270.87
      },
      {
-      "e": 363.63,
+      "e": 276.63,
       "energy": 0.0,
-      "hash": "3197308479234145356",
+      "hash": "16493418197276870358",
       "kind": "",
-      "loud": 8.3,
+      "loud": 7.4,
+      "motion": 24.3,
+      "s": 275.87
+     },
+     {
+      "e": 290.38,
+      "energy": 10.0,
+      "hash": "18401535840459749434",
+      "kind": "hero",
+      "loud": 5.1,
+      "motion": 0.7,
+      "s": 288.37
+     },
+     {
+      "e": 303.88,
+      "energy": 10.0,
+      "hash": "9485448412378773821",
+      "kind": "action",
+      "loud": 0.4,
+      "motion": 13.0,
+      "s": 303.12
+     },
+     {
+      "e": 363.63,
+      "energy": 5.0,
+      "hash": "3197308479234145356",
+      "kind": "library",
+      "loud": 8.5,
       "motion": 23.2,
       "s": 362.87
+     },
+     {
+      "e": 367.38,
+      "energy": 0.0,
+      "hash": "12753319898397716566",
+      "kind": "",
+      "loud": 8.1,
+      "motion": 22.2,
+      "s": 366.87
      },
      {
       "e": 403.63,
@@ -5600,11 +5769,20 @@
       "s": 402.12
      },
      {
+      "e": 438.38,
+      "energy": 10.0,
+      "hash": "538023413679203215",
+      "kind": "hero",
+      "loud": 5.5,
+      "motion": 17.0,
+      "s": 436.62
+     },
+     {
       "e": 446.13,
       "energy": 10.0,
       "hash": "5101704149119445687",
       "kind": "action",
-      "loud": 8.2,
+      "loud": 8.3,
       "motion": 2.8,
       "s": 444.62
      },
@@ -5613,13 +5791,13 @@
       "energy": 10.0,
       "hash": "17791015604265338309",
       "kind": "action",
-      "loud": 4.1,
+      "loud": 4.2,
       "motion": 5.6,
       "s": 516.87
      }
     ],
     "title": "Naruto VS Pain English Dub High Quality Part 1",
-    "updated": 1796940489,
+    "updated": 1796977639,
     "url": "https://youtu.be/sovrPfDRV40"
    },
    "tJ-19y_Dfgs": {
@@ -7214,6 +7392,23 @@
     "updated": 1796813362,
     "url": "https://youtu.be/1yejK0tn8J0"
    },
+   "L3oOldViIgY": {
+    "channel": "Flashback FM",
+    "shots": [
+     {
+      "e": 124.88,
+      "energy": 0.0,
+      "hash": "128505745139014091",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 19.0,
+      "s": 122.37
+     }
+    ],
+    "title": "Kill the Batman (The Joker meets the Mob) | The Dark Knight [4k, HDR, IMAX]",
+    "updated": 1796978631,
+    "url": "https://youtu.be/L3oOldViIgY"
+   },
    "X7LsBMA-rKg": {
     "channel": "Infinite Potential Media",
     "shots": [
@@ -7239,6 +7434,50 @@
     "title": "The Dark Knight : Interrogation Scene - 4k",
     "updated": 1796813362,
     "url": "https://youtu.be/X7LsBMA-rKg"
+   },
+   "j87HRlfTd2U": {
+    "channel": "Batman Movie Scenes",
+    "shots": [
+     {
+      "e": 10.0,
+      "energy": 9.0,
+      "hash": "111477891803961536",
+      "kind": "action",
+      "loud": 1.5,
+      "motion": 18.4,
+      "s": 8.12
+     },
+     {
+      "e": 23.92,
+      "energy": 10.0,
+      "hash": "7896594129400437007",
+      "kind": "hero",
+      "loud": 3.3,
+      "motion": 8.4,
+      "s": 21.4
+     },
+     {
+      "e": 31.5,
+      "energy": 7.0,
+      "hash": "5498243285548781447",
+      "kind": "medium",
+      "loud": 0.1,
+      "motion": 9.2,
+      "s": 28.97
+     },
+     {
+      "e": 41.6,
+      "energy": 8.0,
+      "hash": "12207197720658552775",
+      "kind": "close",
+      "loud": 0.0,
+      "motion": 1.9,
+      "s": 39.08
+     }
+    ],
+    "title": "The Dark Knight (2008) The Joker blows up Hospital Scene",
+    "updated": 1796978631,
+    "url": "https://youtu.be/j87HRlfTd2U"
    },
    "jane6C4rIwc": {
     "channel": "Flashback FM",
@@ -7319,6 +7558,131 @@
     "title": "Batman interrogates the Joker | The Dark Knight [4k, HDR]",
     "updated": 1796813362,
     "url": "https://youtu.be/jane6C4rIwc"
+   },
+   "rUG1TssM7U8": {
+    "channel": "Aitor Martin",
+    "shots": [
+     {
+      "e": 15.63,
+      "energy": 7.0,
+      "hash": "16206741750472208159",
+      "kind": "close",
+      "loud": 1.6,
+      "motion": 15.8,
+      "s": 13.37
+     },
+     {
+      "e": 17.13,
+      "energy": 0.0,
+      "hash": "18446460889655760727",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 18.0,
+      "s": 16.87
+     },
+     {
+      "e": 20.38,
+      "energy": 7.0,
+      "hash": "16387256725984209737",
+      "kind": "reaction",
+      "loud": 3.9,
+      "motion": 13.7,
+      "s": 18.37
+     },
+     {
+      "e": 29.42,
+      "energy": 8.0,
+      "hash": "14110854981206136783",
+      "kind": "close",
+      "loud": 2.0,
+      "motion": 7.1,
+      "s": 26.87
+     },
+     {
+      "e": 44.25,
+      "energy": 7.0,
+      "hash": "14741562015428676804",
+      "kind": "close",
+      "loud": 2.0,
+      "motion": 9.3,
+      "s": 41.87
+     },
+     {
+      "e": 55.63,
+      "energy": 10.0,
+      "hash": "4070247137266163912",
+      "kind": "reaction",
+      "loud": 0.0,
+      "motion": 16.0,
+      "s": 53.37
+     },
+     {
+      "e": 101.63,
+      "energy": 8.0,
+      "hash": "13943322187601066168",
+      "kind": "action",
+      "loud": 1.4,
+      "motion": 5.5,
+      "s": 98.88
+     },
+     {
+      "e": 123.13,
+      "energy": 7.0,
+      "hash": "4209854428588349724",
+      "kind": "close",
+      "loud": 5.4,
+      "motion": 8.2,
+      "s": 119.62
+     },
+     {
+      "e": 124.13,
+      "energy": 0.0,
+      "hash": "7161694703164276542",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 26.5,
+      "s": 123.87
+     },
+     {
+      "e": 132.63,
+      "energy": 8.0,
+      "hash": "14251022931497441625",
+      "kind": "close",
+      "loud": 2.5,
+      "motion": 12.0,
+      "s": 129.62
+     },
+     {
+      "e": 145.13,
+      "energy": 8.0,
+      "hash": "10579750355181298929",
+      "kind": "close",
+      "loud": 2.4,
+      "motion": 6.0,
+      "s": 142.37
+     },
+     {
+      "e": 172.38,
+      "energy": 0.0,
+      "hash": "13966161403964198598",
+      "kind": "",
+      "loud": 9.6,
+      "motion": 17.8,
+      "s": 171.37
+     },
+     {
+      "e": 175.63,
+      "energy": 0.0,
+      "hash": "14323371814125194830",
+      "kind": "",
+      "loud": 10.0,
+      "motion": 18.9,
+      "s": 175.12
+     }
+    ],
+    "title": "Heath Ledger - Joker- The Dark Knight- Batman- The best scene-",
+    "updated": 1796978631,
+    "url": "https://youtu.be/rUG1TssM7U8"
    }
   },
   "title": "The Dark Knight"
