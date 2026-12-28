@@ -133,16 +133,25 @@ jobs:
           print("Buffer result:", result)
           PY
 
+      - name: Encrypt artifact 7
+        id: encrypt_artifact_7
+        if: always()
+        working-directory: ${{ github.workspace }}
+        shell: bash
+        env:
+          PRIVATE_ARTIFACT_PATHS: |
+            *.mp4
+            *.json
+            inbox/queue.json
+            history.json
+        run: |
+          python3 "$GITHUB_WORKSPACE/.github/private-artifacts/artifacts.py" encrypt "$RUNNER_TEMP/private-artifact-7"
       - name: Upload rendered videos as artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: riyio-renders-${{ github.run_id }}
-          path: |
-            *.mp4
-            *.json
-            inbox/queue.json
-            history.json
+          path: ${{ runner.temp }}/private-artifact-7/data.enc
           retention-days: 7
           if-no-files-found: ignore
 
