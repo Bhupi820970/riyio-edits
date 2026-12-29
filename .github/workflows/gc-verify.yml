@@ -1,7 +1,7 @@
 name: gc-verify
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -21,3 +21,18 @@ jobs:
           bad=$(git ls-files -z | xargs -0 -I{} sh -c 'head -c 10 "{}" 2>/dev/null | grep -q GITCRYPT && echo "{}"' | head -5)
           [ -z "$bad" ] || { echo "still encrypted: $bad"; exit 1; }
           git ls-files '*.py' | xargs -r python3 -m py_compile && echo "TREE_OK files=$(git ls-files | wc -l)"
+      - name: Draft songs-bank access check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from pipeline_lib.sourcing import bank_assets, download_bank_song
+          b = bank_assets()
+          assert b, "songs-bank listing empty"
+          n = sorted(b)[0]
+          got = download_bank_song(n, Path("/tmp/bank_test.mp3"))
+          assert got and got.stat().st_size >= 50000, "download failed"
+          print("BANK_OK", len(b), n, got.stat().st_size)
+          PY
